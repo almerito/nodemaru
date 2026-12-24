@@ -1,8 +1,7 @@
 
-import { createShaderNode } from './node_manager.js';
-import { HydraCompiler } from './hydra_compiler.js';
-import { NodeGraph } from 'nodegraph-js';
-import * as bootstrap from 'bootstrap';
+import { HydraCompiler, createHeadlessGraph } from './hydra_compiler.js';
+import { extractCustomShaders } from './hydra_utils.js';
+import { showDrawer, hideDrawer, releaseDrawerNode } from './params_drawer.js';
 
 export class SceneManager {
     constructor(graph) {
@@ -13,19 +12,10 @@ export class SceneManager {
 
         // Playback State
         this.scenePlaybackActive = false;
-        this.playbackSceneIndex = -1;
+        this.playingScene = null;
         this.playbackRepeatCount = 0;
         this.playbackDurationTimer = null;
-
-        // Shadow Graph for Headless Compilation
-        const div = document.createElement('div');
-        div.style.display = 'none';
-        document.body.appendChild(div);
-
-        this.compilationGraph = new NodeGraph(div, {
-            grid: { enabled: false },
-            zoom: { min: 0.1, max: 1 }
-        });
+        this.isHeld = false; // Playing, but the scene timers are not running yet
 
         // Setup UI
         this.setupPanel();
@@ -120,29 +110,16 @@ export class SceneManager {
     }
 
     add() {
-        if (this.selectedScene) {
-            this.saveCurrentToSelected();
-        }
-
         const scene = this.createDefault();
-
         this.scenes.push(scene);
-        this.selectedScene = scene;
-
-        // Clear canvas for new scene
-        this.graph.clear();
-
-        this.renderList();
-
-        // Do not open properties automatically
-        // this.renderSceneProperties(scene);
-
-        // Ensure UI updates
-        // Force refresh of selection if needed
         this.select(scene);
+        this.save();
     }
 
-
+    /** Persist the scenes */
+    save() {
+        window.persistenceManager?.debouncedSave();
+    }
 
     serializeCurrentPatch() {
         // Delegate to NodeGraph serialization
@@ -158,28 +135,20 @@ export class SceneManager {
     restorePatch(patchData) {
         if (!patchData) return;
 
-        // Delegate to NodeGraph deserialization
-        // This clears the canvas and restores the full state
         try {
-            //console.log('[SceneManager] Clearing graph before restore...');
-            this.graph.clear(); // Explicitly clear just in case
-            //console.log('[SceneManager] Deserializing patch...');
-            this.graph.deserialize(patchData);
-
-            // Validate all node connections after restore
-            if (window.validateAllNodeConnections) {
-                setTimeout(() => window.validateAllNodeConnections(), 100);
-            }
+            this.graph.deserialize(patchData); // Clears the canvas first
+            if (!patchData.viewport && patchData.nodes?.length > 0) this.graph.fitView();
         } catch (err) {
-            console.error('[SceneManager] Failed to restore patch:', err.message);
-            // Don't reload - just skip restoring and start fresh
-            console.warn('[SceneManager] Starting with empty canvas due to restore error');
+            console.error('[SceneManager] Failed to restore patch:', err);
+            window.toastr?.error('This scene could not be restored completely');
         }
+        window.validateAllNodeConnections?.();
     }
 
     loadToCanvas(scene) {
         if (!scene) return;
         this.restorePatch(scene.patch);
+        window.historyManager?.commit('init'); // First state of the scene, to undo back to
     }
 
     reset() {
@@ -191,21 +160,17 @@ export class SceneManager {
 
     // ==================== Selection & Properties ====================
 
-    async select(scene) {
-        if (this.selectedScene && this.selectedScene !== scene) {
+    select(scene) {
+        if (this.selectedScene === scene) return; // Already on the canvas
+
+        if (this.selectedScene) {
+            window.historyManager?.flush();
             this.saveCurrentToSelected();
         }
 
         this.selectedScene = scene;
         this.loadToCanvas(scene);
         this.renderList();
-
-        // Immediate visual update if Hydra is running (Preview Mode)
-        // We only do this if NOT in playback mode, as playback handles its own execution
-        if (!this.scenePlaybackActive && window.hydraManager) {
-            //console.log('[SceneManager] Selecting scene, updating preview...');
-            await window.hydraManager.execute({ target: 'Active' });
-        }
     }
 
     renderSceneProperties(scene) {
@@ -215,9 +180,8 @@ export class SceneManager {
 
         if (!drawer || !content) return;
 
-        // Open drawer
-        const bsDrawer = new bootstrap.Offcanvas(drawer);
-        bsDrawer.show();
+        releaseDrawerNode();
+        showDrawer();
 
         if (title) title.textContent = 'Scene Properties';
 
@@ -301,6 +265,11 @@ export class SceneManager {
             scene.durationValue = parseFloat(val) || 0;
         }));
 
+        // Repetitions
+        content.appendChild(createField('Repetitions', 'number', scene.repetitions || 1, (val) => {
+            scene.repetitions = Math.max(1, parseInt(val, 10) || 1);
+        }, 1, 1));
+
         // Follow
         content.appendChild(createSelect('Follow Action', [
             { value: 'stay', label: 'Stay on this scene' },
@@ -347,8 +316,8 @@ export class SceneManager {
             }));
 
             // Duration
-            container.appendChild(createField('Duration (ms)', 'number', transObj.duration || 1000, (val) => {
-                transObj.duration = parseFloat(val);
+            container.appendChild(createField('Duration (ms)', 'number', transObj.duration ?? 1000, (val) => {
+                transObj.duration = Math.max(0, parseFloat(val) || 0);
             }, 100, 0));
 
             return container;
@@ -368,7 +337,7 @@ export class SceneManager {
         btnDelete.addEventListener('click', () => {
             if (confirm('Delete this scene?')) {
                 this.remove(scene);
-                bsDrawer.hide();
+                hideDrawer();
             }
         });
         content.appendChild(btnDelete);
@@ -376,177 +345,84 @@ export class SceneManager {
 
     // ==================== Scene Playback Runtime ====================
 
-    startPlayback() {
+    /**
+     * @param {object} options - { hold: do not start the scene timers until releaseHold() }
+     */
+    startPlayback({ hold = false } = {}) {
         if (this.scenes.length === 0) return;
 
-        // Ensure current edits are saved to the current selected scene before switching
-        if (this.selectedScene) {
-            this.saveCurrentToSelected();
-        }
+        // The scenes are played from their saved patch: include the current edits
+        if (this.selectedScene) this.saveCurrentToSelected();
 
+        this.stopPlayback();
         this.scenePlaybackActive = true;
-        this.playbackSceneIndex = -1;
-        this.playbackRepeatCount = 0;
-
-        //console.log('[SceneManager] Starting Playback');
-
-        // Warn if first scene is set to Stay
-        if (this.scenes[0].follow === 'stay') {
-            /*  import('toastr').then(m => m.default.warning("First scene follow action is set to 'Stay'. It will not transition automatically.")); */
-        }
-
-        // Initial play
+        this.isHeld = hold;
         this.play(0);
     }
 
+    releaseHold() {
+        if (!this.isHeld) return;
+        this.isHeld = false;
+        if (this.playingScene) this.scheduleNext(this.playingScene);
+    }
+
     stopPlayback() {
-        //console.log('[SceneManager] Stopping Playback');
         this.scenePlaybackActive = false;
-        if (this.playbackDurationTimer) {
-            clearTimeout(this.playbackDurationTimer);
-            this.playbackDurationTimer = null;
-        }
+        this.isHeld = false;
+        this.playingScene = null;
+        this.playbackRepeatCount = 0;
+        clearTimeout(this.playbackDurationTimer);
+        this.playbackDurationTimer = null;
     }
 
     async play(index) {
-        if (!this.scenePlaybackActive) return;
-        if (index < 0 || index >= this.scenes.length) return;
-
         const scene = this.scenes[index];
-        const isFirstScene = this.playbackSceneIndex === -1;
+        const manager = window.hydraManager;
+        if (!this.scenePlaybackActive || !scene || !manager) return;
 
-        //console.log(`[SceneManager] Playing scene "${scene.name}" (${index + 1}/${this.scenes.length})`);
+        // The scene is compiled from its data: canvas and selection do not change
+        const patch = createHeadlessGraph(scene.patch, this.graph.globalSettings);
+        const previous = this.playingScene;
 
-        // HEADLESS PLAYBACK: Do not change selection or main graph
-        // Load into compilation graph
-        try {
-            this.compilationGraph.clear();
-            this.compilationGraph.deserialize(scene.patch);
-            // Sync settings?
-            this.compilationGraph.globalSettings = this.graph.globalSettings;
-        } catch (e) {
-            console.error('[SceneManager] Failed to load scene into compiler:', e);
-            // Skip broken scene?
-            return;
-        }
-
-        const hm = window.hydraManager;
-        if (!hm) {
-            console.error('HydraManager not found');
-            return;
-        }
-
-        // Compile
-        // const { HydraCompiler } = await import('./hydra_compiler.js');
-        const compiler = new HydraCompiler(this.compilationGraph);
-        const script = compiler.compile(); // This returns string
-        console.log('[SceneManager] Generated Hydra Code:\n', script);
-
-        // We also need custom shader types. HydraManager usually extracts from its graph.
-        // We must extract from compilationGraph.
-        const shaderTypes = this._extractShaderTypes(this.compilationGraph);
-
-        // 1. Compile & Execute
-        // If first scene, run on Active immediately.
-        // If transition, run on Inactive.
-
-        const targetInstance = isFirstScene ? 'Active' : 'Inactive';
-
-        // Execute passing code directly
-        await hm.execute({
-            target: targetInstance,
-            code: script,
-            customShaders: shaderTypes
+        await manager.execute({
+            target: previous ? 'Inactive' : 'Active',
+            code: new HydraCompiler(patch).compile(),
+            customShaders: extractCustomShaders(patch)
         });
+        if (!this.scenePlaybackActive || this.playingScene !== previous) return; // Stopped or restarted meanwhile
 
-        // 2. Handle Transition
-        if (isFirstScene) {
-            this.playbackSceneIndex = index;
-            // No transition needed, just running
-        } else {
-            const prevScene = this.scenes[this.playbackSceneIndex];
-            const transOut = prevScene?.transitionOut || { type: 'none', duration: 0 };
-            const transIn = scene.transitionIn || { type: 'none', duration: 0 };
-
-            let mode = 'none';
-            let duration = 0;
-
-            if (transOut.type !== 'none') {
-                mode = transOut.type;
-                duration = transOut.duration; // Stored in ms
-            } else if (transIn.type !== 'none') {
-                mode = transIn.type;
-                duration = transIn.duration; // Stored in ms
-            }
-
-            if (mode !== 'none' && duration > 0) {
-                hm.transitionTo(mode, duration);
-            } else {
-                // Cut
-                hm.transitionTo('none', 0);
-            }
-
-            this.playbackSceneIndex = index;
+        if (previous) {
+            // "Transition Out" of the previous scene wins over "Transition In" of the new one
+            const transition = [previous.transitionOut, scene.transitionIn].find(t => t && t.type !== 'none');
+            manager.transitionTo(transition?.type || 'none', transition?.duration || 0);
         }
 
-        // 3. Schedule Next
+        this.playingScene = scene;
         this.scheduleNext(scene);
     }
 
-    _extractShaderTypes(graph) {
-        const types = new Set();
-        if (!graph || !graph.nodes) return [];
-        graph.nodes.forEach(node => {
-            const name = node.data?.shaderData?.name || node.type;
-            const systemTypes = ['out', 'render', 'init', 'midi', 'audio', 'midi_data', 'audio_data', 'lfo', 'array', 'group', 'comment', 'src'];
-            if (name && !systemTypes.includes(name) && name !== 'src') {
-                types.add(name);
-            }
-        });
-        return [...types];
-    }
-
     scheduleNext(scene) {
-        if (this.playbackDurationTimer) {
-            clearTimeout(this.playbackDurationTimer);
-            this.playbackDurationTimer = null;
-        }
+        clearTimeout(this.playbackDurationTimer);
+        this.playbackDurationTimer = null;
+        if (this.isHeld || !(scene.durationValue > 0)) return;
 
-        // TODO: Handle 'midi' duration type event listener logic
-        if (scene.durationType === 'midi') {
-            return;
-        }
-
-        if (scene.durationValue <= 0) return;
-
-        let durationMs = 0;
-        switch (scene.durationType) {
-            case 'seconds': durationMs = scene.durationValue * 1000; break;
-            case 'minutes': durationMs = scene.durationValue * 60 * 1000; break;
-            case 'beats':
-                // Need BPM. Assuming 120 or global setting
-                const bpm = window.graph?.globalSettings?.bpm || 60;
-                durationMs = (60000 / bpm) * scene.durationValue;
-                break;
-            default: durationMs = scene.durationValue * 1000;
-        }
+        const bpm = window.bpm || this.graph.globalSettings.bpm || 30; // May follow the MIDI clock
+        const unitMs = { seconds: 1000, minutes: 60000, beats: 60000 / bpm }[scene.durationType] ?? 1000;
 
         this.playbackDurationTimer = setTimeout(() => {
-            if (!this.scenePlaybackActive) return;
-
-            // Repetitions
             this.playbackRepeatCount++;
-            if (this.playbackRepeatCount < scene.repetitions) {
+            if (this.playbackRepeatCount < (scene.repetitions || 1)) {
                 this.scheduleNext(scene);
-            } else {
-                this.playbackRepeatCount = 0;
-                const nextIndex = this.getNextIndex(scene);
-                if (nextIndex !== null) {
-                    this.play(nextIndex);
-                }
+                return;
             }
 
-        }, durationMs);
+            this.playbackRepeatCount = 0;
+            const nextIndex = this.getNextIndex(scene);
+            if (nextIndex === null) return;
+
+            if (this.scenes[nextIndex] === scene) this.scheduleNext(scene); // Already playing
+            else this.play(nextIndex);
+        }, scene.durationValue * unitMs);
     }
 
     getNextIndex(scene) {
@@ -577,24 +453,17 @@ export class SceneManager {
         this.scenes.splice(index, 1);
 
         if (this.selectedScene === scene) {
+            this.selectedScene = null; // Its patch must not be saved
             if (this.scenes.length > 0) {
-                // Select the previous scene, or the first one
-                const newIndex = Math.min(index, this.scenes.length - 1);
-                this.select(this.scenes[newIndex]);
+                this.select(this.scenes[Math.min(index, this.scenes.length - 1)]);
             } else {
-                // No scenes left, create a default one
-                this.selectedScene = null;
-                this.graph.clear();
                 this.add();
             }
         }
 
+        window.historyManager?.removeScene(scene.id);
         this.renderList();
-
-        // Persist the change
-        if (window.persistenceManager) {
-            window.persistenceManager.debouncedSave();
-        }
+        this.save();
     }
 
     // ==================== UI Rendering ====================
@@ -643,8 +512,12 @@ export class SceneManager {
                 item.classList.add('dragging');
             });
 
+            // Fired wherever the scene is dropped: the list already shows the new order
             item.addEventListener('dragend', () => {
                 item.classList.remove('dragging');
+                const order = [...list.children].map(el => el.dataset.sceneId);
+                this.scenes.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+                this.save();
             });
 
             item.addEventListener('dragover', (e) => {
@@ -661,20 +534,7 @@ export class SceneManager {
                 }
             });
 
-            item.addEventListener('drop', (e) => {
-                e.preventDefault();
-                const newScenes = [];
-                list.querySelectorAll('.scene-item').forEach(el => {
-                    const id = el.dataset.sceneId;
-                    const s = this.scenes.find(sc => sc.id === id);
-                    if (s) newScenes.push(s);
-                });
-                if (newScenes.length === this.scenes.length) {
-                    this.scenes = newScenes;
-                }
-                item.classList.remove('dragging');
-            });
-            item.dataset.sceneId = scene.id;
+            item.addEventListener('drop', (e) => e.preventDefault());
 
             list.appendChild(item);
         });
@@ -700,34 +560,15 @@ export class SceneManager {
     }
 
     importState(data) {
-        if (!data) return;
-
-        if (data.scenes && data.scenes.length > 0) {
-            this.scenes = data.scenes;
-            this.sceneCounter = data.sceneCounter || this.scenes.length;
+        if (!Array.isArray(data?.scenes) || data.scenes.length === 0) {
+            throw new Error('Unsupported project format');
         }
 
-        // Ensure at least one scene exists
-        if (this.scenes.length === 0) {
-            const defaultScene = this.createDefault();
-            this.scenes.push(defaultScene);
-        }
-
-        let targetScene = null;
-        if (data.selectedSceneId) {
-            targetScene = this.scenes.find(s => s.id === data.selectedSceneId);
-        }
-
-        if (!targetScene && this.scenes.length > 0) {
-            targetScene = this.scenes[0];
-        }
-
-        this.selectedScene = targetScene;
+        this.scenes = data.scenes;
+        this.sceneCounter = data.sceneCounter || this.scenes.length;
+        this.selectedScene = this.scenes.find(s => s.id === data.selectedSceneId) || this.scenes[0];
         this.renderList();
-
-        if (this.selectedScene) {
-            this.loadToCanvas(this.selectedScene);
-        }
+        this.loadToCanvas(this.selectedScene);
     }
 }
 

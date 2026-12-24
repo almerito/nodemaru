@@ -1,4 +1,6 @@
 import BaseNode from './BaseNode.js';
+import { attachLiveValue } from './liveValue.js';
+import { getAudioStateKey } from './AudioNode.js';
 
 // MEYDA Ranges configuration (Ported)
 const MEYDA_AUDIO_RANGES = {
@@ -58,6 +60,7 @@ export default class AudioDataNode extends BaseNode {
             let sourceParamRaw = params['source'];
             let sourceParam = sourceParamRaw;
 
+            // Work on a copy: params belong to the node data and get serialized with it
             // COMPATIBILITY FIX: Existing nodes in graph might have old 'string' param definition saved.
             if (typeof sourceParamRaw === 'string') {
                 sourceParam = { label: 'source', hint: sourceParamRaw, type: 'select', default: '' };
@@ -65,16 +68,16 @@ export default class AudioDataNode extends BaseNode {
                 sourceParam = { label: 'source', type: 'select', default: '' };
             }
 
-            // Reset values to dynamic list
-            sourceParam.type = 'select';
-            sourceParam.values = [
-                { value: '', label: 'Select Audio Node...' }
-            ];
+            sourceParam = {
+                ...sourceParam,
+                type: 'select',
+                values: [{ value: '', label: 'Select Audio Node...' }]
+            };
 
             // Populate options
             audioNodes.forEach(n => {
                 // Logic matching Editor.js openNodeParamsDrawer for consistent Numbering
-                const nodeIndex = n.nodeIndex ?? n.data?.nodeIndex ?? n.id.replace('node-', '');
+                const nodeIndex = n.data?.nodeIndex ?? n.id;
                 const nodeLabel = n.data?.shaderData?.label || 'Audio Input';
                 // Format: "#Index - Label"
                 const label = `#${nodeIndex} - ${nodeLabel}`;
@@ -145,102 +148,20 @@ export default class AudioDataNode extends BaseNode {
      * Render live value display in node body
      */
     renderNodeBody(container) {
-        // Create a wrapper for both displays
-        const wrapper = document.createElement('div');
-        wrapper.className = 'node-body-text';
-
-        // Value display (current value)
-        const valueDisplay = document.createElement('div');
-        valueDisplay.className = 'audio-data-value small text-center';
-        valueDisplay.textContent = '0.000';
-        wrapper.appendChild(valueDisplay);
-
-        // Track min/max over time (using object for closure reference)
-        const rangeState = { min: 0, max: 0 };
-
-        // Range display with reset button
-        const rangeRow = document.createElement('div');
-        rangeRow.style.cssText = 'display: flex; align-items: center; justify-content: center; gap: 4px;';
-
-        const rangeDisplay = document.createElement('span');
-        rangeDisplay.className = 'audio-data-range small';
-        rangeDisplay.style.cssText = 'color: #888; font-size: 0.7em;';
-        rangeDisplay.textContent = 'range: 0.000 - 0.000';
-
-        const resetBtn = document.createElement('span');
-        resetBtn.textContent = '🔄';
-        resetBtn.style.cssText = 'cursor: pointer; font-size: 0.7em; opacity: 0.6;';
-        resetBtn.title = 'Reset range';
-        resetBtn.onclick = (e) => { e.stopPropagation(); rangeState.min = 0; rangeState.max = 0; };
-
-        rangeRow.appendChild(rangeDisplay);
-        rangeRow.appendChild(resetBtn);
-        wrapper.appendChild(rangeRow);
-
-        container.appendChild(wrapper);
-
-        // Store reference for cleanup
-        this._valueDisplay = valueDisplay;
-        this._rangeDisplay = rangeDisplay;
-        this._animationFrame = null;
-
-        // Start update loop
-        const updateValue = () => {
-            try {
-                // Get the variable name dynamically (matches compiler pattern)
-                const shaderName = (this.node.data?.shaderData?.name || 'audio_data').toLowerCase().replace(/[^a-zA-Z0-9_]/g, '');
-                const nodeIndex = this.node.data?.nodeIndex;
-                const varName = nodeIndex !== undefined ? `${shaderName}_${nodeIndex}` : `var_${this.node.id.replace(/-/g, '_')}`;
-
-                // Try to get the getter function
-                const getter = window[varName];
-                if (typeof getter === 'function') {
-                    const val = getter();
-                    if (typeof val === 'number' && !isNaN(val)) {
-                        valueDisplay.textContent = val.toFixed(3);
-                        // Color based on value (0-1 range assumed)
-                        const hue = Math.max(0, Math.min(120, val * 120)); // 0 = red, 120 = green
-                        valueDisplay.style.color = `hsl(${hue}, 70%, 60%)`;
-
-                        // Update min/max tracking
-                        if (val < rangeState.min) rangeState.min = val;
-                        if (val > rangeState.max) rangeState.max = val;
-                        rangeDisplay.textContent = `range: ${rangeState.min.toFixed(3)} - ${rangeState.max.toFixed(3)}`;
-                    }
-                } else {
-                    valueDisplay.textContent = '--.---';
-                    valueDisplay.style.color = '#666';
-                    rangeDisplay.textContent = 'range: -- - --';
-                }
-            } catch (e) {
-                // Show 0 instead of ERR
-                valueDisplay.textContent = '0.000';
-                valueDisplay.style.color = '#666';
-            }
-
-            // Continue loop only if element is still in DOM
-            if (wrapper.isConnected) {
-                this._animationFrame = requestAnimationFrame(updateValue);
-            }
-        };
-
-        // Start the loop
-        updateValue();
+        attachLiveValue(this.node, container);
     }
 
     compile(compiler, connections, nodes, globalSettings) {
         // Resolve source
         let sourceNodeId = this.getParamVal('source');
         if (!sourceNodeId || !nodes.has(sourceNodeId)) {
-            const audioNodes = Array.from(nodes.values()).filter(n => n.type === 'audio');
+            const audioNodes = Array.from(nodes.values()).filter(n => n.data?.shaderData?.name === 'audio');
             if (audioNodes.length > 0) sourceNodeId = audioNodes[0].id;
         }
 
         let stateKey = '';
         if (sourceNodeId && nodes.has(sourceNodeId)) {
-            const src = nodes.get(sourceNodeId);
-            const srcType = src.data?.type || 'device';
-            stateKey = srcType === 'device' ? (src.data?.deviceId || '') : src.id;
+            stateKey = getAudioStateKey(nodes.get(sourceNodeId));
         }
 
         const track = this.getParamVal('track', 'energy');
@@ -261,8 +182,10 @@ export default class AudioDataNode extends BaseNode {
         else if (track === 'spectrum') rangeConfig = { min: 0, max: 1, adaptive: false }; // Spectrum is already normalized
         else rangeConfig = MEYDA_AUDIO_RANGES[track] || { min: 0, max: 1, adaptive: true };
 
-        const minRaw = Array.isArray(inputRangeArr) ? inputRangeArr[0] : rangeConfig.min;
-        const maxRaw = Array.isArray(inputRangeArr) ? inputRangeArr[1] : rangeConfig.max;
+        // The input range is only editable (and visible) when the adaptive range is on
+        const useInputRange = useAdaptiveRange && Array.isArray(inputRangeArr);
+        const minRaw = useInputRange ? inputRangeArr[0] : rangeConfig.min;
+        const maxRaw = useInputRange ? inputRangeArr[1] : rangeConfig.max;
 
         const getterConfig = {
             sourceId: stateKey,
@@ -277,21 +200,6 @@ export default class AudioDataNode extends BaseNode {
             numBands: track === 'spectrum' ? numBands : undefined // Only for spectrum
         };
 
-        const mathChain = compiler._getMathChain(this.node.id, connections, nodes);
-        const varName = this.getVarName(compiler);
-
-        if (mathChain.length > 0) {
-            let stateVars = '';
-            let chainCode = '';
-            mathChain.forEach((filterNode, idx) => {
-                if (filterNode.type === 'smooth') {
-                    stateVars += `var _state_${varName}_${idx} = { history: [] };\n`;
-                }
-                chainCode += compiler._getMathChainCode(filterNode, this.node.id, idx, nodes);
-            });
-            return `${stateVars}window.${varName} = (() => { const _g = window._createAudioDataGetter(${JSON.stringify(getterConfig)}); return () => { let val = _g(); ${chainCode} return val; }; })();\n`;
-        } else {
-            return `window.${varName} = window._createAudioDataGetter(${JSON.stringify(getterConfig)});\n`;
-        }
+        return `window.${this.getVarName(compiler)} = window._createAudioDataGetter(${JSON.stringify(getterConfig)});\n`;
     }
 }

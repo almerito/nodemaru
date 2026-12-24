@@ -32,10 +32,6 @@ toastr.options = {
 // Expose toastr globally for system nodes
 window.toastr = toastr;
 
-window.addEventListener('scroll', () => {
-    // Scroll event logic if needed
-});
-
 document.addEventListener('DOMContentLoaded', () => {
     const container = document.getElementById('node_graph');
     if (container) {
@@ -56,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // ============================================
         // Hydra Canvas Layer
         // ============================================
-        setupHydraLayer(graph);
+        setupHydraLayer();
     }
 
     // Global Fix for Bootstrap 5.3 Modal ARIA Warning
@@ -170,11 +166,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('changelogContainer');
         const loading = document.getElementById('changelogLoading');
 
+        let cleanup = null;
+
         changelogModal.addEventListener('show.bs.modal', () => {
+            cleanup?.();
             container.innerHTML = '';
             container.appendChild(loading);
 
-            setupInfiniteScroll(
+            cleanup = setupInfiniteScroll(
                 container,
                 changelogModal.querySelector('.modal-body'),
                 loading,
@@ -192,7 +191,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                         </div>
                     `;
-                }
+                },
+                { emptyHtml: '<p class="text-muted text-center my-4">No updates yet</p>' }
             );
         });
     }

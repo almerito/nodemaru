@@ -1,216 +1,153 @@
 /**
  * RecordingManager.js
- * Handles video recording of the Hydra canvas with internal audio mixing
+ * Handles video recording of the Hydra canvas with audio mixing
  */
 
 import fixWebmDuration from 'fix-webm-duration';
 
+const FORMATS = {
+    'webm': { mime: 'video/webm;codecs=vp9', ext: 'webm' },
+    'webm-vp8': { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+    'mp4-h264': { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4' },
+    'mp4-h265': { mime: 'video/mp4;codecs=hvc1', ext: 'mp4' }
+};
+const FALLBACK_FORMATS = [FORMATS['webm'], FORMATS['webm-vp8'], { mime: 'video/webm', ext: 'webm' }];
+
 export class RecordingManager {
     constructor() {
-        // Recording State
-        this.isRecording = false;
-        this.mediaRecorder = null;
-        this.recordedChunks = [];
-        this.recordingStartTime = null;
-        this.playbackStartTime = null; // When actual content starts (for pre-roll trimming)
+        this.reset();
+    }
 
-        this._recordingFileExtension = 'webm';
-        this._recordingAudioContext = null;
-        this._internalAudioSources = [];
+    reset() {
+        this.recorder = null;
+        this.stream = null;
+        this.format = null;
+        this.startTime = null; // null until start()
+        this.audioContext = null;
+        this.audioCleanup = []; // Functions undoing the audio connections
+        this.preparing = null; // Token of the preparation in progress
+    }
+
+    get isRecording() {
+        return this.startTime !== null;
+    }
+
+    /** Recorded time so far */
+    get elapsedMs() {
+        return this.isRecording ? Date.now() - this.startTime : 0;
+    }
+
+    /** Requested format, or the first one supported by the browser */
+    getFormat(name) {
+        const isSupported = (format) => MediaRecorder.isTypeSupported(format.mime);
+        const requested = FORMATS[name] || FORMATS.webm;
+        if (isSupported(requested)) return requested;
+
+        const fallback = FALLBACK_FORMATS.find(isSupported);
+        if (!fallback) throw new Error('Recording not supported in this browser');
+        this.showToast(`Format not supported, using ${fallback.ext.toUpperCase()}`, 'warning');
+        return fallback;
     }
 
     /**
-     * Get recording settings from graph
+     * Get everything ready (permissions, audio, encoder), so that start() is immediate
+     * @returns {boolean} false if recording is not possible
      */
-    getSettings() {
-        return window.graph?.recordingSettings || {
-            fps: 60,
-            format: 'webm',
-            qualityMbps: 50,
-            audioEnabled: true,
-            audioDeviceId: '',
-            audioGain: 100
-        };
-    }
-
-    /**
-     * Start recording the canvas
-     */
-    async startRecording(canvas) {
-        if (this.isRecording) return;
-
-        if (!canvas) {
-            this.showToast('Canvas not found. Start playback first.', 'error');
-            return;
-        }
+    async prepare(canvas) {
+        this.cancel();
+        const token = this.preparing = {};
 
         try {
-            const settings = this.getSettings();
-            const fps = settings.fps || 60;
-            const format = settings.format || 'webm';
-            const qualityMbps = settings.qualityMbps || 50;
+            const settings = window.graph.recordingSettings;
+            this.format = this.getFormat(settings.format);
+            this.stream = canvas.captureStream(settings.fps || 60);
 
-            // Bitrate (100 = lossless)
-            const videoBitsPerSecond = qualityMbps >= 100 ? undefined : qualityMbps * 1000000;
-
-            // Determine MIME type
-            let mimeType = 'video/webm;codecs=vp9';
-            let fileExtension = 'webm';
-
-            if (format === 'webm-vp8') {
-                mimeType = 'video/webm;codecs=vp8';
-            } else if (format === 'mp4-h264') {
-                mimeType = 'video/mp4;codecs=avc1.42E01E';
-                fileExtension = 'mp4';
-            } else if (format === 'mp4-h265') {
-                mimeType = 'video/mp4;codecs=hvc1';
-                fileExtension = 'mp4';
-            }
-
-            this._recordingFileExtension = fileExtension;
-
-            // Fallback chain if MIME not supported
-            if (!MediaRecorder.isTypeSupported(mimeType)) {
-                console.warn(`${mimeType} not supported, trying fallbacks...`);
-
-                const fallbacks = [
-                    { mime: 'video/webm;codecs=vp9', ext: 'webm' },
-                    { mime: 'video/webm;codecs=vp8', ext: 'webm' },
-                    { mime: 'video/webm', ext: 'webm' }
-                ];
-
-                let found = false;
-                for (const fb of fallbacks) {
-                    if (MediaRecorder.isTypeSupported(fb.mime)) {
-                        mimeType = fb.mime;
-                        this._recordingFileExtension = fb.ext;
-                        this.showToast(`Format not supported, using ${fb.ext.toUpperCase()}`, 'warning');
-                        found = true;
-                        break;
-                    }
-                }
-
-                if (!found) {
-                    this.showToast('Recording not supported in this browser', 'error');
-                    return;
-                }
-            }
-
-            // Capture video stream from canvas
-            const videoStream = canvas.captureStream(fps);
-
-            // Combine with audio
-            let combinedStream = videoStream;
             if (settings.audioEnabled) {
-                const audioStream = await this.captureAudio(settings);
-                if (audioStream) {
-                    combinedStream = new MediaStream([
-                        ...videoStream.getVideoTracks(),
-                        ...audioStream.getAudioTracks()
-                    ]);
-                }
+                const track = await this.captureAudio(settings, () => this.preparing !== token);
+                if (this.preparing !== token) return false; // Cancelled meanwhile
+                if (track) this.stream.addTrack(track);
             }
 
-            // Create MediaRecorder
-            this.recordedChunks = [];
-            const recorderOptions = { mimeType };
-            if (videoBitsPerSecond !== undefined) {
-                recorderOptions.videoBitsPerSecond = videoBitsPerSecond;
-            }
-            this.mediaRecorder = new MediaRecorder(combinedStream, recorderOptions);
+            const options = { mimeType: this.format.mime };
+            const quality = settings.qualityMbps || 50;
+            if (quality < 100) options.videoBitsPerSecond = quality * 1000000; // 100 = lossless
 
-            this.mediaRecorder.ondataavailable = (event) => {
-                if (event.data.size > 0) {
-                    this.recordedChunks.push(event.data);
-                }
-            };
-
-            this.mediaRecorder.onstop = () => {
-                this.finishRecording();
-            };
-
-            // Start recording
-            this.mediaRecorder.start(1000); // 1 second chunks
-            this.isRecording = true;
-            this.recordingStartTime = Date.now();
-
-            console.log('[RecordingManager] Recording started');
+            this.recorder = new MediaRecorder(this.stream, options);
+            return true;
         } catch (err) {
             console.error('[RecordingManager] Error:', err);
-            this.showToast('Failed to start recording: ' + err.message, 'error');
+            if (this.preparing === token) {
+                this.showToast('Failed to start recording: ' + err.message, 'error');
+                this.cancel();
+            }
+            return false;
         }
     }
 
+    start() {
+        const chunks = [];
+        const { recorder, format } = this;
+        if (!recorder) return;
+
+        recorder.ondataavailable = ({ data }) => {
+            if (data.size > 0) chunks.push(data);
+        };
+        recorder.onerror = ({ error }) => {
+            this.showToast('Recording error: ' + (error?.message || 'unknown'), 'error');
+        };
+        recorder.start(1000); // 1 second chunks
+        this.startTime = Date.now();
+        recorder.onstop = () => this.save(chunks, format, this._lastDuration);
+    }
+
+    /** Stop and save the recording */
+    stop() {
+        if (this.isRecording) {
+            this._lastDuration = this.elapsedMs;
+            if (this.recorder.state !== 'inactive') this.recorder.stop();
+        }
+        this.cancel();
+    }
+
+    /** Release everything without saving */
+    cancel() {
+        this.audioCleanup.forEach(cleanup => cleanup());
+        this.audioContext?.close().catch(() => { });
+        this.stream?.getTracks().forEach(track => track.stop());
+        this.reset();
+    }
+
     /**
-     * Capture audio based on audioSource setting
-     * @param {Object} settings - Recording settings
-     * @returns {MediaStream|null} - Audio stream or null if no audio
+     * Mix the selected audio sources into a single track (only one track gets recorded)
+     * @returns {MediaStreamTrack|null}
      */
-    async captureAudio(settings) {
+    async captureAudio(settings, isCancelled) {
         const audioSource = settings.audioSource || 'internal';
+        const useInternal = audioSource !== 'external';
+        const useExternal = audioSource !== 'internal';
 
-        try {
-            const audioContext = new AudioContext();
-            this._recordingAudioContext = audioContext;
-            const destination = audioContext.createMediaStreamDestination();
-            const gainNode = audioContext.createGain();
+        const context = this.audioContext = new AudioContext();
+        const destination = context.createMediaStreamDestination();
+        const gain = context.createGain();
+        gain.gain.value = (settings.audioGain ?? 100) / 100;
+        gain.connect(destination);
 
-            // Gain value (0-200% -> 0.0-2.0)
-            const gainValue = (settings.audioGain || 100) / 100;
-            gainNode.gain.value = gainValue;
-            gainNode.connect(destination);
+        if (useInternal) {
+            const connect = (entry) => this.connectInternal(entry, context, gain);
+            Object.values(window._audioAnalyzers).forEach(connect);
 
-            let hasAnySource = false;
+            // Files started later, by the next scenes
+            const onAdded = (e) => connect(e.detail);
+            window.addEventListener('audio-source-added', onAdded);
+            this.audioCleanup.push(() => window.removeEventListener('audio-source-added', onAdded));
+        }
 
-            // Capture internal audio if 'internal' or 'both'
-            if (audioSource === 'internal' || audioSource === 'both') {
-                if (window._audioAnalyzers) {
-                    const analyzers = Object.entries(window._audioAnalyzers);
-
-                    for (const [nodeId, entry] of analyzers) {
-                        if (entry.audio && !entry.audio.paused && entry.source && entry.audioContext) {
-                            try {
-                                // Reuse the existing source and context
-                                // Create a destination on the analyzer's context and connect the source to it
-                                const recDestination = entry.audioContext.createMediaStreamDestination();
-                                const recGain = entry.audioContext.createGain();
-                                recGain.gain.value = (settings.audioGain || 100) / 100;
-
-                                // Connect: existing source -> recGain -> recDestination
-                                entry.source.connect(recGain);
-                                recGain.connect(recDestination);
-
-                                // Add audio track from this destination to our combined stream
-                                const audioTrack = recDestination.stream.getAudioTracks()[0];
-                                if (audioTrack) {
-                                    // Store for later mixing (include audio element for seeking)
-                                    this._internalAudioSources.push({
-                                        context: entry.audioContext,
-                                        destination: recDestination,
-                                        gain: recGain,
-                                        track: audioTrack,
-                                        audio: entry.audio
-                                    });
-                                    hasAnySource = true;
-                                    console.log(`[RecordingManager] Connected internal audio source: ${nodeId}`);
-                                }
-                            } catch (e) {
-                                console.warn('[RecordingManager] Could not connect internal audio:', e);
-                            }
-                        }
-                    }
-                }
-
-                if (!hasAnySource && audioSource === 'internal') {
-                    console.log('[RecordingManager] No internal audio sources playing');
-                    this.showToast('No internal audio sources playing', 'info');
-                }
-            }
-
-            // Capture external device if 'external' or 'both'
-            if ((audioSource === 'external' || audioSource === 'both') && settings.audioDeviceId) {
+        if (useExternal) {
+            if (!settings.audioDeviceId) {
+                this.showToast('No external audio device selected in settings', 'warning');
+            } else {
                 try {
-                    const micStream = await navigator.mediaDevices.getUserMedia({
+                    const mic = await navigator.mediaDevices.getUserMedia({
                         audio: {
                             deviceId: { exact: settings.audioDeviceId },
                             autoGainControl: false,
@@ -218,174 +155,65 @@ export class RecordingManager {
                             echoCancellation: false
                         }
                     });
-
-                    const micSource = audioContext.createMediaStreamSource(micStream);
-                    micSource.connect(gainNode);
-                    hasAnySource = true;
-                    console.log('[RecordingManager] Connected external microphone');
-                } catch (micErr) {
-                    console.warn('[RecordingManager] Microphone access denied:', micErr);
-                    if (audioSource === 'external') {
-                        this.showToast('Recording without audio (access denied)', 'warning');
+                    const release = () => mic.getTracks().forEach(track => track.stop());
+                    if (isCancelled()) {
+                        release();
+                        return null;
                     }
-                }
-            } else if (audioSource === 'external' && !settings.audioDeviceId) {
-                console.warn('[RecordingManager] External audio selected but no device configured');
-                this.showToast('No external audio device selected in settings', 'warning');
-            }
-
-            if (!hasAnySource) {
-                console.log('[RecordingManager] No audio sources available');
-                return null;
-            }
-
-            // Combine all audio tracks into a single stream
-            const audioTracks = [];
-
-            // Add internal audio tracks
-            for (const internalSource of this._internalAudioSources) {
-                if (internalSource.track) {
-                    audioTracks.push(internalSource.track);
+                    this.audioCleanup.push(release);
+                    context.createMediaStreamSource(mic).connect(gain);
+                } catch (err) {
+                    console.warn('[RecordingManager] External audio not available:', err);
+                    this.showToast('Recording without external audio (device not available)', 'warning');
+                    if (!useInternal) return null;
                 }
             }
+        }
 
-            // Add external mic tracks from destination (if any were connected)
-            for (const track of destination.stream.getAudioTracks()) {
-                audioTracks.push(track);
-            }
+        return destination.stream.getAudioTracks()[0];
+    }
 
-            if (audioTracks.length === 0) {
-                console.log('[RecordingManager] No audio tracks captured');
-                return null;
-            }
-
-            // Create combined stream
-            const combinedAudioStream = new MediaStream(audioTracks);
-            console.log(`[RecordingManager] Combined ${audioTracks.length} audio track(s)`);
-
-            return combinedAudioStream;
+    /** Bring the audio of a playing file (which has its own context) into the mix */
+    connectInternal(entry, context, gain) {
+        if (!entry.audio || !entry.source || !entry.audioContext) return;
+        try {
+            const bridge = entry.audioContext.createMediaStreamDestination();
+            entry.source.connect(bridge);
+            context.createMediaStreamSource(bridge.stream).connect(gain);
+            this.audioCleanup.push(() => {
+                try { entry.source.disconnect(bridge); } catch (e) { /* already closed */ }
+            });
         } catch (err) {
-            console.error('[RecordingManager] Audio capture failed:', err);
-            return null;
+            console.warn('[RecordingManager] Could not connect internal audio:', err);
         }
     }
 
-    /**
-     * Stop recording
-     */
-    stopRecording() {
-        if (!this.isRecording || !this.mediaRecorder) return;
-
-        this.mediaRecorder.stop();
-        this.isRecording = false;
-
-        // Cleanup audio context
-        if (this._recordingAudioContext) {
-            this._recordingAudioContext.close();
-            this._recordingAudioContext = null;
-        }
-        this._internalAudioSources = [];
-
-        console.log('[RecordingManager] Recording stopped');
-    }
-
-    /**
-     * Pause recording
-     */
-    pauseRecording() {
-        if (this.mediaRecorder && this.mediaRecorder.state === 'recording') {
-            this.mediaRecorder.pause();
-            console.log('[RecordingManager] Recording paused');
-        }
-    }
-
-    /**
-     * Resume recording
-     */
-    resumeRecording() {
-        if (this.mediaRecorder && this.mediaRecorder.state === 'paused') {
-            this.mediaRecorder.resume();
-            console.log('[RecordingManager] Recording resumed');
-        }
-    }
-
-    /**
-     * Mark when actual playback (content) starts
-     * (Kept for compatibility, but timing is now handled via pause/resume)
-     */
-    markPlaybackStart() {
-        this.playbackStartTime = Date.now();
-        console.log('[RecordingManager] Playback started');
-    }
-
-    /**
-     * Finish recording and save file
-     */
-    finishRecording() {
-        if (this.recordedChunks.length === 0) {
+    async save(chunks, { mime, ext }, duration) {
+        if (chunks.length === 0) {
             this.showToast('No recording data captured', 'warning');
             return;
         }
 
-        // Note: We removed chunk trimming because it strips the WebM header
-        // making the file unplayable. We now use pause/resume for pre-roll.
-
-        const blob = new Blob(this.recordedChunks, { type: 'video/webm' });
-
-        // Calculate duration based on start time (approximate)
-        // or just use Date.now() - startTime if we tracked pauses?
-        // For simplicity, just use wall clock time from first resume? 
-        // With pause/resume, the duration logic is a bit tricky but fix-webm-duration needs total duration.
-        // Let's assume recordingStartTime is still valid start of the *file*.
-
-        const duration = this.recordingStartTime ? Date.now() - this.recordingStartTime : 0;
-
-        // Fix WebM duration metadata for proper playback
-        if (duration > 0 && this._recordingFileExtension === 'webm') {
-            fixWebmDuration(blob, duration, (fixedBlob) => {
-                const sizeMB = (fixedBlob.size / (1024 * 1024)).toFixed(2);
-                this.saveRecording(fixedBlob);
-                this.showToast(`Recording complete (${sizeMB} MB)`, 'success');
-            });
-        } else {
-            const sizeMB = (blob.size / (1024 * 1024)).toFixed(2);
-            this.saveRecording(blob);
-            this.showToast(`Recording complete (${sizeMB} MB)`, 'success');
+        let blob = new Blob(chunks, { type: mime.split(';')[0] });
+        if (ext === 'webm') {
+            // Browsers write WebM files without duration
+            blob = await fixWebmDuration(blob, duration, { logger: false });
         }
-
-        this.recordedChunks = [];
-        this.playbackStartTime = null;
-    }
-
-    /**
-     * Save recording to file
-     */
-    saveRecording(blob) {
-        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-        const ext = this._recordingFileExtension || 'webm';
-        const filename = `nodemaru_recording_${timestamp}.${ext}`;
 
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = filename;
+        a.download = `nodemaru_recording_${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.${ext}`;
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000); // Let the download start
 
-        console.log(`[RecordingManager] Saved: ${filename}`);
+        this.showToast(`Recording complete (${(blob.size / (1024 * 1024)).toFixed(2)} MB)`, 'success');
     }
 
-    /**
-     * Show toast notification
-     */
     showToast(message, type = 'info') {
-        if (window.toastr) {
-            window.toastr[type](message);
-        } else {
-            console.log(`[RecordingManager] ${type}: ${message}`);
-        }
+        window.toastr?.[type](message);
     }
 }
 

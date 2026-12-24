@@ -122,7 +122,6 @@
                 if (success) {
                     const modalInstance = window.bootstrap.Modal.getOrCreateInstance(saveAsModalEl);
                     modalInstance.hide();
-                    document.getElementById('patch-name').textContent = label;
                 }
             });
         }
@@ -155,10 +154,17 @@
     let previewHydra = null;
     let cleanupScroll = null;
     let currentSelectedPatchId = null;
+    const patches = new Map(); // id -> patch, for the items in the list
+
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
     // Initialize Preview Hydra
-    async function initPreviewHydra() {
-        if (previewHydra) return;
+    let previewBuffers = null;
+
+    async function initPreviewHydra({ numOutputs = 4, numSources = 4 } = {}) {
+        const buffers = `${numOutputs}/${numSources}`;
+        if (previewHydra && previewBuffers === buffers) return;
+        previewBuffers = buffers;
 
         // Ensure Library is Loaded
         if (!window.HydraClass) {
@@ -184,9 +190,10 @@
                     canvas: previewCanvas,
                     makeGlobal: false,
                     detectAudio: false,
-                    width: previewCanvas.width,
-                    height: previewCanvas.height,
-                    numOutputs: 4
+                    autoLoop: false, // Ticked by startPreviewLoop
+                    enableStreamCapture: false,
+                    numOutputs,
+                    numSources
                 });
 
                 // console.log("Preview Hydra Success", previewHydra);
@@ -213,10 +220,8 @@
         initLoadModal();
         if (loadModal) loadModal.show();
 
-        // Stop MAIN Hydra audio if running
-        if (window.hydraManager && window.hydraManager.synth && window.hydraManager.synth.hush) {
-            window.hydraManager.synth.hush();
-        }
+        // Stop the main output, if running
+        window.closeHydraLayer?.();
 
         // Reset UI
         listContainer.innerHTML = '';
@@ -266,13 +271,16 @@
 
     function startPreviewLoop() {
         if (previewRaf) cancelAnimationFrame(previewRaf);
-        const loop = () => {
-            if (previewHydra && loadModalEl.classList.contains('show')) {
-                previewHydra.tick(16);
-                previewRaf = requestAnimationFrame(loop);
-            }
+        let last = performance.now();
+        const loop = (now) => {
+            if (!previewHydra || !loadModalEl.classList.contains('show')) return;
+            previewRaf = requestAnimationFrame(loop);
+            previewHydra.synth.speed = window.speed ?? 1; // Set by the patch
+            previewHydra.synth.bpm = window.bpm ?? 30;
+            previewHydra.tick(Math.min(100, Math.max(0, now - last)));
+            last = now;
         };
-        loop();
+        previewRaf = requestAnimationFrame(loop);
     }
 
     // Aggressive Audio Stopper
@@ -338,17 +346,16 @@
         const isOwner = p.user_id === {{ Auth::id() ?? 'null' }};
         const badgeHtml = isOwner ? `<span class="badge bg-primary ms-1" style="font-size: 0.6em">MY Patch</span>` : '';
 
-        const dataJson = JSON.stringify(p).replace(/'/g, "&apos;").replace(/"/g, "&quot;");
+        patches.set(String(p.id), p);
 
         return `
             <div class="list-group-item list-group-item-action bg-dark text-white border-secondary patch-item d-flex justify-content-between align-items-center"
                 style="cursor: pointer;"
                 data-id="${p.id}"
-                data-json='${dataJson}'
             >
                 <div class="flex-grow-1" style="min-width: 0;">
-                    <h6 class="mb-1 text-truncate">${p.label} ${badgeHtml}</h6>
-                    <small class="text-muted d-block text-truncate">Author: ${p.user?.name}</small>
+                    <h6 class="mb-1 text-truncate">${escapeHtml(p.label)} ${badgeHtml}</h6>
+                    <small class="text-muted d-block text-truncate">Author: ${escapeHtml(p.user?.name || 'Unknown')}</small>
                 </div>
                 <!-- Action Buttons in List -->
                 <div class="d-flex gap-1 ms-2">
@@ -370,14 +377,12 @@
             // Quick Load
             e.stopPropagation();
             const id = item.dataset.id;
-            const name = JSON.parse(item.dataset.json).label;
             if (window.persistenceManager) {
                 // Hush immediately
                 stopPreviewAudio();
 
-                window.persistenceManager.loadPatch(id).then(() => {
-                    if (loadModal) loadModal.hide();
-                    document.getElementById('patch-name').textContent = name;
+                window.persistenceManager.loadPatch(id).then((ok) => {
+                    if (ok && loadModal) loadModal.hide();
                 });
             }
             return;
@@ -409,12 +414,7 @@
             listContainer.querySelectorAll('.patch-item').forEach(el => el.classList.remove('active'));
             item.classList.add('active');
 
-            try {
-                const patchData = JSON.parse(item.dataset.json);
-                selectPatch(patchData);
-            } catch (err) {
-                console.error("Error parsing patch data", err);
-            }
+            selectPatch(patches.get(item.dataset.id));
         }
     });
 
@@ -447,60 +447,39 @@
         const isOwner = p.user_id === {{ Auth::id() ?? 'null' }};
         if (isOwner) {
             btnPreviewDelete.classList.remove('d-none');
-            btnPreviewDelete.setAttribute('data-id', p.id);
-            btnPreviewDelete.onclick = (e) => {
-                e.stopPropagation();
-                window.persistenceManager.deletePatch(p.id).then((ok) => {
-                    if (ok) refreshList();
-                });
-            };
         } else {
             btnPreviewDelete.classList.add('d-none');
         }
 
         // Hydra Preview Logic
+        stopPreviewAudio();
+        await initPreviewHydra(p.data?.globalSettings);
+        if (currentSelectedPatchId !== p.id) return;
+
         if (previewHydra) {
             const synth = previewHydra.synth;
 
-            // Stop previous audio
-            stopPreviewAudio();
+            let preview = {};
+            try {
+                preview = await window.persistenceManager.getPreview(p.data);
+            } catch (e) {
+                console.error("Preview Error", e);
+            }
+            if (currentSelectedPatchId !== p.id) return;
 
             // Check for compiled code
-            if (p.data && p.data.previewCode) {
+            if (preview.code) {
                 try {
-                    let codeToRun = p.data.previewCode;
+                    let codeToRun = preview.code;
 
                     // Sanitize broken object references from old saves
                     codeToRun = codeToRun.replace(/\[object HTMLImageElement\]/g, '""');
                     codeToRun = codeToRun.replace(/\[object HTMLVideoElement\]/g, '""');
 
-                    // Load Custom Shaders if needed
-                    if (p.data.previewShaders && p.data.previewShaders.length > 0) {
-                        try {
-                            if (window.loadCustomShaders) {
-                                await window.loadCustomShaders(p.data.previewShaders, previewHydra);
-                            } else {
-                                console.warn("window.loadCustomShaders not available");
-                            }
-                        } catch (err) {
-                            console.error("Failed to load custom shaders for preview", err);
-                        }
-                    }
+                    await window.loadCustomShaders(preview.shaders, previewHydra);
+                    if (currentSelectedPatchId !== p.id) return; // Another one was selected meanwhile
 
-                    // Execute code within the context of the preview synth
-                    // This avoids polluting the global window object.
-                    // Note: Complex patches using window.variables (Data Nodes) might fail here.
-                    const runPreview = new Function('code', `
-                        with (this) {
-                            try {
-                                eval(code);
-                            } catch (e) {
-                                console.warn("Preview Code Partial Error", e);
-                            }
-                        }
-                      `);
-
-                    runPreview.call(synth, codeToRun);
+                    await window.executeHydraCode(previewHydra, codeToRun);
 
                 } catch (e) {
                     console.error("Preview Eval Error", e);
@@ -508,7 +487,7 @@
                     if (synth.solid) synth.solid(0.2, 0, 0).out();
                 }
             } else {
-                // No code available (old patch)
+                // No code available
                 // Show noise or simple pattern to indicate "active" but unknown
                 if (synth.osc) synth.osc().color(0.5, 0.7, 0.2).out();
             }
@@ -539,8 +518,8 @@
             // Hush immediately
             stopPreviewAudio();
 
-            window.persistenceManager.loadPatch(currentSelectedPatchId).then(() => {
-                if (loadModal) loadModal.hide();
+            window.persistenceManager.loadPatch(currentSelectedPatchId).then((ok) => {
+                if (ok && loadModal) loadModal.hide();
             });
         }
     });

@@ -25,14 +25,14 @@
                             <div class="mb-3 row">
                                 <label for="setting-bpm" class="col-sm-4 col-form-label">BPM (Beats Per Minute)</label>
                                 <div class="col-sm-8">
-                                    <input type="number" class="form-control bg-dark text-white border-secondary" id="setting-bpm" value="30">
+                                    <input type="number" class="form-control bg-dark text-white border-secondary" id="setting-bpm" value="30" min="1" max="999">
                                     <div class="form-text text-muted">Sets the global tempo for BPM-synced nodes.</div>
                                 </div>
                             </div>
                             <div class="mb-3 row">
                                 <label for="setting-speed" class="col-sm-4 col-form-label">Global Speed</label>
                                 <div class="col-sm-8">
-                                    <input type="number" step="0.1" class="form-control bg-dark text-white border-secondary" id="setting-speed" value="1.0">
+                                    <input type="number" step="0.1" class="form-control bg-dark text-white border-secondary" id="setting-speed" value="1.0" min="0" max="100">
                                     <div class="form-text text-muted">Multiplier for the 'time' variable.</div>
                                 </div>
                             </div>
@@ -40,14 +40,14 @@
                                 <label for="setting-num-outputs" class="col-sm-4 col-form-label">Number of Outputs</label>
                                 <div class="col-sm-8">
                                     <input type="number" class="form-control bg-dark text-white border-secondary" id="setting-num-outputs" value="4" min="4" max="16" step="1">
-                                    <div class="form-text text-muted">Default is 4. Requires page reload to take effect.</div>
+                                    <div class="form-text text-muted">Default is 4. Applied the next time the output is opened.</div>
                                 </div>
                             </div>
                             <div class="mb-3 row">
                                 <label for="setting-num-sources" class="col-sm-4 col-form-label">Number of Sources</label>
                                 <div class="col-sm-8">
                                     <input type="number" class="form-control bg-dark text-white border-secondary" id="setting-num-sources" value="4" min="4" max="16" step="1">
-                                    <div class="form-text text-muted">Default is 4. Requires page reload to take effect.</div>
+                                    <div class="form-text text-muted">Default is 4. Applied the next time the output is opened.</div>
                                 </div>
                             </div>
                             <div class="mb-3 row">
@@ -105,7 +105,7 @@
                                 <div class="col-sm-8">
                                     <div class="form-check form-switch mt-2">
                                         <input class="form-check-input" type="checkbox" id="rec-audio-enabled">
-                                        <label class="form-check-label" for="rec-audio-enabled">Record Microphone / Audio Input</label>
+                                        <label class="form-check-label" for="rec-audio-enabled">Record Audio</label>
                                     </div>
                                 </div>
                             </div>

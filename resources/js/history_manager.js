@@ -1,224 +1,181 @@
+const STORAGE_KEY = 'Nodemaru-history';
+const STORED_STATES = 10; // States per scene kept in localStorage
+
+const clone = (value) => JSON.parse(JSON.stringify(value));
+
+/**
+ * What makes two states different for the user. Everything else is left out: viewport,
+ * derived connections, and the HTML of the nodes (it shows live values).
+ */
+function getSignature(state) {
+    return JSON.stringify([
+        state.nodes.map(({ id, position, data }) => [id, position, data]),
+        state.connections
+            .filter(c => c.outputSlotId && c.inputSlotId)
+            .map(c => [c.outputNodeId, c.outputSlotId, c.inputNodeId, c.inputSlotId].join('|'))
+            .sort(),
+        state.groups
+    ]);
+}
+
+/**
+ * Undo/redo. Each scene has its own history: the last undo state is the current one.
+ */
 export class HistoryManager {
-    constructor(graph, sceneManager = null, limit = 50) {
-        this.graph = graph;
-        this._sceneManager = sceneManager;
+    constructor(limit = 50) {
         this.limit = limit;
+        this.histories = new Map(); // scene id -> { undo: [], redo: [] }
 
-        this.undoStack = [];
-        this.redoStack = [];
+        this.isLocked = false; // Prevents recursive history pushes during undo/redo
+        this.bufferMs = 500; // Rapid changes are grouped into a single state
+        this.pendingPush = null;
+        this.saveTimer = null;
 
-        this.isLocked = false; // To preventing recursive history pushes during undo/redo
-        this.debounceTimer = null;
-
-        // Buffer system - groups rapid changes into single state
-        this.bufferMs = 500; // Time window in ms to group changes
-        this.pendingPush = null; // Pending debounced push
-        this.lastPushTime = 0; // Timestamp of last actual push
-
-        // Load persistency
         this.loadFromStorage();
-
-        // Initial State
-        // setTimeout(() => this.pushState('init'), 100);
+        window.addEventListener('pagehide', () => this.saveToStorage());
     }
 
     get sceneManager() {
-        return this._sceneManager || window.sceneManager;
+        return window.sceneManager;
+    }
+
+    get current() {
+        const id = this.sceneManager?.selectedScene?.id;
+        if (!id) return null;
+        if (!this.histories.has(id)) this.histories.set(id, { undo: [], redo: [] });
+        return this.histories.get(id);
+    }
+
+    get undoStack() {
+        return this.current?.undo ?? [];
+    }
+
+    get redoStack() {
+        return this.current?.redo ?? [];
     }
 
     /**
-     * Push a state with time-based buffering
-     * Multiple calls within bufferMs will be grouped into one state
+     * Record a change. Calls within bufferMs of each other are grouped into one state.
      */
     pushState(actionType = 'generic') {
         if (this.isLocked) return;
-        if (!this.sceneManager) {
-            console.warn('HistoryManager: SceneManager not ready');
-            return;
-        }
-
-        // If there's already a pending push, just extend the timer
-        // This ensures all rapid changes are collected into one state
-        if (this.pendingPush) {
-            clearTimeout(this.pendingPush);
-        }
-
-        // Always set/reset the timer - this way multiple rapid calls 
-        // keep extending the window until bufferMs of silence occurs
-        this.pendingPush = setTimeout(() => {
-            this._commitState(actionType);
-        }, this.bufferMs);
+        clearTimeout(this.pendingPush);
+        this.pendingPush = setTimeout(() => this.commit(actionType), this.bufferMs);
     }
 
     /**
-     * Actually commit the state to history (internal)
+     * Record the current state now, if it changed
      */
-    _commitState(actionType) {
+    commit(actionType = 'generic') {
+        clearTimeout(this.pendingPush);
         this.pendingPush = null;
-        this.lastPushTime = Date.now();
 
-        // Validate all node connections on any change
-        if (window.validateAllNodeConnections) {
-            window.validateAllNodeConnections();
+        const history = this.current;
+        if (!history || this.isLocked) return;
+
+        window.validateAllNodeConnections?.();
+
+        const data = clone(this.sceneManager.serializeCurrentPatch());
+        const signature = getSignature(data);
+        const last = history.undo[history.undo.length - 1];
+        if (last) {
+            last.signature ??= getSignature(last.data);
+            if (last.signature === signature) return;
         }
 
-        // Clear Redo on new action
-        this.redoStack = [];
-
-        // Snapshot
-        const state = this.sceneManager.serializeCurrentPatch();
-        const stateStr = JSON.stringify(state);
-
-        // Check against last state to avoid duplicates (if any)
-        // We look at the top of undoStack
-        if (this.undoStack.length > 0) {
-            const lastEntry = this.undoStack[this.undoStack.length - 1];
-            const lastStr = JSON.stringify(lastEntry.data);
-            if (stateStr === lastStr) {
-                // console.log('State identical, skipping push');
-                return;
-            }
-        }
-
-        // Push
-        this.undoStack.push({
-            timestamp: Date.now(),
-            action: actionType,
-            data: state
-        });
-
-        // Limit
-        if (this.undoStack.length > this.limit) {
-            this.undoStack.shift(); // Drop oldest
-        }
-
-        this.saveToStorage();
-        //console.log(`History Push: ${actionType} (Stack: ${this.undoStack.length})`);
+        history.undo.push({ action: actionType, data, signature });
+        if (history.undo.length > this.limit) history.undo.shift();
+        history.redo = [];
+        this.scheduleSave();
     }
 
-    /**
-     * Force immediate push (bypasses buffer) - use for explicit user actions
-     */
-    pushStateImmediate(actionType = 'generic') {
-        if (this.pendingPush) {
-            clearTimeout(this.pendingPush);
-            this.pendingPush = null;
-        }
-        this._commitState(actionType);
-    }
-
-    // Helpers - kept for backward compatibility
-    startDebouncedPush(actionType, delay = 300) {
-        if (this.debounceTimer) clearTimeout(this.debounceTimer);
-        this.debounceTimer = setTimeout(() => {
-            this.pushState(actionType);
-        }, delay);
-    }
-
-    // Explicit check method
-    pushIfChanged(actionType = 'interaction') {
-        this.startDebouncedPush(actionType, 200);
+    /** Record pending changes before the scene is replaced on the canvas */
+    flush() {
+        if (this.pendingPush) this.commit('flush');
     }
 
     undo() {
-        if (!this.sceneManager) return;
+        this.commit('undo');
+        const history = this.current;
+        if (!history || history.undo.length <= 1) return;
 
-        if (this.undoStack.length <= 1) { // Keep at least one state (current/initial) or handle empty
-            console.warn('Nothing to Undo');
-            return;
-        }
-
-        this.isLocked = true;
-
-        try {
-            // Push current state to Redo
-            const currentState = this.sceneManager.serializeCurrentPatch();
-            this.redoStack.push({
-                timestamp: Date.now(),
-                action: 'undo_restore',
-                data: currentState
-            });
-
-            // Pop latest from Undo (which is effectively "current")
-            const currentHead = this.undoStack.pop();
-
-            // Restore previous
-            const previousState = this.undoStack[this.undoStack.length - 1];
-
-            if (previousState) {
-                this.sceneManager.restorePatch(previousState.data);
-                console.log('Undid to:', previousState.action);
-            } else {
-                // Recover if we popped too far
-                if (currentHead) this.undoStack.push(currentHead);
-                this.redoStack.pop();
-                console.warn('Reached end of Undo history');
-            }
-
-            this.saveToStorage();
-
-        } catch (e) {
-            console.error('Undo Failed', e);
-        } finally {
-            this.isLocked = false;
-        }
+        history.redo.push(history.undo.pop());
+        this.restore(history.undo[history.undo.length - 1]);
     }
 
     redo() {
-        if (!this.sceneManager) return;
+        this.commit('redo'); // A new change clears the redo stack
+        const history = this.current;
+        if (!history || history.redo.length === 0) return;
 
-        if (this.redoStack.length === 0) {
-            console.warn('Nothing to Redo');
-            return;
-        }
+        const entry = history.redo.pop();
+        history.undo.push(entry);
+        this.restore(entry);
+    }
 
+    restore(entry) {
         this.isLocked = true;
-
         try {
-            const nextState = this.redoStack.pop();
-            this.undoStack.push(nextState);
-
-            this.sceneManager.restorePatch(nextState.data);
-            console.log('Redid to:', nextState.action);
-
-            this.saveToStorage();
-
-        } catch (e) {
-            console.error('Redo Failed', e);
+            // Keep looking at the same point of the canvas
+            const viewport = window.graph.viewport.getState();
+            this.sceneManager.restorePatch({ ...clone(entry.data), viewport });
         } finally {
             this.isLocked = false;
         }
+        this.scheduleSave();
+        window.persistenceManager?.debouncedSave();
     }
 
-    // Persistence
+    /** Forget the history of a removed scene */
+    removeScene(sceneId) {
+        this.histories.delete(sceneId);
+        this.scheduleSave();
+    }
+
+    /** Forget everything (another project was loaded) and start from the current state */
+    reset() {
+        clearTimeout(this.pendingPush);
+        this.pendingPush = null;
+        this.histories.clear();
+        this.commit('init');
+        this.saveToStorage();
+    }
+
+    // ==================== Persistence ====================
+
+    scheduleSave() {
+        clearTimeout(this.saveTimer);
+        this.saveTimer = setTimeout(() => this.saveToStorage(), 1000);
+    }
+
     saveToStorage() {
-        try {
-            const data = {
-                undo: this.undoStack,
-                redo: this.redoStack
-            };
-            localStorage.setItem('Nodemaru-history', JSON.stringify(data));
-        } catch (e) {
-            console.warn('History Storage Limit Reached', e);
-            // If quota exceeded, try trimming
-            if (this.undoStack.length > 10) {
-                this.undoStack = this.undoStack.slice(-10); // Keep last 10
-                this.saveToStorage(); // Retry once
+        clearTimeout(this.saveTimer);
+        const pack = (stack, count) => stack.slice(-count).map(({ action, data }) => ({ action, data }));
+
+        for (let count = STORED_STATES; count > 0; count = Math.floor(count / 2)) {
+            const scenes = {};
+            this.histories.forEach(({ undo, redo }, id) => {
+                scenes[id] = { undo: pack(undo, count), redo: pack(redo, count) };
+            });
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, scenes }));
+                return;
+            } catch (e) {
+                // Storage full: retry with fewer states
             }
         }
+        // The project itself is more important than its history
+        localStorage.removeItem(STORAGE_KEY);
     }
 
     loadFromStorage() {
         try {
-            const raw = localStorage.getItem('Nodemaru-history');
-            if (raw) {
-                const data = JSON.parse(raw);
-                if (data.undo) this.undoStack = data.undo;
-                if (data.redo) this.redoStack = data.redo;
-                //console.log(`History Loaded: ${this.undoStack.length} undo states`);
-            }
+            const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            // The format of older versions mixed the states of all scenes: not usable
+            if (stored?.version !== 2) return;
+            Object.entries(stored.scenes).forEach(([id, { undo, redo }]) => this.histories.set(id, { undo, redo }));
         } catch (e) {
-            console.error('Failed to load history', e);
+            console.warn('Failed to load history', e);
         }
     }
 }

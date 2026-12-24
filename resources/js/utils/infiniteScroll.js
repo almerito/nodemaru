@@ -3,86 +3,68 @@
  * @param {HTMLElement} listContainer - The element containing the list items
  * @param {HTMLElement} scrollContainer - The element that is scrollable (often the modal body)
  * @param {HTMLElement} loadingElement - The loader element to show/hide
- * @param {string} apiUrl - The URL to fetch data from
+ * @param {string} apiUrl - The URL to fetch data from (Laravel pagination)
  * @param {function} renderItem - Callback to render a single item (returns HTML string)
- * @param {object} options - Optional config (limit, sort, etc.)
+ * @param {object} options - { params: extra query params, emptyHtml: shown when there are no items }
+ * @returns {function} Cleanup: stops listening and loading. Call it before setting up the same list again.
  */
 export function setupInfiniteScroll(listContainer, scrollContainer, loadingElement, apiUrl, renderItem, options = {}) {
+    const controller = new AbortController();
+    const { signal } = controller;
     let currentPage = 1;
     let isLoading = false;
     let hasMore = true;
 
-    const loadData = () => {
-        if (isLoading || !hasMore) return;
-        isLoading = true;
+    const isNearBottom = () =>
+        scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 50;
 
-        // Show loader if it's the first page or if explicitly requested
+    const append = (html) => {
+        const template = document.createElement('template');
+        template.innerHTML = html;
+        // Keep the loader last, if it is inside the list
+        const before = loadingElement?.parentNode === listContainer ? loadingElement : null;
+        listContainer.insertBefore(template.content, before);
+    };
+
+    const loadData = async () => {
+        if (isLoading || !hasMore || signal.aborted) return;
+        isLoading = true;
         if (loadingElement) loadingElement.style.display = 'block';
 
-        const url = new URL(apiUrl, window.location.origin);
-        url.searchParams.append('page', currentPage);
-        // Append extra options if any
-        if (options.params) {
-            Object.keys(options.params).forEach(key => url.searchParams.append(key, options.params[key]));
+        try {
+            const url = new URL(apiUrl, window.location.origin);
+            url.searchParams.set('page', currentPage);
+            Object.entries(options.params || {}).forEach(([key, value]) => url.searchParams.set(key, value));
+
+            const response = await fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                signal
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const page = await response.json();
+
+            page.data.forEach(item => append(renderItem(item)));
+            if (currentPage === 1 && page.data.length === 0 && options.emptyHtml) append(options.emptyHtml);
+            hasMore = page.data.length > 0 && page.next_page_url !== null;
+            currentPage++;
+        } catch (error) {
+            if (signal.aborted) return;
+            console.error('Error loading data:', error);
+            hasMore = false;
+        } finally {
+            isLoading = false;
+            if (loadingElement && !signal.aborted) loadingElement.style.display = 'none';
         }
 
-        fetch(url, {
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            }
-        })
-            .then(response => response.json())
-            .then(data => {
-                const items = data.data; // Assuming Laravel paginate structure
-
-                if (items.length > 0) {
-                    items.forEach(item => {
-                        const html = renderItem(item);
-                        // Create a temporary container to convert string to DOM nodes
-                        const tempDiv = document.createElement('div');
-                        tempDiv.innerHTML = html;
-                        while (tempDiv.firstChild) {
-                            // Correctly insert before the loading element if it's inside the container, otherwise just append
-                            if (loadingElement && listContainer.contains(loadingElement)) {
-                                listContainer.insertBefore(tempDiv.firstChild, loadingElement);
-                            } else {
-                                listContainer.appendChild(tempDiv.firstChild);
-                            }
-                        }
-                    });
-                    currentPage++;
-                    hasMore = data.next_page_url !== null;
-                } else {
-                    hasMore = false;
-                }
-            })
-            .catch(error => {
-                console.error('Error loading data:', error);
-                // Optionally show error message in UI
-            })
-            .finally(() => {
-                isLoading = false;
-                if (loadingElement) loadingElement.style.display = 'none';
-            });
+        // The first pages may not fill the container: without a scrollbar there is no scroll event
+        if (scrollContainer.clientHeight > 0 && isNearBottom()) loadData();
     };
 
-    // Scroll Event Listener
     scrollContainer.addEventListener('scroll', () => {
-        const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
-        // Trigger when close to bottom (e.g., 50px threshold)
-        if (scrollTop + clientHeight >= scrollHeight - 50) {
-            loadData();
-        }
-    });
+        if (isNearBottom()) loadData();
+    }, { signal });
 
-    // Initial Load
     loadData();
 
-    // Reset function to be returned if needed for cleanup or modal reopen
-    return () => {
-        currentPage = 1;
-        hasMore = true;
-        // Clear current items except loader? Maybe user handles outside
-    };
+    return () => controller.abort();
 }

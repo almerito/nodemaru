@@ -8,7 +8,11 @@ export default class BaseNode {
 
         // Ensure data structure
         if (!this.node.data) this.node.data = {};
-        if (!this.node.data.paramState) this.node.data.paramState = {};
+
+        // Empty objects come back as arrays from the server (PHP): values set on them would be lost
+        const data = this.node.data;
+        if (!data.paramState || Array.isArray(data.paramState)) data.paramState = {};
+        if (!data.currentValue || Array.isArray(data.currentValue)) data.currentValue = {};
     }
 
     /**
@@ -88,6 +92,43 @@ export default class BaseNode {
             }
         }
         return val;
+    }
+
+    /**
+     * Parameter value as a JS expression: a live read when the parameter is driven
+     * by another data node, otherwise its constant value.
+     */
+    getParamExpr(compiler, key, defaultVal = undefined) {
+        const state = this.node.data.paramState?.[key];
+        if (state?.type && state.type !== 'constant' && compiler.varNames.has(state.selectedNode)) {
+            return `window._readValue("${compiler._getVarName(state.selectedNode)}")`;
+        }
+        return this.getParamVal(key, defaultVal);
+    }
+
+    /**
+     * Show or clear the error icon in the node header
+     */
+    setNodeErrorState(isError, message = '') {
+        const header = this.node.element?.querySelector('.ng-node-header');
+        const titleEl = header?.querySelector('.ng-node-header-content') || header?.querySelector('strong');
+        if (!titleEl) return;
+
+        if (isError) {
+            if (!titleEl.dataset.originalContent) titleEl.dataset.originalContent = titleEl.innerHTML;
+            if (!titleEl.querySelector('.error-icon')) {
+                titleEl.innerHTML = `<span class="error-icon">⚠️</span> ${titleEl.innerHTML}`;
+            }
+            header.classList.add('node-error');
+            header.title = message;
+        } else {
+            if (titleEl.dataset.originalContent) {
+                titleEl.innerHTML = titleEl.dataset.originalContent;
+                delete titleEl.dataset.originalContent;
+            }
+            header.classList.remove('node-error');
+            header.removeAttribute('title');
+        }
     }
 
     /**

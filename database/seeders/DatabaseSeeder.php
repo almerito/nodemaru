@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             ShadersSeeder::class,
             UsersSeeder::class,
             PatchesSeeder::class,
+            ChangelogSeeder::class,
             RolesAndPermissionsSeeder::class,
         ]);
     }

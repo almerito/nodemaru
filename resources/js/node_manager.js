@@ -1,5 +1,5 @@
 import { SlotShape } from 'nodegraph-js';
-import { createNodeInstance } from './system_nodes/BaseNodeFactory.js';
+import { escapeHtml } from './utils/dom.js';
 
 // Parameter type options
 export const PARAM_TYPE_OPTIONS = [
@@ -10,9 +10,6 @@ export const PARAM_TYPE_OPTIONS = [
     { value: 'audio_data', label: 'Audio Data' },
     { value: 'data_math', label: 'Data Math' }
 ];
-
-// Export SlotShape for use in other modules
-export { SlotShape };
 
 // Helper to map string shape to SlotShape constant
 function getSlotShape(shapeName) {
@@ -55,42 +52,11 @@ export function getNextNodeIndex() {
 }
 
 /**
- * createShaderNode
- * Creates a shader node using the NodeGraph API
- * @param {NodeGraph} graph - The NodeGraph instance
- * @param {Object} shaderData - The shader data object
+ * Configuration of a node, as needed by graph.addNode and graph.deserialize
+ * @param {Object} shaderData - The shader definition
  * @param {String} nodeColor - Background color for the node header
- * @param {Object} initialPosition - Initial x,y position
- * @param {Number} existingIndex - Optional existing visual index (for reload)
- * @returns {Node|null} The created node object or null on error
  */
-export function createShaderNode(graph, shaderData, nodeColor, initialPosition, existingId = null, existingIndex = null) {
-    if (!graph) {
-        console.error('Graph not provided');
-        return null;
-    }
-
-    let nodeId = existingId;
-    let visualIndex = existingIndex;
-
-    // Generate new Index if not provided
-    if (visualIndex === null) {
-        nodeCounter++;
-        visualIndex = nodeCounter;
-    } else {
-        // Ensure counter catches up if loading a higher index
-        if (visualIndex > nodeCounter) {
-            nodeCounter = visualIndex;
-        }
-    }
-
-    let initialCurrentValue = {};
-
-    // Generate ID if not provided (UUID-like)
-    if (!nodeId) {
-        nodeId = crypto.randomUUID();
-    }
-
+export function buildNodeConfig(shaderData, nodeColor, position, id, nodeIndex) {
     // Build inputs array
     const inputs = [];
 
@@ -167,45 +133,75 @@ export function createShaderNode(graph, shaderData, nodeColor, initialPosition, 
     // Use provided color or find one in options, or fallback
     const finalNodeColor = nodeColor || resolveThemeColor(options.nodeColor) || '#4caf50';
 
+    return {
+        id,
+        position,
+        resizable: false,
+        header: {
+            content: `<strong>#${nodeIndex} - ${escapeHtml(shaderData.label)}</strong>`,
+            style: {
+                background: finalNodeColor,
+                color: 'white',
+                padding: '8px 12px',
+                fontSize: '14px'
+            }
+        },
+        body: {
+            content: '',
+            style: {
+                minWidth: '200px',
+                minHeight: '80px',
+            }
+        },
+        data: {
+            shaderData,
+            nodeIndex,
+            nodeColor: finalNodeColor,
+            paramState: {}, // Stores parameter values/types
+            currentValue: {}, // Stores runtime values
+        },
+        inputs,
+        outputs
+    };
+}
+
+/**
+ * createShaderNode
+ * Creates a shader node using the NodeGraph API
+ * @param {NodeGraph} graph - The NodeGraph instance
+ * @param {Object} shaderData - The shader data object
+ * @param {String} nodeColor - Background color for the node header
+ * @param {Object} initialPosition - Initial x,y position
+ * @param {Number} existingIndex - Optional existing visual index (for reload)
+ * @returns {Node|null} The created node object or null on error
+ */
+export function createShaderNode(graph, shaderData, nodeColor, initialPosition, existingId = null, existingIndex = null) {
+    if (!graph) {
+        console.error('Graph not provided');
+        return null;
+    }
+
+    let nodeId = existingId;
+    let visualIndex = existingIndex;
+
+    // Generate new Index if not provided
+    if (visualIndex === null) {
+        nodeCounter++;
+        visualIndex = nodeCounter;
+    } else {
+        // Ensure counter catches up if loading a higher index
+        if (visualIndex > nodeCounter) {
+            nodeCounter = visualIndex;
+        }
+    }
+
+    // Generate ID if not provided (UUID-like)
+    if (!nodeId) {
+        nodeId = crypto.randomUUID();
+    }
+
     try {
-        // Create the node
-        const node = graph.addNode({
-            id: nodeId,
-            position: initialPosition || { x: 200, y: 200 },
-            resizable: false,
-            header: {
-                content: `<strong>#${visualIndex} - ${shaderData.label}</strong>`,
-                style: {
-                    background: finalNodeColor,
-                    color: 'white',
-                    padding: '8px 12px',
-                    fontSize: '14px'
-                }
-            },
-            body: {
-                content: '',
-                style: {
-                    minWidth: '200px',
-                    minHeight: '80px',
-                }
-            },
-            data: {
-                shaderData: shaderData,
-                nodeIndex: visualIndex,
-                nodeColor: finalNodeColor,
-                paramState: {}, // Stores parameter values/types
-                currentValue: initialCurrentValue, // Stores runtime values
-            },
-            inputs,
-            outputs
-        });
-
-        node.nodeIndex = visualIndex;
-        node._nodeColor = finalNodeColor;
-        node._paramState = {};
-        node.currentValue = initialCurrentValue;
-
-        return node;
+        return graph.addNode(buildNodeConfig(shaderData, nodeColor, initialPosition || { x: 200, y: 200 }, nodeId, visualIndex));
     } catch (e) {
         console.error("Error creating node with ID", nodeId, e);
         return null;

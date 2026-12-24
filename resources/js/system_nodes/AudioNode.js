@@ -1,31 +1,28 @@
 import BaseNode from './BaseNode.js';
+import { escapeHtml } from '../utils/dom.js';
+
+const MISSING_MESSAGE = 'Audio file missing';
+
+function isFileSource(node) {
+    return (node.data?.source || 'microphone') === 'file';
+}
+
+/** Key of window._audioState holding the analysis of an audio node */
+export function getAudioStateKey(node) {
+    return isFileSource(node)
+        ? node.id
+        : (node.data?.deviceId || node.data?.currentValue?.deviceId || 'default');
+}
 
 export default class AudioNode extends BaseNode {
-    compile(compiler, connections, nodes, globalSettings) {
-        // Audio Setup Logic
-        // This logic is usually run in a setup phase, not inline with the chain.
-        // HydraCompiler._compileAudioSetup is the source.
-
-        // We need to return code that initializes the audio source.
-        // E.g. _setupMicrophoneAnalyzer(...) or _setupFileAnalyzer(...)
-
-        // However, HydraCompiler gathers ALL audio nodes and generates a block at the top.
-        // If we move to individual compile(), we assume the compiler iterates these nodes in a "Phase".
-
-        // Porting logic:
-        const data = this.node.data || {};
-        const source = data.source || 'microphone';
-        const type = data.type || (source === 'microphone' ? 'device' : 'file');
-
-        if (type === 'device' || source === 'microphone') {
-            const deviceId = data.deviceId || data.currentValue?.deviceId || 'default';
-            return `await window._setupMicrophoneAnalyzer("${deviceId}");\n`;
-        } else if (type === 'file' || source === 'file') {
-            // Check multiple locations for src URL (data.src, currentValue.src, paramState.src)
+    compile() {
+        const data = this.node.data;
+        if (isFileSource(this.node)) {
+            // Empty URL = default audio asset
             const srcUrl = data.src || data.currentValue?.src || data.paramState?.src?.value || '';
-            return `await window._setupFileAnalyzer("${this.node.id}", "${srcUrl}");\n`;
+            return `await window._setupFileAnalyzer(${JSON.stringify(this.node.id)}, ${JSON.stringify(srcUrl)});\n`;
         }
-        return '';
+        return `await window._setupMicrophoneAnalyzer(${JSON.stringify(getAudioStateKey(this.node))});\n`;
     }
 
     renderInspector(container, renderParamFn) {
@@ -142,12 +139,12 @@ export default class AudioNode extends BaseNode {
                 // Blob invalid
                 this.node.data.src = null; // Clear invalid source
                 this.showMissingFileWarning(fileName, 'Audio');
-                setTimeout(() => this.setNodeErrorState(true), 50);
+                setTimeout(() => this.setNodeErrorState(true, MISSING_MESSAGE), 50);
             }
         } else if (source === 'file' && !this.node.data.src && this.node.data.fileState?.fileName) {
             // Missing src but has filename (e.g. from previous session)
             this.showMissingFileWarning(fileName, 'Audio');
-            setTimeout(() => this.setNodeErrorState(true), 50);
+            setTimeout(() => this.setNodeErrorState(true, MISSING_MESSAGE), 50);
         } else {
             // Not file source or no issues - clear error state
             this.setNodeErrorState(false);
@@ -184,9 +181,9 @@ export default class AudioNode extends BaseNode {
             const hasSrc = !!this.node.data.src;
 
             if (fileName && hasSrc) {
-                statusObj.innerHTML = `Loaded: <span class="text-success">${fileName}</span>`;
+                statusObj.innerHTML = `Loaded: <span class="text-success">${escapeHtml(fileName)}</span>`;
             } else if (fileName) {
-                statusObj.innerHTML = `Missing: <span class="text-danger">${fileName}</span>`;
+                statusObj.innerHTML = `Missing: <span class="text-danger">${escapeHtml(fileName)}</span>`;
             } else {
                 statusObj.innerHTML = '<span class="text-warning">No audio file loaded</span>';
             }
@@ -275,7 +272,8 @@ export default class AudioNode extends BaseNode {
         const loadDevices = async () => {
             try {
                 // Request permission first to get labels
-                await navigator.mediaDevices.getUserMedia({ audio: true });
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                stream.getTracks().forEach(track => track.stop()); // Only needed for the permission
 
                 const devices = await navigator.mediaDevices.enumerateDevices();
                 const audioInputs = devices.filter(d => d.kind === 'audioinput');
@@ -317,42 +315,6 @@ export default class AudioNode extends BaseNode {
             }
         }
 
-        this.setNodeErrorState(isError);
-    }
-
-    setNodeErrorState(isError) {
-        let nodeEl = this.node.element || document.getElementById(this.node.id);
-        if (!nodeEl) {
-            const allNodes = document.querySelectorAll('.ng-node');
-            for (let i = 0; i < allNodes.length; i++) {
-                if (allNodes[i].dataset.id === this.node.id || allNodes[i].id === this.node.id) {
-                    nodeEl = allNodes[i];
-                    break;
-                }
-            }
-        }
-        if (!nodeEl) return;
-
-        const header = nodeEl.querySelector('.ng-node-header');
-        if (!header) return;
-
-        const titleEl = header.querySelector('.ng-node-header-content') || header.querySelector('strong');
-        if (!titleEl) return;
-
-        if (isError) {
-            if (!titleEl.dataset.originalContent) titleEl.dataset.originalContent = titleEl.innerHTML;
-            if (!titleEl.querySelector('.error-icon')) {
-                titleEl.innerHTML = `<span class="error-icon">⚠️</span> ${titleEl.innerText}`;
-            }
-            header.classList.add('node-error');
-            header.title = "Audio file missing";
-        } else {
-            if (titleEl.dataset.originalContent) {
-                titleEl.innerHTML = titleEl.dataset.originalContent;
-                delete titleEl.dataset.originalContent;
-            }
-            header.classList.remove('node-error');
-            header.removeAttribute('title');
-        }
+        this.setNodeErrorState(isError, MISSING_MESSAGE);
     }
 }

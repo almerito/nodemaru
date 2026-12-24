@@ -91,12 +91,12 @@
                                     <tr><td><strong>Load</strong></td><td>Load saved patches from cloud</td></tr>
                                     <tr><td><strong>Export</strong></td><td>Download patch as <code>.json</code> file</td></tr>
                                     <tr><td><strong>Import</strong></td><td>Load patch from <code>.json</code> file</td></tr>
-                                    <tr><td><strong>Settings</strong></td><td>Configure BPM, speed, recording options</td></tr>
+                                    <tr><td><strong>Settings</strong></td><td>Configure BPM, speed, number of buffers, recording options</td></tr>
                                     <tr><td><strong>Add Node (+)</strong></td><td>Open node library</td></tr>
                                     <tr><td><strong>Scenes</strong></td><td>Manage multi-scene performances</td></tr>
                                     <tr><td><strong>Preview</strong></td><td>Small draggable preview window</td></tr>
                                     <tr><td><strong>PLAY</strong></td><td>Full-screen visual playback</td></tr>
-                                    <tr><td><strong>RECORD</strong></td><td>Record visual as video file</td></tr>
+                                    <tr><td><strong>RECORD</strong></td><td>Record visual as video file (starts after a 3 second countdown, close to save)</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -107,7 +107,7 @@
                             <li><strong>FPS:</strong> 30 or 60 frames per second</li>
                             <li><strong>Format:</strong> WebM (VP9/VP8) or MP4 (H.264/H.265)</li>
                             <li><strong>Quality:</strong> Bitrate from 2 Mbps to 100 Mbps</li>
-                            <li><strong>Audio:</strong> Option to include audio track</li>
+                            <li><strong>Audio:</strong> Include the sound of your Audio nodes, an external device, or both mixed</li>
                         </ul>
                     </div>
 
@@ -136,7 +136,7 @@
                                     </tr>
                                     <tr>
                                         <td><strong>Reset View</strong></td>
-                                        <td><kbd>Home</kbd> key (centers and resets zoom)</td>
+                                        <td><kbd>Home</kbd> key (back to the origin, 100% zoom)<br><em>or</em> <kbd>Right Click</kbd> on canvas → Fit View to see all nodes</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -155,11 +155,11 @@
                                     </tr>
                                     <tr>
                                         <td><strong>Add to selection</strong></td>
-                                        <td><kbd>Shift</kbd> + <kbd>Left Click</kbd></td>
+                                        <td><kbd>Ctrl</kbd> + <kbd>Left Click</kbd> (again to remove)</td>
                                     </tr>
                                     <tr>
                                         <td><strong>Box selection</strong></td>
-                                        <td><kbd>Right Mouse Button</kbd> + Drag rectangle</td>
+                                        <td><kbd>Left Mouse Button</kbd> + Drag on empty canvas</td>
                                     </tr>
                                     <tr>
                                         <td><strong>Select all</strong></td>
@@ -225,8 +225,8 @@
                             <i class="bi bi-info-circle-fill me-2"></i>
                             There are two types of connectors:
                             <ul class="mb-0 mt-2">
-                                <li><span class="badge bg-warning text-dark">Orange</span> / <span class="badge bg-success">Green</span> = <strong>Node connectors</strong> (texture flow)</li>
-                                <li><span class="badge bg-primary">Blue</span> = <strong>Parameter connectors</strong> (data values)</li>
+                                <li><span class="badge" style="background:#667eea">Blue circle</span> on the sides = <strong>Node connectors</strong> (texture flow)</li>
+                                <li><span class="badge text-dark" style="background:#ffd900">Yellow square</span> on top and bottom = <strong>Parameter connectors</strong> (second texture or data values)</li>
                             </ul>
                         </div>
                         <div class="table-responsive">
@@ -254,9 +254,10 @@
                         <h3 class="h4 mt-4 mb-3 text-warning">Context Menu</h3>
                         <p><kbd>Right Click</kbd> on node or canvas to access:</p>
                         <ul>
-                            <li><strong>On Node:</strong> Delete, Copy, Duplicate, Disconnect All</li>
-                            <li><strong>On Canvas:</strong> Paste, Add Node, Arrange All</li>
-                            <li><strong>On Connection:</strong> Delete connection</li>
+                            <li><strong>On Node:</strong> Copy, Cut, Duplicate, Connect, Disconnect, Delete</li>
+                            <li><strong>On Canvas:</strong> Add Node, Add Group, Paste, Select All, Toggle Grid, Arrange Nodes, Reset View, Fit View</li>
+                            <li><strong>On Group:</strong> Rename, Change Color, Delete</li>
+                                    <li><strong>On Connection:</strong> Delete Connection</li>
                         </ul>
                     </div>
 
@@ -300,7 +301,7 @@
                                 </h2>
                                 <div id="collapse-external" class="accordion-collapse collapse" data-bs-parent="#nodeAccordion">
                                     <div class="accordion-body">
-                                        <p>Load external media into source buffers (s0-s3).</p>
+                                        <p>Load external media into source buffers (s0-s3, more in Settings).</p>
                                         <ul>
                                             <li><strong>Local Image:</strong> Load image from your computer</li>
                                             <li><strong>Local Video:</strong> Load video file (MP4, WebM)</li>
@@ -310,8 +311,8 @@
                                         </ul>
                                         <div class="alert alert-warning border-0 bg-warning bg-opacity-10 text-warning">
                                             <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                                            <strong>Important:</strong> External Source nodes MUST be connected to a <strong>Source Input (src)</strong> node to display!
-                                        </div>
+                                            <strong>Tip:</strong> Connect the parameter output of an External Source to a <strong>Source Input (src)</strong> node, then add effects or an Output.
+                                            </div>
                                         <p class="mb-0"><strong>Example:</strong> <code>Init(s0, webcam) → src(s0) → out(o0)</code></p>
                                     </div>
                                 </div>
@@ -428,10 +429,10 @@
                                     <div class="accordion-body">
                                         <p>Send your visual chain to the screen.</p>
                                         <ul>
-                                            <li><strong>Output (out):</strong> Send to buffer o0, o1, o2, or o3</li>
+                                            <li><strong>Output (out):</strong> Send to buffer o0, o1, o2, or o3 (more in Settings)</li>
                                             <li><strong>Render:</strong> Display buffer(s) on screen</li>
                                         </ul>
-                                        <p>You can chain multiple outputs and use <code>render()</code> to show all 4 in a grid, or <code>render(o1)</code> to show one specific buffer.</p>
+                                        <p>You can chain multiple outputs and use <code>render()</code> to show all of them in a grid, or <code>render(o1)</code> to show one specific buffer.</p>
                                         <div class="alert alert-secondary mt-3 mb-0 small">
                                             <strong>Multi-buffer example:</strong><br>
                                             <code>osc().out(o0)<br>noise().out(o1)<br>src(o0).blend(src(o1)).out(o2)<br>render(o2)</code>
@@ -448,11 +449,13 @@
                         <p>Control parameters dynamically with data sources.</p>
 
                         <h3 class="h4 mt-4 mb-3 text-warning"><i class="bi bi-list-ol me-2"></i>Array Node</h3>
-                        <p>Sequence through a list of values over time.</p>
+                        <p>Step through a list of values over time, one per beat.</p>
                         <ul>
-                            <li><strong>Values:</strong> Comma-separated list (e.g., <code>0.1, 0.5, 1.0, 0.5</code>)</li>
-                            <li><strong>Fit:</strong> Sync to BPM timing</li>
-                            <li><strong>Smooth:</strong> Interpolate between values</li>
+                            <li><strong>Values:</strong> The list of values: add, edit or remove them one by one</li>
+                            <li><strong>Fit:</strong> Rescale the values between a minimum and a maximum</li>
+                            <li><strong>Fast:</strong> Speed of the sequence (2 = two values per beat)</li>
+                            <li><strong>Offset:</strong> Shift the sequence in time (0 to 1)</li>
+                            <li><strong>Smooth:</strong> Interpolate between values (0 to 1, empty = jump)</li>
                             <li><strong>Ease:</strong> Easing curve for transitions</li>
                         </ul>
 
@@ -467,40 +470,46 @@
                         </table>
 
                         <h3 class="h4 mt-4 mb-3 text-warning"><i class="bi bi-music-note-beamed me-2"></i>MIDI Node</h3>
-                        <p>Receive MIDI input to control parameters.</p>
+                        <p>Add a <strong>MIDI</strong> node to choose the device, and <strong>MIDI Data</strong> nodes to read its values. Enable <strong>Sync MIDI Clock</strong> to take the BPM from the clock of the device.</p>
                         <table class="table table-dark table-sm table-bordered">
                             <tr><th>Track Type</th><th>Description</th></tr>
                             <tr><td><strong>Note</strong></td><td>Last played note (0-127)</td></tr>
                             <tr><td><strong>Velocity</strong></td><td>Note velocity (0-127)</td></tr>
                             <tr><td><strong>CC</strong></td><td>Control Change value (specify CC number)</td></tr>
-                            <tr><td><strong>Pitch Bend</strong></td><td>Pitch wheel (-8192 to 8192)</td></tr>
-                            <tr><td><strong>Aftertouch</strong></td><td>Channel pressure</td></tr>
+                            <tr><td><strong>Pitch Bend</strong></td><td>Pitch wheel (0 to 16383, center 8192)</td></tr>
+                            <tr><td><strong>Aftertouch</strong></td><td>Key or channel pressure (0-127)</td></tr>
                         </table>
                         <p class="small text-muted">Use <strong>transpose</strong> to map input range to output range.</p>
 
                         <h3 class="h4 mt-4 mb-3 text-warning"><i class="bi bi-soundwave me-2"></i>Audio Node</h3>
-                        <p>Analyze audio for reactive visuals (powered by Meyda).</p>
+                        <p>Add an <strong>Audio</strong> node to choose a device or a file, and <strong>Audio Data</strong> nodes to read its analysis (powered by Meyda).</p>
                         <table class="table table-dark table-sm table-bordered">
                             <tr><th>Feature</th><th>Description</th></tr>
                             <tr><td><strong>RMS</strong></td><td>Overall loudness</td></tr>
                             <tr><td><strong>Energy</strong></td><td>Audio energy level</td></tr>
                             <tr><td><strong>ZCR</strong></td><td>Zero crossing rate (brightness/noise)</td></tr>
                             <tr><td><strong>Spectral Centroid</strong></td><td>Tonal brightness</td></tr>
-                            <tr><td><strong>Bands</strong></td><td>Frequency bands (bass, lowMid, mid, highMid, treble)</td></tr>
-                            <tr><td><strong>Transients</strong></td><td>Detect beats/transients</td></tr>
+                            <tr><td><strong>Bands</strong></td><td>Frequency bands (sub, bass, lowMid, mid, high, air)</td></tr>
+                            <tr><td><strong>Transients</strong></td><td>Level of kick (low) and snare (mid/high) frequencies</td></tr>
+                            <tr><td><strong>Dynamic</strong></td><td>Loudness compared to its recent average</td></tr>
+                            <tr><td><strong>Rhythm</strong></td><td>Sudden increases of loudness (beats)</td></tr>
+                            <tr><td><strong>Spectrum</strong></td><td>All frequencies, for the Spectrum nodes</td></tr>
                         </table>
                         <div class="alert alert-info border-0 bg-info bg-opacity-10">
                             <i class="bi bi-info-circle me-2"></i>
                             <strong>Tip:</strong> Enable <strong>Adaptive Range</strong> to auto-calibrate sensitivity!
                         </div>
 
+                        <h3 class="h4 mt-4 mb-3 text-warning"><i class="bi bi-calculator me-2"></i>Data Math Nodes</h3>
+                        <p>Transform the value of another data node: <code>multiply</code>, <code>abs</code>, <code>exp</code>, <code>root</code>, <code>round</code>, <code>smooth</code> and <code>if_then_else</code>. Connect a data node to their input; they can be chained, and their parameters can be driven by other data nodes.</p>
+
                         <h3 class="h4 mt-4 mb-3 text-warning"><i class="bi bi-link-45deg me-2"></i>Connecting Data Nodes</h3>
-                        <p>Data nodes output values through their <span class="badge bg-primary">blue</span> parameter connector. Connect them to any parameter input on shader nodes.</p>
+                        <p>Each parameter of a shader node can take its value from a data node. A dashed line shows the link.</p>
                         <ol>
-                            <li>Create a data node (LFO, MIDI, Audio, Array)</li>
+                            <li>Create a data node (Array, LFO, MIDI Data, Audio Data, Data Math)</li>
                             <li>Click on target shader node to open parameters</li>
                             <li>Change parameter type from "Constant" to desired data source type</li>
-                            <li>Select the data node from the dropdown</li>
+                            <li>Select the data node from the dropdown (⚠️ in the node header means that it is missing)</li>
                         </ol>
                     </div>
 
@@ -512,7 +521,7 @@
                         <h3 class="h4 mt-4 mb-3 text-warning">Scene Management</h3>
                         <ul>
                             <li><strong>Open Panel:</strong> Click <strong>Scenes</strong> button in toolbar</li>
-                            <li><strong>Add Scene:</strong> Click <strong>+ ADD SCENE</strong> (saves current canvas)</li>
+                            <li><strong>Add Scene:</strong> Click <strong>+ ADD SCENE</strong> (the current one is kept)</li>
                             <li><strong>Select Scene:</strong> Click on scene to load it</li>
                             <li><strong>Reorder:</strong> Drag and drop scenes</li>
                             <li><strong>Edit Properties:</strong> Click scene to open settings drawer</li>
@@ -526,6 +535,7 @@
                             <tr><td><strong>Duration</strong></td><td>How long scene plays (seconds/minutes/beats)</td></tr>
                             <tr><td><strong>Repetitions</strong></td><td>Times to repeat before moving on</td></tr>
                             <tr><td><strong>Follow Action</strong></td><td>What happens after: Next, Previous, Random, Stay, etc.</td></tr>
+                            <tr><td><strong>Transition In / Out</strong></td><td>Effect used when entering or leaving the scene. The Out of the previous scene wins over the In of the next one.</td></tr>
                         </table>
 
                         <h3 class="h4 mt-4 mb-3 text-warning">Transition Types</h3>
@@ -557,9 +567,9 @@
                                 <h3 class="h5 text-warning">General</h3>
                                 <table class="table table-dark table-sm table-bordered">
                                     <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo</td></tr>
-                                    <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Redo</td></tr>
+                                    <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Redo</td></tr>
                                     <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save patch</td></tr>
-                                    <tr><td><kbd>Escape</kbd></td><td>Deselect all / Close panels</td></tr>
+                                    <tr><td><kbd>Escape</kbd></td><td>Deselect all / Close the output</td></tr>
                                     <tr><td><kbd>F11</kbd></td><td>Toggle fullscreen</td></tr>
                                 </table>
                             </div>
@@ -567,21 +577,23 @@
                                 <h3 class="h5 text-warning">Selection</h3>
                                 <table class="table table-dark table-sm table-bordered">
                                     <tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>Select all nodes</td></tr>
-                                    <tr><td><kbd>Shift</kbd>+Click</td><td>Add to selection</td></tr>
+                                    <tr><td><kbd>Ctrl</kbd>+Click</td><td>Add to / remove from selection</td></tr>
+                                    <tr><td>Drag on canvas</td><td>Box selection</td></tr>
                                     <tr><td><kbd>Delete</kbd>/<kbd>Backspace</kbd></td><td>Delete selected</td></tr>
                                 </table>
                             </div>
                             <div class="col-md-6">
                                 <h3 class="h5 text-warning">Connections</h3>
                                 <table class="table table-dark table-sm table-bordered">
-                                    <tr><td><kbd>C</kbd></td><td>Create connection (from selected node)</td></tr>
-                                    <tr><td><kbd>X</kbd></td><td>Delete connections (from selected node)</td></tr>
+                                    <tr><td><kbd>C</kbd></td><td>Connect selected nodes to the nearby ones</td></tr>
+                                    <tr><td><kbd>X</kbd></td><td>Disconnect selected nodes</td></tr>
                                 </table>
                             </div>
                             <div class="col-md-6">
                                 <h3 class="h5 text-warning">Clipboard</h3>
                                 <table class="table table-dark table-sm table-bordered">
                                     <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Copy</td></tr>
+                                    <tr><td><kbd>Ctrl</kbd>+<kbd>X</kbd></td><td>Cut</td></tr>
                                     <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>Paste</td></tr>
                                     <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplicate</td></tr>
                                 </table>
@@ -593,6 +605,7 @@
                                     <tr><td>Mouse Wheel</td><td>Zoom in/out</td></tr>
                                     <tr><td><kbd>Home</kbd></td><td>Reset view</td></tr>
                                     <tr><td>Double-Click</td><td>Add node at position</td></tr>
+                                    <tr><td><kbd>+</kbd></td><td>Add node</td></tr>
                                 </table>
                             </div>
                         </div>
@@ -619,7 +632,7 @@
                                         <h6 class="card-title text-info"><i class="bi bi-eye me-2"></i>Preview Tips</h6>
                                         <ul class="small mb-0">
                                             <li>Preview window is draggable!</li>
-                                            <li>Changes update in real-time</li>
+                                            <li>After a change, close and reopen it to see the result</li>
                                             <li>Use PLAY for fullscreen performance</li>
                                         </ul>
                                     </div>

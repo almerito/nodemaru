@@ -78,14 +78,17 @@ export default class ArrayNode extends BaseNode {
     }
 
     compile(compiler, connections, nodes, globalSettings) {
-        const vals = this.node.data?.currentValue?.values || [0];
-        let valString = `[${vals.join(', ')}]`;
+        const vals = (this.node.data.currentValue.values || []).filter(v => String(v).trim() !== '');
+        let valString = `[${vals.length > 0 ? vals.join(', ') : 0}]`;
 
         // Add array methods params
         const params = this.node.data?.shaderData?.params || {};
 
         Object.keys(params).forEach(key => {
             const val = this.getParamVal(key);
+
+            // Hydra turns smoothing on with any ease: linear is already its default when smooth is set
+            if (key === 'ease' && val === 'linear') return;
 
             if (val !== undefined && val !== null && val !== '') {
                 if (params[key].type === 'select') {
@@ -96,22 +99,6 @@ export default class ArrayNode extends BaseNode {
                     valString += `.${key}(${v})`;
                 }
             }
-        });
-
-        // Math Chain Logic
-        const mathChain = compiler._getMathChain(this.node.id, connections, nodes);
-
-        let stateVars = '';
-        let chainCode = `
-            const idx = Math.floor(time * speed * 4) % arr.length;
-            let val = arr[idx >= 0 ? idx : 0];
-        `;
-
-        mathChain.forEach((filterNode, idx) => {
-            if (filterNode.type === 'smooth') {
-                stateVars += `var _state_${this.getVarName(compiler)}_${idx} = { history: [] };\n`;
-            }
-            chainCode += compiler._getMathChainCode(filterNode, this.node.id, idx, nodes);
         });
 
         // Return direct assignment for Hydra to handle (e.g. window.arr = [1,2].ease())

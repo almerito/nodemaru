@@ -15,84 +15,236 @@ window._midiClockState = window._midiClockState || { activePortId: null, bpm: 0 
 window._audioState = window._audioState || {};
 window._audioAnalyzers = window._audioAnalyzers || {};
 
+// ==================== Reading Data Nodes ====================
+
+const beingRead = new Set(); // Guards against data nodes that depend on each other
+
 /**
- * Convert linear FFT bins to logarithmically-spaced bands with interpolation
- * This gives more visual space to bass frequencies (perceptually balanced)
- * Uses linear interpolation to smooth transitions when output bands > FFT bins
- * @param {Float32Array} spectrum - Raw FFT amplitude spectrum
- * @param {number} numBands - Number of output bands (e.g., 64)
- * @param {number} sampleRate - Audio sample rate (e.g., 44100)
- * @returns {Float32Array} - Logarithmically distributed bands, normalized 0-1
+ * Current value of an array, stepping through it like Hydra does (see getValue in hydra-synth)
  */
-function calculateLogSpectrum(spectrum, numBands, sampleRate) {
+function getArrayValue(arr, time, bpm) {
+    if (arr.length === 0) return 0;
+    const at = (i) => arr[((Math.floor(i) % arr.length) + arr.length) % arr.length];
+    const smooth = arr._smooth || 0;
+    const index = time * (arr._speed || 1) * (bpm / 60) + (arr._offset || 0);
+    if (smooth === 0) return at(index);
+
+    const start = index - smooth / 2;
+    const progress = Math.min((((start % 1) + 1) % 1) / smooth, 1);
+    const eased = arr._ease ? arr._ease(progress) : progress;
+    return eased * (at(start + 1) - at(start)) + at(start);
+}
+
+/**
+ * Read the variable of a data node: a number, or an array for multi-value sources (audio spectrum)
+ */
+window._readValue = function (name) {
+    const source = window[name];
+    if (Array.isArray(source)) return getArrayValue(source, window.time || 0, window.bpm || 30);
+    if (typeof source !== 'function' || beingRead.has(name)) return 0;
+
+    beingRead.add(name);
+    try {
+        const value = source();
+        return Array.isArray(value) || Number.isFinite(value) ? value : 0;
+    } finally {
+        beingRead.delete(name);
+    }
+};
+
+/** Read a data node as a single number (average of multi-value sources) */
+window._readNumber = function (name) {
+    const value = window._readValue(name);
+    if (!Array.isArray(value)) return value;
+    return value.length > 0 ? value.reduce((a, b) => a + b, 0) / value.length : 0;
+};
+
+/** Read a data node as an array */
+window._readArray = function (name) {
+    if (Array.isArray(window[name])) return window[name];
+    const value = window._readValue(name);
+    return Array.isArray(value) ? value : [value];
+};
+
+/**
+ * Rolling average over the last `size` frames.
+ * Advances once per frame, however many parameters read it.
+ */
+window._smoothValue = function (state, read, size) {
+    const time = window.time;
+    if (state.time === time && state.value !== undefined) return state.value;
+
+    state.history = state.history || [];
+    state.history.push(read());
+    const max = Math.max(1, Math.round(size) || 1);
+    while (state.history.length > max) state.history.shift();
+
+    const last = state.history[state.history.length - 1];
+    const average = (pick) => state.history.reduce((sum, entry) => sum + (pick(entry) || 0), 0) / state.history.length;
+
+    state.time = time;
+    state.value = Array.isArray(last)
+        ? last.map((_, i) => average(entry => entry[i]))
+        : average(entry => entry);
+    return state.value;
+};
+
+// ==================== Audio Analysis ====================
+
+const FFT_BUFFER_SIZE = 512;
+const SPECTRUM_BANDS = 512;
+const AUDIO_FEATURES = [
+    'rms', 'energy', 'zcr', 'spectralCentroid', 'spectralFlatness', 'spectralSlope', 'spectralRolloff',
+    'spectralSpread', 'spectralKurtosis', 'perceptualSpread', 'perceptualSharpness'
+];
+// Upper frequency (Hz) of each band
+const BAND_LIMITS = { sub: 60, bass: 150, lowMid: 400, mid: 2500, high: 6000, air: Infinity };
+
+// Analyzers being created: key -> token. Stopping an analyzer drops its token,
+// so a setup still waiting for a permission or a file knows it must give up.
+const pendingAnalyzers = new Map();
+
+let logBins = null;
+
+/** FFT bin (and interpolation factor) of each logarithmically-spaced band */
+function getLogBins(length, sampleRate) {
+    if (logBins?.length === length && logBins.sampleRate === sampleRate) return logBins;
+
     const nyquist = sampleRate / 2;
-    const minFreq = 20;   // Lowest audible frequency
-    const maxFreq = Math.min(nyquist, 20000); // Highest (capped at human hearing)
+    const logMin = Math.log10(20); // Lowest audible frequency
+    const logStep = (Math.log10(Math.min(nyquist, 20000)) - logMin) / SPECTRUM_BANDS;
+    const low = new Uint16Array(SPECTRUM_BANDS);
+    const mix = new Float32Array(SPECTRUM_BANDS);
 
-    const result = new Float32Array(numBands);
-    const binWidth = nyquist / spectrum.length;
-
-    // Calculate logarithmic frequency boundaries for each band
-    const logMin = Math.log10(minFreq);
-    const logMax = Math.log10(maxFreq);
-    const logStep = (logMax - logMin) / numBands;
-
-    let globalMax = 0;
-
-    for (let i = 0; i < numBands; i++) {
-        // Center frequency for this band (logarithmic)
-        const freqCenter = Math.pow(10, logMin + (i + 0.5) * logStep);
-
-        // Convert to bin index (floating point for interpolation)
-        const binFloat = freqCenter / binWidth;
-        const binLow = Math.floor(binFloat);
-        const binHigh = Math.min(spectrum.length - 1, binLow + 1);
-        const t = binFloat - binLow; // Interpolation factor 0-1
-
-        // Linear interpolation between adjacent bins
-        const valLow = spectrum[Math.max(0, binLow)] || 0;
-        const valHigh = spectrum[binHigh] || 0;
-        result[i] = valLow * (1 - t) + valHigh * t;
-
-        if (result[i] > globalMax) globalMax = result[i];
+    for (let i = 0; i < SPECTRUM_BANDS; i++) {
+        const bin = Math.pow(10, logMin + (i + 0.5) * logStep) / (nyquist / length);
+        low[i] = Math.min(length - 1, Math.floor(bin));
+        mix[i] = bin - low[i];
     }
 
-    // Normalize to 0-1
-    if (globalMax > 0) {
-        for (let i = 0; i < numBands; i++) {
-            result[i] /= globalMax;
-        }
+    logBins = { length, sampleRate, low, mix };
+    return logBins;
+}
+
+/**
+ * Convert linear FFT bins to logarithmically-spaced bands, normalized 0-1.
+ * This gives more visual space to bass frequencies (perceptually balanced).
+ */
+function calculateLogSpectrum(spectrum, sampleRate) {
+    const { low, mix } = getLogBins(spectrum.length, sampleRate);
+    const result = new Array(SPECTRUM_BANDS);
+    let max = 0;
+
+    for (let i = 0; i < SPECTRUM_BANDS; i++) {
+        const a = spectrum[low[i]] || 0;
+        const b = spectrum[Math.min(spectrum.length - 1, low[i] + 1)] || 0;
+        result[i] = a * (1 - mix[i]) + b * mix[i];
+        if (result[i] > max) max = result[i];
     }
 
+    if (max > 0) {
+        for (let i = 0; i < SPECTRUM_BANDS; i++) result[i] /= max;
+    }
     return result;
+}
+
+function createAudioState() {
+    const state = {
+        time: 0, spectralFlux: 0, loudness: 0, dynamic: 0, rhythm: 0,
+        bands: { sub: 0, bass: 0, lowMid: 0, mid: 0, high: 0, air: 0 },
+        transients: { kick: 0, snare: 0 }
+    };
+    AUDIO_FEATURES.forEach(name => state[name] = 0);
+
+    // The spectrum is costly: compute it only when read, once per analysis
+    let raw = null, sampleRate = 0, cached = new Array(SPECTRUM_BANDS).fill(0);
+    state.setSpectrum = (spectrum, rate) => { raw = spectrum; sampleRate = rate; };
+    Object.defineProperty(state, 'spectrum', {
+        get() {
+            if (raw) {
+                cached = calculateLogSpectrum(raw, sampleRate);
+                raw = null;
+            }
+            return cached;
+        }
+    });
+    return state;
+}
+
+/** Create the Meyda analyzer that feeds window._audioState[key] */
+function startAnalyzer(key, audioContext, source) {
+    const state = window._audioState[key] = createAudioState();
+    let averageRms = 0;
+
+    const analyzer = Meyda.createMeydaAnalyzer({
+        audioContext,
+        source,
+        bufferSize: FFT_BUFFER_SIZE,
+        featureExtractors: [...AUDIO_FEATURES, 'loudness', 'amplitudeSpectrum'],
+        callback: (features) => {
+            const previousRms = state.rms;
+            state.time = audioContext.currentTime;
+            AUDIO_FEATURES.forEach(name => state[name] = features[name] || 0);
+            state.loudness = features.loudness?.total || 0;
+
+            // Derived: level against its recent average, and sudden increases (onsets)
+            averageRms += (state.rms - averageRms) * 0.02;
+            state.dynamic = state.rms - averageRms;
+            state.rhythm = Math.max(0, state.rms - previousRms);
+
+            const spectrum = features.amplitudeSpectrum;
+            if (!spectrum) return;
+
+            const binSize = audioContext.sampleRate / FFT_BUFFER_SIZE;
+            let bin = 0;
+            for (const band in BAND_LIMITS) {
+                // At least one bin each: low bands are narrower than a bin
+                const end = Math.min(spectrum.length, Math.max(bin + 1, Math.ceil(BAND_LIMITS[band] / binSize)));
+                let sum = 0;
+                for (; bin < end; bin++) sum += spectrum[bin];
+                state.bands[band] = sum;
+            }
+            state.transients.kick = state.bands.sub + state.bands.bass;
+            state.transients.snare = state.bands.mid + state.bands.high;
+            state.setSpectrum(spectrum, audioContext.sampleRate);
+        }
+    });
+
+    analyzer.start();
+    return analyzer;
+}
+
+/** Release everything held by an analyzer entry */
+function releaseAnalyzer({ analyzer, audio, stream, audioContext }) {
+    analyzer?.stop();
+    if (audio) {
+        audio.onerror = null;
+        audio.pause();
+        audio.currentTime = 0;
+    }
+    stream?.getTracks().forEach(track => track.stop());
+    if (audioContext && audioContext.state !== 'closed') {
+        audioContext.close().catch(() => { });
+    }
 }
 
 /**
  * Stop all audio analyzers (called when playback stops)
  */
 window._stopAllAudioAnalyzers = function () {
-    for (const nodeId in window._audioAnalyzers) {
-        window._stopAudioAnalyzer(nodeId);
-    }
+    pendingAnalyzers.clear();
+    Object.keys(window._audioAnalyzers).forEach(window._stopAudioAnalyzer);
 };
 
 /**
  * Stop a specific audio analyzer
  */
-window._stopAudioAnalyzer = function (nodeId) {
-    const entry = window._audioAnalyzers[nodeId];
+window._stopAudioAnalyzer = function (key) {
+    pendingAnalyzers.delete(key);
+    const entry = window._audioAnalyzers[key];
     if (entry) {
-        if (entry.audio) {
-            entry.audio.pause();
-            entry.audio.currentTime = 0;
-        }
-        if (entry.analyzer) {
-            entry.analyzer.stop();
-        }
-        if (entry.audioContext && entry.audioContext.state !== 'closed') {
-            entry.audioContext.close().catch(() => { });
-        }
-        delete window._audioAnalyzers[nodeId];
+        delete window._audioAnalyzers[key];
+        releaseAnalyzer(entry);
     }
 };
 
@@ -126,328 +278,231 @@ window._isAudioPlaying = function (nodeId) {
     return entry && entry.audio && !entry.audio.paused;
 };
 
+// ==================== MIDI ====================
+
+const createMidiChannelState = () => ({
+    noteNumber: 0,
+    velocity: 0,
+    aftertouch: 0,
+    pitchBend: 8192,
+    cc: new Array(128).fill(0),
+    program: 0
+});
+
+const CLOCKS_PER_BEAT = 24;
+const clockTimes = new Map(); // port id -> timestamps of the last clock messages
+
+/** Estimate the tempo from MIDI clock messages (24 per beat) */
+function handleMidiClock(portId, status, timestamp) {
+    const clock = window._midiClockState;
+    if (clock.activePortId !== portId) return;
+
+    let times = clockTimes.get(portId) || [];
+    if (status === 0xFA || status === 0xFB) { // Start / Continue
+        times = [];
+    } else if (status === 0xF8) {
+        // Restart the measure after a pause
+        if (times.length > 0 && timestamp - times[times.length - 1] > 500) times = [];
+        times.push(timestamp);
+        if (times.length > CLOCKS_PER_BEAT + 1) times.shift();
+        const elapsed = times[times.length - 1] - times[0];
+        if (times.length > CLOCKS_PER_BEAT / 4 && elapsed > 0) {
+            clock.bpm = Math.round(60000 * (times.length - 1) / (elapsed * CLOCKS_PER_BEAT) * 10) / 10;
+        }
+    }
+    clockTimes.set(portId, times);
+}
+
+function listenToMidiInput(input) {
+    const portId = input.id;
+
+    // Keep the state when the port is set up again (e.g. on scene change)
+    const port = window._midiState[portId] ??= { all: createMidiChannelState() };
+    for (let ch = 0; ch < 16; ch++) port[ch] ??= createMidiChannelState();
+
+    input.onmidimessage = (e) => {
+        const [status, data1, data2] = e.data;
+        if (status >= 0xF8) {
+            handleMidiClock(portId, status, e.timeStamp);
+            return;
+        }
+        if (status >= 0xF0) return; // Other system messages
+
+        [port[status & 0x0F], port.all].forEach(state => {
+            switch (status >> 4) {
+                case 0x9: // Note On (velocity 0 = Note Off)
+                    if (data2 > 0) {
+                        state.noteNumber = data1;
+                        state.velocity = data2;
+                    } else if (state.noteNumber === data1) {
+                        state.velocity = 0;
+                    }
+                    break;
+                case 0x8: // Note Off (ignored if another note was pressed meanwhile)
+                    if (state.noteNumber === data1) state.velocity = 0;
+                    break;
+                case 0xA: // Polyphonic Aftertouch
+                    state.aftertouch = data2;
+                    break;
+                case 0xB: // Control Change
+                    state.cc[data1] = data2;
+                    break;
+                case 0xC: // Program Change
+                    state.program = data1;
+                    break;
+                case 0xD: // Channel Aftertouch
+                    state.aftertouch = data1;
+                    break;
+                case 0xE: // Pitch Bend
+                    state.pitchBend = (data2 << 7) | data1;
+                    break;
+            }
+        });
+    };
+}
+
 /**
  * Setup MIDI listeners for specified ports
+ * @param {string[]} portIds
+ * @param {object} options - { syncClock: take the BPM from the MIDI clock of the port }
  */
-window._setupMidiListeners = function (portIds) {
+window._setupMidiListeners = function (portIds, options = {}) {
     if (!navigator.requestMIDIAccess) {
         console.warn('[RuntimeHelpers] Web MIDI not available');
         return;
     }
 
+    const clock = window._midiClockState;
+    portIds.forEach(portId => {
+        if (options.syncClock) {
+            if (clock.activePortId !== portId) clock.bpm = 0;
+            clock.activePortId = portId;
+        } else if (clock.activePortId === portId) {
+            clock.activePortId = null;
+        }
+    });
+
     navigator.requestMIDIAccess().then(access => {
         portIds.forEach(portId => {
-            if (!portId) return;
-
             const input = access.inputs.get(portId);
-            if (!input) {
-                console.warn(`[RuntimeHelpers] MIDI input not found: ${portId}`);
-                return;
-            }
-
-            // Initialize state for this port
-            window._midiState[portId] = window._midiState[portId] || {};
-            for (let ch = 0; ch < 16; ch++) {
-                window._midiState[portId][ch] = {
-                    noteNumber: 0,
-                    velocity: 0,
-                    aftertouch: 0,
-                    pitchBend: 8192,
-                    cc: new Array(128).fill(0),
-                    program: 0
-                };
-            }
-            window._midiState[portId]['all'] = {
-                noteNumber: 0,
-                velocity: 0,
-                aftertouch: 0,
-                pitchBend: 8192,
-                cc: new Array(128).fill(0),
-                program: 0
-            };
-
-            input.onmidimessage = (e) => {
-                const [status, data1, data2] = e.data;
-                const channel = status & 0x0F;
-                const type = status >> 4;
-
-                const state = window._midiState[portId][channel];
-                const allState = window._midiState[portId]['all'];
-
-                switch (type) {
-                    case 0x9: // Note On
-                        state.noteNumber = data1;
-                        state.velocity = data2;
-                        allState.noteNumber = data1;
-                        allState.velocity = data2;
-                        break;
-                    case 0x8: // Note Off
-                        state.velocity = 0;
-                        allState.velocity = 0;
-                        break;
-                    case 0xA: // Aftertouch
-                        state.aftertouch = data2;
-                        allState.aftertouch = data2;
-                        break;
-                    case 0xB: // Control Change
-                        state.cc[data1] = data2;
-                        allState.cc[data1] = data2;
-                        break;
-                    case 0xC: // Program Change
-                        state.program = data1;
-                        allState.program = data1;
-                        break;
-                    case 0xE: // Pitch Bend
-                        const bend = (data2 << 7) | data1;
-                        state.pitchBend = bend;
-                        allState.pitchBend = bend;
-                        break;
-                }
-            };
+            if (input) listenToMidiInput(input);
+            else console.warn(`[RuntimeHelpers] MIDI input not found: ${portId}`);
         });
     }).catch(err => {
         console.error('[RuntimeHelpers] MIDI access failed:', err);
     });
 };
 
+// ==================== Audio Sources ====================
+
 /**
- * Setup microphone audio analyzer using Meyda
+ * Setup microphone audio analyzer
+ * @param {string} deviceId - '' or 'default' = system default input
  */
 window._setupMicrophoneAnalyzer = async function (deviceId) {
-    if (!window.Meyda) {
-        console.warn('[RuntimeHelpers] Meyda not loaded');
-        return;
-    }
+    const key = deviceId || 'default';
+    // Already listening (e.g. the previous scene uses the same input)
+    if (window._audioAnalyzers[key] || pendingAnalyzers.has(key)) return;
+
+    const token = {};
+    pendingAnalyzers.set(key, token);
 
     try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-            audio: deviceId ? { deviceId: { exact: deviceId } } : true
-        });
+        const stream = await navigator.mediaDevices
+            .getUserMedia({ audio: key === 'default' ? true : { deviceId: { exact: key } } })
+            .catch(err => {
+                // Device saved on another computer or browser, or not connected
+                if (key === 'default' || !['OverconstrainedError', 'NotFoundError'].includes(err.name)) throw err;
+                window.toastr?.warning('Saved audio device not found: using the default one', '', { preventDuplicates: true });
+                return navigator.mediaDevices.getUserMedia({ audio: true });
+            });
 
-        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        if (pendingAnalyzers.get(key) !== token) { // Stopped while waiting for the permission
+            releaseAnalyzer({ stream });
+            return;
+        }
+
+        const audioContext = new AudioContext();
         const source = audioContext.createMediaStreamSource(stream);
-
-        window._audioState[deviceId || 'default'] = {
-            time: 0,
-            rms: 0,
-            energy: 0,
-            zcr: 0,
-            spectralCentroid: 0,
-            spectralFlatness: 0,
-            spectralFlux: 0,
-            spectralSlope: 0,
-            spectralRolloff: 0,
-            spectralSpread: 0,
-            spectralKurtosis: 0,
-            perceptualSpread: 0,
-            perceptualSharpness: 0,
-            loudness: 0,
-            dynamic: 0,
-            rhythm: 0,
-            bands: { sub: 0, bass: 0, lowMid: 0, mid: 0, high: 0, air: 0 },
-            transients: { kick: 0, snare: 0 },
-            spectrum: new Array(512).fill(0) // Max 512 bands for spectrum analyzer
-        };
-
-        const analyzer = window.Meyda.createMeydaAnalyzer({
-            audioContext: audioContext,
-            source: source,
-            bufferSize: 512,
-            featureExtractors: ['rms', 'energy', 'zcr', 'spectralCentroid', 'spectralFlatness', 'spectralSlope', 'spectralRolloff', 'spectralSpread', 'spectralKurtosis', 'perceptualSpread', 'perceptualSharpness', 'loudness', 'amplitudeSpectrum'],
-            callback: (features) => {
-                const state = window._audioState[deviceId || 'default'];
-                state.time = audioContext.currentTime;
-                state.rms = features.rms || 0;
-                state.energy = features.energy || 0;
-                state.zcr = features.zcr || 0;
-                state.spectralCentroid = features.spectralCentroid || 0;
-                state.spectralFlatness = features.spectralFlatness || 0;
-                // state.spectralFlux = features.spectralFlux || 0;
-                state.spectralSlope = features.spectralSlope || 0;
-                state.spectralRolloff = features.spectralRolloff || 0;
-                state.spectralSpread = features.spectralSpread || 0;
-                state.spectralKurtosis = features.spectralKurtosis || 0;
-                state.perceptualSpread = features.perceptualSpread || 0;
-                state.perceptualSharpness = features.perceptualSharpness || 0;
-                state.loudness = features.loudness?.total || 0;
-
-                // Calculate bands from amplitudeSpectrum
-                if (features.amplitudeSpectrum) {
-                    const spectrum = features.amplitudeSpectrum;
-                    const binSize = audioContext.sampleRate / 512;
-                    state.bands.sub = spectrum.slice(0, Math.floor(60 / binSize)).reduce((a, b) => a + b, 0);
-                    state.bands.bass = spectrum.slice(Math.floor(60 / binSize), Math.floor(150 / binSize)).reduce((a, b) => a + b, 0);
-                    state.bands.lowMid = spectrum.slice(Math.floor(150 / binSize), Math.floor(400 / binSize)).reduce((a, b) => a + b, 0);
-                    state.bands.mid = spectrum.slice(Math.floor(400 / binSize), Math.floor(2500 / binSize)).reduce((a, b) => a + b, 0);
-                    state.bands.high = spectrum.slice(Math.floor(2500 / binSize), Math.floor(6000 / binSize)).reduce((a, b) => a + b, 0);
-                    state.bands.air = spectrum.slice(Math.floor(6000 / binSize)).reduce((a, b) => a + b, 0);
-
-                    // Store logarithmically-distributed spectrum for spectrum analyzer
-                    const logSpectrum = calculateLogSpectrum(spectrum, 512, audioContext.sampleRate);
-                    for (let i = 0; i < 512; i++) {
-                        state.spectrum[i] = logSpectrum[i];
-                    }
-                }
-            }
-        });
-
-        analyzer.start();
-        window._audioAnalyzers[deviceId || 'default'] = { analyzer, audioContext, stream };
-
+        const analyzer = startAnalyzer(key, audioContext, source);
+        window._audioAnalyzers[key] = { analyzer, audioContext, stream };
     } catch (err) {
         console.error('[RuntimeHelpers] Microphone setup failed:', err);
+        window.toastr?.warning('Audio input not available', 'Audio Input Error', { preventDuplicates: true });
+    } finally {
+        if (pendingAnalyzers.get(key) === token) pendingAnalyzers.delete(key);
     }
 };
 
+/** Human-readable name of a node, for messages */
+function getNodeName(id) {
+    const node = window.graph?.nodes?.get(id);
+    return node
+        ? `#${node.data?.nodeIndex ?? id.slice(0, 8)} - ${node.data?.shaderData?.label || 'Audio'}`
+        : id.slice(0, 8) + '...';
+}
+
+function loadAudio(audio, url) {
+    return new Promise((resolve, reject) => {
+        audio.oncanplaythrough = resolve;
+        audio.onerror = () => reject(new Error(`Cannot load ${url}`));
+        audio.src = url;
+        audio.load();
+    });
+}
+
 /**
- * Setup file audio analyzer using Meyda
+ * Setup file audio analyzer
  */
 window._setupFileAnalyzer = async function (nodeId, blobUrl) {
-    if (!window.Meyda) {
-        console.warn('[RuntimeHelpers] Meyda not loaded');
-        return;
-    }
+    const url = blobUrl && blobUrl.trim() !== '' ? blobUrl : DEFAULT_ASSETS.audio;
+
+    // Same file already playing: keep it going
+    if (window._audioAnalyzers[nodeId]?.url === url || pendingAnalyzers.get(nodeId)?.url === url) return;
+    window._stopAudioAnalyzer(nodeId);
+
+    const token = { url };
+    pendingAnalyzers.set(nodeId, token);
+    const isStopped = () => pendingAnalyzers.get(nodeId) !== token;
+
+    const audio = new Audio();
+    audio.crossOrigin = 'anonymous';
+    audio.loop = true;
+    const entry = { audio, url };
 
     try {
-        // Use default audio if blobUrl is empty/invalid
-        const audioUrl = blobUrl && blobUrl.trim() !== '' ? blobUrl : DEFAULT_ASSETS.audio;
-        const audio = new Audio();
-        audio.crossOrigin = 'anonymous';
-        audio.loop = true;
-        audio.src = audioUrl;
-
-        // Wait for audio to be ready before proceeding
-        await new Promise((resolve, reject) => {
-            audio.addEventListener('canplaythrough', resolve, { once: true });
-            audio.addEventListener('error', () => {
-                // Fallback to default if primary source fails
-                if (!audio.src.endsWith(DEFAULT_ASSETS.audio)) {
-                    console.warn(`[RuntimeHelpers] Failed to load audio. Using default.`);
-                    audio.src = DEFAULT_ASSETS.audio;
-                    audio.addEventListener('canplaythrough', resolve, { once: true });
-                } else {
-                    reject(new Error('Default audio also failed to load'));
-                }
-            }, { once: true });
-            audio.load(); // Trigger loading
-        });
-
-        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        const source = audioContext.createMediaElementSource(audio);
-        source.connect(audioContext.destination);
-
-        window._audioState[nodeId] = {
-            time: 0, rms: 0, energy: 0, zcr: 0,
-            spectralCentroid: 0, spectralFlatness: 0, spectralFlux: 0,
-            spectralSlope: 0, spectralRolloff: 0, spectralSpread: 0,
-            spectralKurtosis: 0, perceptualSpread: 0, perceptualSharpness: 0,
-            loudness: 0, dynamic: 0, rhythm: 0,
-            bands: { sub: 0, bass: 0, lowMid: 0, mid: 0, high: 0, air: 0 },
-            transients: { kick: 0, snare: 0 },
-            spectrum: new Array(512).fill(0) // Max 512 bands for spectrum analyzer
-        };
-
-        const analyzer = window.Meyda.createMeydaAnalyzer({
-            audioContext: audioContext,
-            source: source,
-            bufferSize: 512,
-            featureExtractors: ['rms', 'energy', 'zcr', 'spectralCentroid', 'spectralFlatness', 'spectralSlope', 'spectralRolloff', 'spectralSpread', 'spectralKurtosis', 'perceptualSpread', 'perceptualSharpness', 'loudness', 'amplitudeSpectrum'],
-            callback: (features) => {
-                const state = window._audioState[nodeId];
-                state.time = audioContext.currentTime;
-                state.rms = features.rms || 0;
-                state.energy = features.energy || 0;
-                state.zcr = features.zcr || 0;
-                state.spectralCentroid = features.spectralCentroid || 0;
-                state.spectralFlatness = features.spectralFlatness || 0;
-                state.spectralSlope = features.spectralSlope || 0;
-                state.spectralRolloff = features.spectralRolloff || 0;
-                state.spectralSpread = features.spectralSpread || 0;
-                state.spectralKurtosis = features.spectralKurtosis || 0;
-                state.perceptualSpread = features.perceptualSpread || 0;
-                state.perceptualSharpness = features.perceptualSharpness || 0;
-                state.loudness = features.loudness?.total || 0;
-
-                // Calculate bands from amplitudeSpectrum
-                if (features.amplitudeSpectrum) {
-                    const spectrum = features.amplitudeSpectrum;
-                    const binSize = audioContext.sampleRate / 512;
-                    state.bands.sub = spectrum.slice(0, Math.floor(60 / binSize)).reduce((a, b) => a + b, 0);
-                    state.bands.bass = spectrum.slice(Math.floor(60 / binSize), Math.floor(150 / binSize)).reduce((a, b) => a + b, 0);
-                    state.bands.lowMid = spectrum.slice(Math.floor(150 / binSize), Math.floor(400 / binSize)).reduce((a, b) => a + b, 0);
-                    state.bands.mid = spectrum.slice(Math.floor(400 / binSize), Math.floor(2500 / binSize)).reduce((a, b) => a + b, 0);
-                    state.bands.high = spectrum.slice(Math.floor(2500 / binSize), Math.floor(6000 / binSize)).reduce((a, b) => a + b, 0);
-                    state.bands.air = spectrum.slice(Math.floor(6000 / binSize)).reduce((a, b) => a + b, 0);
-
-                    // Simple transient detection based on energy changes
-                    state.transients.kick = state.bands.sub + state.bands.bass;
-                    state.transients.snare = state.bands.mid + state.bands.high;
-
-                    // Store logarithmically-distributed spectrum for spectrum analyzer
-                    const logSpectrum = calculateLogSpectrum(spectrum, 512, audioContext.sampleRate);
-                    for (let i = 0; i < 512; i++) {
-                        state.spectrum[i] = logSpectrum[i];
-                    }
-                }
-            }
-        });
-
-        analyzer.start();
-
-        // Helper to get human-readable node name
-        const getNodeName = (id) => {
-            if (window.graph && window.graph.nodes) {
-                const node = window.graph.nodes.get(id);
-                if (node) {
-                    const nodeIndex = node.nodeIndex ?? node.data?.nodeIndex ?? id.slice(0, 8);
-                    const nodeLabel = node.data?.shaderData?.label || 'Audio';
-                    return `#${nodeIndex} - ${nodeLabel}`;
-                }
-            }
-            return id.slice(0, 8) + '...';
-        };
-
-        const nodeName = getNodeName(nodeId);
-
-        // Handle potential audio load errors gracefully with fallback
-        audio.onerror = () => {
-            // Fallback to default if not already using it
-            if (!audio.src.endsWith(DEFAULT_ASSETS.audio)) {
-                console.warn(`[RuntimeHelpers] Failed to load audio for "${nodeName}". Using default.`);
-                audio.src = DEFAULT_ASSETS.audio;
-                return;
-            }
-
-            const msg = `Audio file could not be loaded for "${nodeName}". Please re-select the file.`;
-            console.warn('[RuntimeHelpers]', msg);
-            if (window.toastr) {
-                window.toastr.warning(msg, 'Audio Load Error', { timeOut: 5000, preventDuplicates: true });
-            }
-        };
-
         try {
-            // Check global flag for silent start (recording pre-roll)
-            if (window._muteAudioOnStart) {
-                audio.volume = 0;
-            }
-            await audio.play();
-        } catch (playErr) {
-            const msg = `Audio playback failed for "${nodeName}". The file may be missing or invalid.`;
-            console.warn('[RuntimeHelpers]', msg, playErr);
-            if (window.toastr) {
-                window.toastr.warning(msg, 'Audio Playback Error', { timeOut: 5000, preventDuplicates: true });
-            }
+            await loadAudio(audio, url);
+        } catch (err) {
+            if (url === DEFAULT_ASSETS.audio || isStopped()) throw err;
+            console.warn(`[RuntimeHelpers] Failed to load audio for "${getNodeName(nodeId)}". Using default.`);
+            window.toastr?.warning(`Audio file not found for "${getNodeName(nodeId)}": using the default one. Please re-select the file.`, 'Audio Load Error', { timeOut: 5000, preventDuplicates: true });
+            await loadAudio(audio, DEFAULT_ASSETS.audio);
         }
+        if (isStopped()) return releaseAnalyzer(entry);
 
-        window._audioAnalyzers[nodeId] = { analyzer, audioContext, source, audio };
+        entry.audioContext = new AudioContext();
+        entry.source = entry.audioContext.createMediaElementSource(audio);
+        entry.source.connect(entry.audioContext.destination);
+        entry.analyzer = startAnalyzer(nodeId, entry.audioContext, entry.source);
+        window._audioAnalyzers[nodeId] = entry;
+        window.dispatchEvent(new CustomEvent('audio-source-added', { detail: entry })); // For recordings
 
+        // Silent start (recording pre-roll)
+        if (window._muteAudioOnStart) audio.volume = 0;
+        await audio.play();
     } catch (err) {
-        console.error('[RuntimeHelpers] File analyzer setup failed:', err);
+        if (isStopped()) return releaseAnalyzer(entry);
+        console.warn(`[RuntimeHelpers] Audio playback failed for "${getNodeName(nodeId)}":`, err);
+        window.toastr?.warning(`Audio playback failed for "${getNodeName(nodeId)}". The file may be missing or invalid.`, 'Audio Playback Error', { timeOut: 5000, preventDuplicates: true });
+    } finally {
+        if (!isStopped()) pendingAnalyzers.delete(nodeId);
     }
 };
 
 /**
  * Apply data math transformation
+ * (only used by the compiled code stored in patches saved by older versions)
  */
 window._applyDataMath = function (val, type, params, state) {
     switch (type) {
@@ -510,13 +565,13 @@ window._createAudioDataGetter = function (config) {
             let values;
             if (requestedBands < spectrum.length) {
                 values = [];
-                const binsPerBand = Math.floor(spectrum.length / requestedBands);
+                const binsPerBand = spectrum.length / requestedBands;
                 for (let i = 0; i < requestedBands; i++) {
+                    const start = Math.floor(i * binsPerBand);
+                    const end = Math.max(start + 1, Math.floor((i + 1) * binsPerBand));
                     let sum = 0;
-                    for (let j = 0; j < binsPerBand; j++) {
-                        sum += spectrum[i * binsPerBand + j] || 0;
-                    }
-                    values.push(sum / binsPerBand);
+                    for (let j = start; j < end; j++) sum += spectrum[j];
+                    values.push(sum / (end - start));
                 }
             } else {
                 values = [...spectrum]; // Copy array

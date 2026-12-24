@@ -134,17 +134,17 @@ export default class MidiNode extends BaseNode {
         }
         wrapper.appendChild(paramsContainer);
 
-        // Initial Load
-        await loadMidiDevices();
-
+        // Append first: the drawer may already show another node when the device list arrives
         container.appendChild(wrapper);
+        await loadMidiDevices();
     }
 
     compile(compiler, connections, nodes, globalSettings) {
         // Midi Input Setup
         const portId = this.node.data?.portId || this.node.data?.paramState?.['port']?.value;
         if (portId) {
-            return `window._setupMidiListeners(["${portId}"]);\n`;
+            const options = { syncClock: !!this.node.data.currentValue?.syncClock };
+            return `window._setupMidiListeners([${JSON.stringify(portId)}], ${JSON.stringify(options)});\n`;
         }
         return '';
     }

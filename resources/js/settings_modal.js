@@ -148,22 +148,34 @@ async function populateAudioDevices(selectedId) {
     }
 }
 
-function saveSettings(graph) {
-    // General
-    graph.globalSettings.bpm = parseInt(document.getElementById('setting-bpm').value);
-    graph.globalSettings.speed = parseFloat(document.getElementById('setting-speed').value);
-    graph.globalSettings.numOutputs = parseInt(document.getElementById('setting-num-outputs').value);
-    graph.globalSettings.numSources = parseInt(document.getElementById('setting-num-sources').value);
-    // renderEngine is disabled/readonly for now
+/** Number typed in a field, limited to the range of the field; the current value if not valid */
+function readNumber(id, current) {
+    const input = document.getElementById(id);
+    const value = parseFloat(input.value);
+    if (!Number.isFinite(value)) return current;
+    const min = parseFloat(input.min); // NaN = no limit
+    const max = parseFloat(input.max);
+    if (value < min) return min;
+    return value > max ? max : value;
+}
 
-    // Recording
-    graph.recordingSettings.fps = parseInt(document.getElementById('rec-fps').value);
-    graph.recordingSettings.format = document.getElementById('rec-format').value;
-    graph.recordingSettings.qualityMbps = parseInt(document.getElementById('rec-quality').value);
-    graph.recordingSettings.audioEnabled = document.getElementById('rec-audio-enabled').checked;
-    graph.recordingSettings.audioSource = document.getElementById('rec-audio-source')?.value || 'internal';
-    graph.recordingSettings.audioDeviceId = document.getElementById('rec-audio-device').value;
-    graph.recordingSettings.audioGain = parseInt(document.getElementById('rec-audio-gain').value);
+function saveSettings(graph) {
+    const settings = graph.globalSettings;
+    settings.bpm = readNumber('setting-bpm', settings.bpm);
+    settings.speed = readNumber('setting-speed', settings.speed);
+    settings.numOutputs = Math.round(readNumber('setting-num-outputs', settings.numOutputs));
+    settings.numSources = Math.round(readNumber('setting-num-sources', settings.numSources));
+    // renderEngine is disabled/readonly for now
+    window.persistenceManager?.saveToLocalStorage();
+
+    const rec = graph.recordingSettings;
+    rec.fps = readNumber('rec-fps', rec.fps);
+    rec.format = document.getElementById('rec-format').value;
+    rec.qualityMbps = readNumber('rec-quality', rec.qualityMbps);
+    rec.audioEnabled = document.getElementById('rec-audio-enabled').checked;
+    rec.audioSource = document.getElementById('rec-audio-source')?.value || 'internal';
+    rec.audioDeviceId = document.getElementById('rec-audio-device').value;
+    rec.audioGain = readNumber('rec-audio-gain', rec.audioGain);
 
     // Persist Recording Settings
     try {

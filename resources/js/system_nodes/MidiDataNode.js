@@ -1,4 +1,5 @@
 import BaseNode from './BaseNode.js';
+import { attachLiveValue } from './liveValue.js';
 
 export default class MidiDataNode extends BaseNode {
     renderInspector(container, renderParamFn) {
@@ -58,6 +59,8 @@ export default class MidiDataNode extends BaseNode {
             this.node.data.paramState['source'].value = selectedId;
             if (!this.node.data.currentValue) this.node.data.currentValue = {};
             this.node.data.currentValue.source = selectedId;
+            window.updateImplicitConnections?.(this.node);
+            window.historyManager?.pushState('midi_data:source');
             saveState();
         });
 
@@ -119,80 +122,7 @@ export default class MidiDataNode extends BaseNode {
      * Render live value display in node body
      */
     renderNodeBody(container) {
-        // Create a wrapper for both displays
-        const wrapper = document.createElement('div');
-        wrapper.className = 'node-body-text';
-
-        // Value display (current value)
-        const valueDisplay = document.createElement('div');
-        valueDisplay.className = 'midi-data-value small text-center';
-        valueDisplay.textContent = '0.000';
-        wrapper.appendChild(valueDisplay);
-
-        // Track min/max over time (using object for closure reference)
-        const rangeState = { min: 0, max: 0 };
-
-        // Range display with reset button
-        const rangeRow = document.createElement('div');
-        rangeRow.style.cssText = 'display: flex; align-items: center; justify-content: center; gap: 4px;';
-
-        const rangeDisplay = document.createElement('span');
-        rangeDisplay.className = 'midi-data-range small';
-        rangeDisplay.style.cssText = 'color: #888; font-size: 0.7em;';
-        rangeDisplay.textContent = 'range: 0.000 - 0.000';
-
-        const resetBtn = document.createElement('span');
-        resetBtn.textContent = '🔄';
-        resetBtn.style.cssText = 'cursor: pointer; font-size: 0.7em; opacity: 0.6;';
-        resetBtn.title = 'Reset range';
-        resetBtn.onclick = (e) => { e.stopPropagation(); rangeState.min = 0; rangeState.max = 0; };
-
-        rangeRow.appendChild(rangeDisplay);
-        rangeRow.appendChild(resetBtn);
-        wrapper.appendChild(rangeRow);
-
-        container.appendChild(wrapper);
-
-        // Start update loop
-        const updateValue = () => {
-            try {
-                // Get the variable name dynamically (matches compiler pattern)
-                // We do this inside the loop to ensure we get the correct nodeIndex if it's set after render
-                const shaderName = (this.node.data?.shaderData?.name || 'midi_data').toLowerCase().replace(/[^a-zA-Z0-9_]/g, '');
-                const nodeIndex = this.node.data?.nodeIndex;
-                const varName = nodeIndex !== undefined ? `${shaderName}_${nodeIndex}` : `var_${this.node.id.replace(/-/g, '_')}`;
-
-                const getter = window[varName];
-                if (typeof getter === 'function') {
-                    const val = getter();
-                    if (typeof val === 'number' && !isNaN(val)) {
-                        valueDisplay.textContent = val.toFixed(3);
-                        // Color based on value (0-1 range assumed)
-                        const hue = Math.max(0, Math.min(120, val * 120));
-                        valueDisplay.style.color = `hsl(${hue}, 70%, 60%)`;
-
-                        // Update min/max tracking
-                        if (val < rangeState.min) rangeState.min = val;
-                        if (val > rangeState.max) rangeState.max = val;
-                        rangeDisplay.textContent = `range: ${rangeState.min.toFixed(3)} - ${rangeState.max.toFixed(3)}`;
-                    }
-                } else {
-                    valueDisplay.textContent = '--.---';
-                    valueDisplay.style.color = '#666';
-                    rangeDisplay.textContent = 'range: -- - --';
-                }
-            } catch (e) {
-                // Show 0 instead of ERR
-                valueDisplay.textContent = '0.000';
-                valueDisplay.style.color = '#666';
-            }
-
-            if (wrapper.isConnected) {
-                requestAnimationFrame(updateValue);
-            }
-        };
-
-        updateValue();
+        attachLiveValue(this.node, container);
     }
 
     compile(compiler, connections, nodes, globalSettings) {
@@ -222,24 +152,13 @@ export default class MidiDataNode extends BaseNode {
         else if (track === 'program change') rawValueCode = 'state.program';
 
         const funcBody = `
-            const portState = window._midiState?.['${portId}'];
+            const portState = window._midiState?.[${JSON.stringify(portId)}];
             const state = portState?.['${channelKey}'] || { noteNumber: 0, velocity: 0, aftertouch: 0, pitchBend: 8192, cc: [], program: 0 };
             const raw = ${rawValueCode} ?? 0;
             const normalized = (raw - ${minRaw}) / (${maxRaw} - ${minRaw});
-            let val = ${minOut} + normalized * (${maxOut} - ${minOut});
+            return ${minOut} + normalized * (${maxOut} - ${minOut});
         `;
 
-        const mathChain = compiler._getMathChain(this.node.id, connections, nodes);
-        let stateVars = '';
-        let chainCode = '';
-
-        mathChain.forEach((filterNode, idx) => {
-            if (filterNode.type === 'smooth') {
-                stateVars += `var _state_${this.getVarName(compiler)}_${idx} = { history: [] };\n`;
-            }
-            chainCode += compiler._getMathChainCode(filterNode, this.node.id, idx, nodes);
-        });
-
-        return `${stateVars}window.${this.getVarName(compiler)} = () => { ${funcBody}\n${chainCode}\nreturn val; }\n`;
+        return `window.${this.getVarName(compiler)} = () => { ${funcBody} };\n`;
     }
 }

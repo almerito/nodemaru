@@ -1,9 +1,3 @@
-
-/**
- * hydra_utils.js
- * Shared utilities for executing Hydra code and managing custom shaders over multiple instances.
- */
-
 /**
  * hydra_utils.js
  * Shared utilities for executing Hydra code and managing custom shaders over multiple instances.
@@ -16,69 +10,6 @@ export const DEFAULT_ASSETS = {
     'video': '/assets/defaults/video.mp4',
     'audio': '/assets/defaults/audio.mp3'
 };
-
-/**
- * Resolve Asset with Fallback
- * Returns an HTML Element for Hydra to use.
- * Handles loading errors by switching to default source.
- */
-export function resolveAsset(url, type) {
-    // Safety check
-    if (!url) url = DEFAULT_ASSETS[type];
-
-    if (type === 'image') {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onerror = () => {
-            // Fallback to default
-            if (img.src.indexOf(DEFAULT_ASSETS.image) === -1) {
-                console.warn(`[resolveAsset] Failed to load image: ${url}. Using default.`);
-                img.src = DEFAULT_ASSETS.image;
-            }
-        };
-        img.src = url;
-        return img;
-    } else if (type === 'video') {
-        const vid = document.createElement('video');
-        vid.crossOrigin = "anonymous";
-        vid.loop = true;
-        vid.muted = true;
-        vid.playsInline = true;
-        vid.autoplay = true;
-        vid.onerror = () => {
-            if (vid.src.indexOf(DEFAULT_ASSETS.video) === -1) {
-                console.warn(`[resolveAsset] Failed to load video: ${url}. Using default.`);
-                vid.src = DEFAULT_ASSETS.video;
-            }
-        };
-        vid.src = url;
-        // Ensure play
-        vid.oncanplay = () => {
-            vid.play().catch(e => console.warn("Auto-play prevented", e));
-        };
-        return vid;
-    }
-    // Fallback for others (strings)
-    return url || DEFAULT_ASSETS[type];
-}
-
-/**
- * Fetch Audio with Fallback
- * Verifies if an audio URL is reachable; if not, returns default.
- * Use this for asynchronous checks (e.g. before loading into audio node).
- */
-export async function fetchAudioWithFallback(url) {
-    if (!url) return DEFAULT_ASSETS.audio;
-    try {
-        // Use HEAD request to check availability without downloading
-        const response = await fetch(url, { method: 'HEAD' });
-        if (response.ok) return url;
-        console.warn(`[hydra_utils] Audio file not found: ${url}. Using default.`);
-    } catch (e) {
-        console.warn(`[hydra_utils] Error checking audio: ${url}`, e);
-    }
-    return DEFAULT_ASSETS.audio;
-}
 
 // Global cache for shader definitions (name -> code/json) to avoid re-fetching
 const shaderDefinitions = new Map();
@@ -138,9 +69,8 @@ export async function loadCustomShaders(shaderNames, hydraInstance) {
 
             if (response.ok) {
                 const functions = await response.json();
-                for (const [name, code] of Object.entries(functions)) {
-                    shaderDefinitions.set(name, code);
-                }
+                // Names without a definition are cached too (null), so they are not requested again
+                uniqueToFetch.forEach(name => shaderDefinitions.set(name, functions[name] ?? null));
             } else {
                 console.warn(`[HydraUtils] Failed to fetch definitions: ${response.statusText}`);
             }
@@ -149,25 +79,14 @@ export async function loadCustomShaders(shaderNames, hydraInstance) {
         }
     }
 
-    // Now register all needed shaders onto the instance using cached definitions
-    const mapToRegister = {};
-    let hasSomething = false;
-
-    neededForInstance.forEach(name => {
-        if (shaderDefinitions.has(name)) {
-            mapToRegister[name] = shaderDefinitions.get(name);
-            hasSomething = true;
-        } else {
-            // Warn if we still don't have it?
-            // console.warn(`[HydraUtils] Definition for ${name} not found despite fetch attempt.`);
-        }
-    });
-
-    if (hasSomething) {
-        await registerSetFunctions(mapToRegister, hydraInstance);
-
-        // Mark as registered
-        Object.keys(mapToRegister).forEach(n => registeredOnInstance.add(n));
+    // Register the available definitions onto the instance
+    const available = neededForInstance.filter(name => shaderDefinitions.get(name));
+    if (available.length > 0) {
+        await registerSetFunctions(
+            Object.fromEntries(available.map(name => [name, shaderDefinitions.get(name)])),
+            hydraInstance
+        );
+        available.forEach(name => registeredOnInstance.add(name));
     }
 }
 
@@ -211,7 +130,6 @@ export async function registerSetFunctions(functionsMap, hydraInstance) {
                 }
 
                 if (setFunc) {
-                    console.log(`[HydraUtils] Registering ${name} on`, targetContext);
                     setFunc.call(targetContext, shaderDef);
                 } else if (window.setFunction) {
                     // Fallback to global, but warn because this might affect wrong instance
@@ -266,20 +184,22 @@ export async function executeHydraCode(hydraInstance, code, customShaderNames = 
     // 2. Bind synth methods to window (Environment Setup)
     // This is crucial for "osc()", "src()" to work without "synth.osc()"
     for (const key in synth) {
-        // if (Object.prototype.hasOwnProperty.call(synth, key)) { // Removed strict check to allow prototype methods
-        if (true) {
-            if (typeof synth[key] === 'function') {
-                window[key] = synth[key].bind(synth);
-            } else if (key === 'time') {
-                // Define time as a getter so it always reflects synth.time
-                Object.defineProperty(window, 'time', {
-                    get: () => synth.time,
-                    set: (v) => { /* ignore writes from other instances to avoid crash */ },
-                    configurable: true
-                });
-            } else {
-                window[key] = synth[key];
-            }
+        if (typeof synth[key] === 'function') {
+            window[key] = synth[key].bind(synth);
+        } else if (key === 'time') {
+            // While the main output runs, its time wins over the one of previews
+            Object.defineProperty(window, 'time', {
+                get: () => {
+                    const manager = window.hydraManager;
+                    return (manager?.isRunning ? manager.synth : synth).time;
+                },
+                set: () => { /* ignore writes from other instances to avoid crash */ },
+                configurable: true
+            });
+        } else if ((key === 'speed' || key === 'bpm') && window[key] !== undefined) {
+            continue; // Set by the patch itself
+        } else {
+            window[key] = synth[key];
         }
     }
     // Ensure render is bound
@@ -315,26 +235,22 @@ export async function executeHydraCode(hydraInstance, code, customShaderNames = 
     }
 }
 
+const SYSTEM_NAMES = ['out', 'render', 'init', 'midi', 'audio', 'midi_data', 'audio_data', 'lfo', 'array'];
+
 /**
- * Extract custom shader names from a graph object.
+ * Names of the functions used by a graph that may need a custom definition.
  * @param {Object} graph - The graph object containing nodes
- * @returns {Array<string>} - List of unique custom shader names
+ * @returns {Array<string>}
  */
 export function extractCustomShaders(graph) {
-    if (!graph || !graph.nodes) return [];
-
-    const types = new Set();
-    // Common system types to ignore
-    const systemTypes = ['out', 'render', 'init', 'midi', 'audio', 'midi_data', 'audio_data', 'lfo', 'array', 'group', 'comment', 'src'];
-
-    graph.nodes.forEach(node => {
-        // Check shaderData.name primarily, fallback to node.type
-        const name = node.data?.shaderData?.name || node.type;
-
-        if (name && !systemTypes.includes(name) && !HYDRA_BUILTINS.includes(name)) {
-            types.add(name);
+    const names = new Set();
+    graph?.nodes?.forEach(node => {
+        const { name, classname, type } = node.data?.shaderData || {};
+        // System and data nodes are compiled by the app, they are not Hydra functions
+        const isShader = classname ? classname === 'ShaderNode' : type !== 'system';
+        if (name && isShader && !SYSTEM_NAMES.includes(name) && !HYDRA_BUILTINS.includes(name)) {
+            names.add(name);
         }
     });
-
-    return [...types];
+    return [...names];
 }

@@ -1,6 +1,8 @@
 import * as bootstrap from 'bootstrap';
-import { createShaderNode, getGraph, SlotShape } from './editor.js';
-import { executeHydraCode } from './hydra_utils.js';
+import { createShaderNode } from './node_manager.js';
+import { fetchNodeCategories } from './node_library.js';
+import { executeHydraCode, loadCustomShaders } from './hydra_utils.js';
+import { escapeHtml, isTypingText } from './utils/dom.js';
 
 let graph = null;
 
@@ -10,7 +12,7 @@ export function setupNodeSelector(graphInstance) {
     const modalElement = document.getElementById('nodeSelectorModal');
     if (!modalElement) return;
 
-    const modal = new bootstrap.Modal(modalElement);
+    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
 
     const categoriesContainer = document.getElementById('node-categories');
     const subcategoriesContainer = document.getElementById('node-subcategories');
@@ -19,17 +21,7 @@ export function setupNodeSelector(graphInstance) {
     let nodesData = [];
     let currentCategory = null;
 
-    // Event Listeners to Open Modal
-    const containerEl = document.getElementById('node_graph');
-    if (containerEl) {
-        containerEl.addEventListener('dblclick', (e) => {
-            // Only open if clicking on graph background (not on a node)
-            if (e.target.classList.contains('ng-grid') || e.target.id === 'node_graph') {
-                modal.show();
-            }
-        });
-    }
-
+    // Event Listeners to Open Modal (double click is handled by the editor)
     const menuAddNode = document.getElementById('menu-add-node');
     if (menuAddNode) {
         menuAddNode.addEventListener('click', (e) => {
@@ -47,7 +39,7 @@ export function setupNodeSelector(graphInstance) {
     }
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === '+' && !modalElement.classList.contains('show')) {
+        if (e.key === '+' && !e.ctrlKey && !e.metaKey && !isTypingText() && !document.querySelector('.modal.show')) {
             e.preventDefault();
             modal.show();
         }
@@ -70,8 +62,7 @@ export function setupNodeSelector(graphInstance) {
 
     async function fetchNodes() {
         try {
-            const response = await fetch('/nodes');
-            nodesData = await response.json();
+            nodesData = await fetchNodeCategories();
             renderCategories();
         } catch (error) {
             console.error('Failed to fetch nodes:', error);
@@ -157,7 +148,7 @@ export function setupNodeSelector(graphInstance) {
 
             card.innerHTML = `
                 <div class="card-body d-flex flex-column align-items-center justify-content-center text-center p-3">
-                    <h6 class="card-title text-white mb-0 text-shadow">${shader.label}</h6>
+                    <h6 class="card-title text-white mb-0 text-shadow">${escapeHtml(shader.label)}</h6>
                 </div>
             `;
 
@@ -218,6 +209,8 @@ export function setupNodeSelector(graphInstance) {
     const previewLabel = document.getElementById('node-preview-label');
     let previewHydra = null;
     let previewTimeout = null;
+    let previewFrame = null;
+    let previewId = 0; // Changes when the preview is shown or hidden
 
     async function showPreviewPopup(shader, event) {
         // Clear any pending timeout
@@ -225,6 +218,8 @@ export function setupNodeSelector(graphInstance) {
             clearTimeout(previewTimeout);
             previewTimeout = null;
         }
+
+        const id = ++previewId;
 
         // Wait a short delay before showing preview (avoid flickering)
         previewTimeout = setTimeout(async () => {
@@ -261,16 +256,17 @@ export function setupNodeSelector(graphInstance) {
                     previewHydra = new Hydra({
                         canvas: previewCanvas,
                         detectAudio: false,
-                        makeGlobal: true,
-                        width: previewCanvas.width,
-                        height: previewCanvas.height
+                        makeGlobal: false,
+                        autoLoop: false,
+                        enableStreamCapture: false
                     });
                 }
 
-                // Execute using shared utility
-                // const { executeHydraCode } = await import('./hydra_utils.js');
+                await loadCustomShaders([shader.name], previewHydra);
+                if (id !== previewId) return; // Hidden meanwhile
 
-                await executeHydraCode(previewHydra, code, [shader.name]);
+                await executeHydraCode(previewHydra, code);
+                startPreviewLoop();
 
             } catch (err) {
                 console.warn('[Preview] Error:', err.message);
@@ -278,7 +274,18 @@ export function setupNodeSelector(graphInstance) {
         }, 300); // 300ms delay
     }
 
-    // MovePreviewPopup and HidePreviewPopup remain unchanged...
+    // Runs only while the popup is visible
+    function startPreviewLoop() {
+        cancelAnimationFrame(previewFrame);
+        let last = performance.now();
+        const loop = (now) => {
+            previewFrame = requestAnimationFrame(loop);
+            previewHydra.tick(Math.min(100, Math.max(0, now - last)));
+            last = now;
+        };
+        previewFrame = requestAnimationFrame(loop);
+    }
+
     function movePreviewPopup(e) {
         if (!previewPopup) return;
         // Position to the right of cursor, or left if near edge
@@ -303,6 +310,8 @@ export function setupNodeSelector(graphInstance) {
     }
 
     function hidePreviewPopup() {
+        previewId++;
+        cancelAnimationFrame(previewFrame);
         if (previewTimeout) {
             clearTimeout(previewTimeout);
             previewTimeout = null;

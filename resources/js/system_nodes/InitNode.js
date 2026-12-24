@@ -1,5 +1,8 @@
 import BaseNode from './BaseNode.js';
 import { DEFAULT_ASSETS } from '../hydra_utils.js';
+import { escapeHtml } from '../utils/dom.js';
+
+const MISSING_MESSAGE = 'Source file missing or not loaded';
 
 export default class InitNode extends BaseNode {
     constructor(node) {
@@ -29,16 +32,16 @@ export default class InitNode extends BaseNode {
             const defaultUrl = DEFAULT_ASSETS.image;
             const url = vals.image?.blobUrl || defaultUrl;
             // Use string URL directly to avoid [object HTMLImageElement] 404s
-            line = `s${target}.initImage("${url}"${pArg})`;
+            line = `s${target}.initImage(${JSON.stringify(url)}${pArg})`;
         } else if (type === 'remote image') {
             // Check multiple locations for URL value
             const url = vals.url || data.paramState?.url?.value || '';
-            line = `s${target}.initImage("${url}"${pArg})`;
+            line = `s${target}.initImage(${JSON.stringify(url)}${pArg})`;
         } else if (type === 'local video') {
             const defaultUrl = DEFAULT_ASSETS.video;
             const url = vals.video?.blobUrl || defaultUrl;
             // Use string URL directly
-            line = `s${target}.initVideo("${url}"${pArg})`;
+            line = `s${target}.initVideo(${JSON.stringify(url)}${pArg})`;
         } else if (type === 'webcam') {
             const idx = vals.camIndex ?? 0;
             line = `s${target}.initCam(${idx}${pArg})`;
@@ -122,14 +125,14 @@ export default class InitNode extends BaseNode {
                 } catch (e) {
                     this.clearBlobUrl(type);
                     this.showMissingFileWarning(fileName, fileType);
-                    setTimeout(() => this.setNodeErrorState(true), 50);
+                    setTimeout(() => this.setNodeErrorState(true, MISSING_MESSAGE), 50);
                 }
             } else if (hasFileName) {
                 this.showMissingFileWarning(fileName, fileType);
-                setTimeout(() => this.setNodeErrorState(true), 50);
+                setTimeout(() => this.setNodeErrorState(true, MISSING_MESSAGE), 50);
             } else {
                 // No file loaded - User wants alert here too
-                this.setNodeErrorState(true);
+                this.setNodeErrorState(true, MISSING_MESSAGE);
             }
         } else {
             this.setNodeErrorState(false);
@@ -153,41 +156,6 @@ export default class InitNode extends BaseNode {
         }
     }
 
-    setNodeErrorState(isError) {
-        let nodeEl = this.node.element || document.getElementById(this.node.id);
-        if (!nodeEl) {
-            const allNodes = document.querySelectorAll('.ng-node');
-            for (let i = 0; i < allNodes.length; i++) {
-                if (allNodes[i].dataset.id === this.node.id || allNodes[i].id === this.node.id) {
-                    nodeEl = allNodes[i];
-                    break;
-                }
-            }
-        }
-        if (!nodeEl) return;
-
-        const header = nodeEl.querySelector('.ng-node-header');
-        if (!header) return;
-
-        const titleEl = header.querySelector('.ng-node-header-content') || header.querySelector('strong');
-        if (!titleEl) return;
-
-        if (isError) {
-            if (!titleEl.dataset.originalContent) titleEl.dataset.originalContent = titleEl.innerHTML;
-            if (!titleEl.querySelector('.error-icon')) {
-                titleEl.innerHTML = `<span class="error-icon">⚠️</span> ${titleEl.innerText}`;
-            }
-            header.classList.add('node-error');
-            header.title = "Source file missing or not loaded";
-        } else {
-            if (titleEl.dataset.originalContent) {
-                titleEl.innerHTML = titleEl.dataset.originalContent;
-                delete titleEl.dataset.originalContent;
-            }
-            header.classList.remove('node-error');
-            header.removeAttribute('title');
-        }
-    }
     // =========================================================================================
     // UI INSPECTOR RENDERER
     // =========================================================================================
@@ -260,7 +228,7 @@ export default class InitNode extends BaseNode {
                         <input type="file" accept="image/*" class="form-control bg-dark text-white border-secondary" 
                                onchange="window._onInitFileChange('${this.node.id}', 'image', this)">
                     </div>
-                    <div class="form-text small mt-1"><span class="${statusClass}">${statusText}</span></div>
+                    <div class="form-text small mt-1"><span class="${statusClass}">${escapeHtml(statusText)}</span></div>
                 </div>
             `;
         } else if (currentType === 'local video') {
@@ -286,14 +254,14 @@ export default class InitNode extends BaseNode {
                         <input type="file" accept="video/*" class="form-control bg-dark text-white border-secondary" 
                                onchange="window._onInitFileChange('${this.node.id}', 'video', this)">
                     </div>
-                    <div class="form-text small mt-1"><span class="${statusClass}">${statusText}</span></div>
+                    <div class="form-text small mt-1"><span class="${statusClass}">${escapeHtml(statusText)}</span></div>
                 </div>
             `;
         } else if (currentType === 'webcam') {
             const cams = window._availableCameras || [];
             const currentCam = state.camIndex ?? 0;
             const camOptions = cams.length > 0
-                ? cams.map((c, i) => `<option value="${i}" ${i == currentCam ? 'selected' : ''}>${c.label || 'Camera ' + i}</option>`).join('')
+                ? cams.map((c, i) => `<option value="${i}" ${i == currentCam ? 'selected' : ''}>${escapeHtml(c.label || 'Camera ' + i)}</option>`).join('')
                 : `<option value="0">Default Camera</option>`;
 
             html += `
@@ -305,7 +273,7 @@ export default class InitNode extends BaseNode {
                             ${camOptions}
                         </select>
                         <button class="btn btn-sm btn-outline-secondary" title="Refresh Cameras" 
-                                onclick="window._refreshCameras()">↻</button>
+                                onclick="window._refreshCameras('${this.node.id}')">↻</button>
                     </div>
                 </div>
             `;
@@ -317,7 +285,7 @@ export default class InitNode extends BaseNode {
                     <label class="form-label small text-muted">Image URL</label>
                     <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" 
                            placeholder="https://example.com/image.png"
-                           value="${currentUrl}"
+                           value="${escapeHtml(currentUrl)}"
                            onchange="window._onInitUrlChange('${this.node.id}', this.value)">
                 </div>
             `;
@@ -357,6 +325,8 @@ export default class InitNode extends BaseNode {
             // Or assume change triggers update?
             // Simplest: Re-open drawer or update data
 
+            node._baseNodeInstance?.verifyFileState();
+
             // Push history
             if (window.historyManager) window.historyManager.pushState('init_type_change');
 
@@ -381,7 +351,8 @@ export default class InitNode extends BaseNode {
             node.data.currentValue[fileType].blobUrl = blobUrl;
             node.data.currentValue[fileType].fileName = file.name;
 
-            // Push history (maybe heavy?)
+            node._baseNodeInstance?.verifyFileState(); // Clears the "missing file" warning
+
             if (window.historyManager) window.historyManager.pushState('init_file_change');
 
             // Update UI Label
@@ -397,6 +368,7 @@ export default class InitNode extends BaseNode {
             if (!node) return;
             if (!node.data.currentValue) node.data.currentValue = {};
             node.data.currentValue.camIndex = parseInt(index);
+            if (window.historyManager) window.historyManager.pushState('init_cam_change');
         };
 
         window._onInitUrlChange = (nodeId, url) => {
@@ -407,19 +379,17 @@ export default class InitNode extends BaseNode {
             if (window.historyManager) window.historyManager.pushState('init_url_change');
         };
 
-        window._refreshCameras = async () => {
+        window._refreshCameras = async (nodeId) => {
             try {
                 // Request permission to list labels
-                await navigator.mediaDevices.getUserMedia({ video: true });
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                stream.getTracks().forEach(track => track.stop()); // Only needed for the permission
                 const devices = await navigator.mediaDevices.enumerateDevices();
                 window._availableCameras = devices.filter(d => d.kind === 'videoinput');
-                // Redraw current drawer
-                const drawerContent = document.getElementById('drawerContent');
-                // Can't easily find current node here without tracking it globally
-                // usages in editor.js track currentSelectedNode
-                if (window.currentSelectedNode && window.currentSelectedNode._baseNodeInstance) {
-                    window.currentSelectedNode._baseNodeInstance.renderInspector(drawerContent, window.renderParam);
-                }
+                // Redraw the inspector with the new camera list
+                window.graph.getNode(nodeId)?._baseNodeInstance?.renderInspector(
+                    document.getElementById('drawerContent'), window.renderParam
+                );
             } catch (e) {
                 console.error("Camera access denied", e);
             }

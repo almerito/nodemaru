@@ -261,7 +261,9 @@ export class WebGLCompositor {
 
         // Update textures
         this.updateTexture(this.textureA, canvasA);
-        this.updateTexture(this.textureB, canvasB);
+        // Plain copy: the same canvas is not uploaded twice
+        const textureB = canvasB === canvasA ? this.textureA : this.textureB;
+        if (textureB === this.textureB) this.updateTexture(this.textureB, canvasB);
 
         // Use program
         gl.useProgram(this.program);
@@ -282,7 +284,7 @@ export class WebGLCompositor {
         gl.uniform1i(this.loc.u_textureA, 0);
 
         gl.activeTexture(gl.TEXTURE1);
-        gl.bindTexture(gl.TEXTURE_2D, this.textureB);
+        gl.bindTexture(gl.TEXTURE_2D, textureB);
         gl.uniform1i(this.loc.u_textureB, 1);
 
         // Set blend amount

@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\Auth;
 
 class PatchController extends Controller
 {
+    private function isOwner(Patch $patch): bool
+    {
+        return Auth::check() && (int) $patch->user_id === (int) Auth::id();
+    }
+
     /**
      * Get list of loadable patches
      */
@@ -16,11 +21,15 @@ class PatchController extends Controller
         $userId = Auth::id();
 
         $query = Patch::where(function($q) use ($userId) {
-            $q->where('is_public', true)
-              ->orWhere('user_id', $userId);
+            $q->where('is_public', true);
+
+            // Guests have no id: "user_id is null" would list the private patches without an owner
+            if ($userId) {
+                $q->orWhere('user_id', $userId);
+            }
         });
 
-        if ($request->has('search')) {
+        if ($request->filled('search')) {
             $term = $request->search;
             $query->where(function($q) use ($term) {
                 $q->where('label', 'like', "%{$term}%")
@@ -44,7 +53,7 @@ class PatchController extends Controller
         $patch = Patch::findOrFail($id);
 
         // Check visibility
-        if (!$patch->is_public && $patch->user_id !== Auth::id()) {
+        if (!$patch->is_public && !$this->isOwner($patch)) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
@@ -60,7 +69,7 @@ class PatchController extends Controller
             'id' => $patch->id,
             'label' => $patch->label,
             'data' => $data,
-            'is_owner' => $patch->user_id === Auth::id()
+            'is_owner' => $this->isOwner($patch)
         ]);
     }
 
@@ -70,7 +79,8 @@ class PatchController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'label' => 'required|string|max:255',
+            'label' => 'required|string|max:150',
+            'description' => 'nullable|string',
             'data'  => 'required|array',
         ]);
 
@@ -100,9 +110,15 @@ class PatchController extends Controller
         $patch = Patch::findOrFail($id);
 
         // Ownership check
-        if ($patch->user_id !== Auth::id()) {
+        if (!$this->isOwner($patch)) {
             return response()->json(['error' => 'Unauthorized. You do not own this patch.'], 403);
         }
+
+        $request->validate([
+            'label' => 'sometimes|required|string|max:150',
+            'description' => 'sometimes|nullable|string',
+            'data'  => 'sometimes|required|array',
+        ]);
 
         $patch->label = $request->input('label', $patch->label);
         $patch->description = $request->input('description', $patch->description);
@@ -133,7 +149,7 @@ class PatchController extends Controller
     {
         $patch = Patch::findOrFail($id);
 
-        if ($patch->user_id !== Auth::id()) {
+        if (!$this->isOwner($patch)) {
             return response()->json(['error' => 'Unauthorized. You do not own this patch.'], 403);
         }
 

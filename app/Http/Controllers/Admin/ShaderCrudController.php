@@ -76,7 +76,7 @@ class ShaderCrudController extends CrudController
         CRUD::field('name')->tab('General')->type('text')->label('Name')->wrapper(['class' => 'col-md-3 pe-4 mb-4']);
         CRUD::field('label')->tab('General')->type('text')->label('Label')->wrapper(['class' => 'col-md-3 pe-4 mb-4']);
 
-        CRUD::field('type')->tab('General')->type('select_from_array')->label('Type')->options(['system', 'shader'])->wrapper(['class' => 'col-md-3 pe-4 mb-4']);
+        CRUD::field('type')->tab('General')->type('select_from_array')->label('Type')->options(['shader' => 'shader', 'system' => 'system'])->wrapper(['class' => 'col-md-3 pe-4 mb-4']);
         CRUD::field('classname')->tab('General')->type('text')->label('Class Name')->wrapper(['class' => 'col-md-3 mb-4']);
         
         CRUD::field('shader_category_id')
@@ -122,7 +122,6 @@ class ShaderCrudController extends CrudController
         CRUD::field('refuse_params')->tab('Logic')->type('array_json')->wrapper(['class' => 'col-md-3']);
         CRUD::field('params')->tab('Logic')->type('json')->view_namespace('json-field-for-backpack::fields')->wrapper(['class' => 'my-4']);
         CRUD::field('set_function')->tab('Logic')->type('json')->view_namespace('json-field-for-backpack::fields');
-        CRUD::field('helpers')->tab('Logic')->type('json')->view_namespace('json-field-for-backpack::fields');
         CRUD::field('options')->tab('Logic')->type('json')->view_namespace('json-field-for-backpack::fields');
     }
 
