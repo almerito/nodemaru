@@ -1,0 +1,261 @@
+{
+  "label": "Demo 2 - Outputs",
+  "description": "Overlapping outputs with blend modes and animated position",
+  "data": {
+    "format": 3,
+    "settings": {
+      "bpm": 60
+    },
+    "scenes": [
+      {
+        "id": "scene_1",
+        "name": "Scene 1",
+        "graph": {
+          "nodes": [
+            {
+              "id": "noise",
+              "type": "noise",
+              "params": {
+                "scale": 5
+              },
+              "position": {
+                "x": 80,
+                "y": 80
+              }
+            },
+            {
+              "id": "tint",
+              "type": "adjust",
+              "params": {
+                "contrast": 1.6,
+                "brightness": -0.2
+              },
+              "position": {
+                "x": 340,
+                "y": 80
+              }
+            },
+            {
+              "id": "cells",
+              "type": "cells",
+              "params": {
+                "scale": 8
+              },
+              "position": {
+                "x": 80,
+                "y": 250
+              }
+            },
+            {
+              "id": "osc",
+              "type": "oscillator",
+              "params": {
+                "frequency": 40,
+                "speed": 0.5
+              },
+              "position": {
+                "x": 80,
+                "y": 420
+              }
+            },
+            {
+              "id": "hexagon",
+              "type": "shape",
+              "params": {
+                "sides": 6,
+                "size": 0.8,
+                "color": [
+                  1,
+                  0.25,
+                  0.4,
+                  1
+                ]
+              },
+              "position": {
+                "x": 80,
+                "y": 590
+              }
+            },
+            {
+              "id": "x",
+              "type": "lfo",
+              "params": {
+                "period": 8,
+                "min": 5,
+                "max": 55
+              },
+              "position": {
+                "x": 80,
+                "y": 760
+              }
+            },
+            {
+              "id": "size",
+              "type": "lfo",
+              "params": {
+                "period": 5,
+                "min": 20,
+                "max": 45
+              },
+              "position": {
+                "x": 80,
+                "y": 930
+              }
+            },
+            {
+              "id": "back",
+              "type": "output",
+              "params": {
+                "order": 0
+              },
+              "position": {
+                "x": 600,
+                "y": 80
+              }
+            },
+            {
+              "id": "left",
+              "type": "output",
+              "params": {
+                "order": 1,
+                "x": 5,
+                "y": 10,
+                "width": 50,
+                "height": 60,
+                "blend": "screen",
+                "opacity": 0.9
+              },
+              "position": {
+                "x": 340,
+                "y": 250
+              }
+            },
+            {
+              "id": "moving",
+              "type": "output",
+              "params": {
+                "order": 2,
+                "x": 30,
+                "y": 35,
+                "width": 40,
+                "height": 55,
+                "blend": "multiply"
+              },
+              "position": {
+                "x": 340,
+                "y": 420
+              }
+            },
+            {
+              "id": "top",
+              "type": "output",
+              "params": {
+                "order": 3,
+                "x": 60,
+                "y": 5,
+                "width": 30,
+                "height": 30,
+                "blend": "normal",
+                "fit": "contain"
+              },
+              "position": {
+                "x": 340,
+                "y": 590
+              }
+            }
+          ],
+          "cables": [
+            {
+              "id": "c1",
+              "from": {
+                "node": "noise",
+                "port": "out"
+              },
+              "to": {
+                "node": "tint",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c2",
+              "from": {
+                "node": "tint",
+                "port": "out"
+              },
+              "to": {
+                "node": "back",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c3",
+              "from": {
+                "node": "cells",
+                "port": "out"
+              },
+              "to": {
+                "node": "left",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c4",
+              "from": {
+                "node": "osc",
+                "port": "out"
+              },
+              "to": {
+                "node": "moving",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c5",
+              "from": {
+                "node": "x",
+                "port": "out"
+              },
+              "to": {
+                "node": "moving",
+                "port": "x"
+              }
+            },
+            {
+              "id": "c6",
+              "from": {
+                "node": "hexagon",
+                "port": "out"
+              },
+              "to": {
+                "node": "top",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c7",
+              "from": {
+                "node": "size",
+                "port": "out"
+              },
+              "to": {
+                "node": "top",
+                "port": "width"
+              }
+            },
+            {
+              "id": "c8",
+              "from": {
+                "node": "size",
+                "port": "out"
+              },
+              "to": {
+                "node": "top",
+                "port": "height"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

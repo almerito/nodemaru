@@ -23,7 +23,7 @@ const copyAssetsPlugin = () => ({
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.scss', 'resources/js/app.js'],
+            input: ['resources/css/editor.css', 'resources/js/editor/main.ts'],
             refresh: true,
         }),
         copyAssetsPlugin(),
@@ -31,14 +31,6 @@ export default defineConfig({
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],
-        },
-    },
-    css: {
-        preprocessorOptions: {
-            scss: {
-                api: 'modern-compiler',
-                silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'if-function'],
-            },
         },
     },
 });

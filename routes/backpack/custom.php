@@ -17,7 +17,6 @@ Route::group([
     'namespace' => 'App\Http\Controllers\Admin',
 ], function () { // custom admin routes
     Route::crud('shader-category', 'ShaderCategoryCrudController');
-    Route::crud('shader-subcategory', 'ShaderSubcategoryCrudController');
     Route::crud('shader-author', 'ShaderAuthorCrudController');
     Route::crud('shader', 'ShaderCrudController');
     Route::crud('patch', 'PatchCrudController');

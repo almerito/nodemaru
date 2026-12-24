@@ -8,9 +8,8 @@
 </x-backpack::menu-dropdown>
 <x-backpack::menu-dropdown title="Nodes" icon="la la-puzzle-piece">
     <x-backpack::menu-dropdown-item title="Categories" icon="la la-folder" :link="backpack_url('shader-category')" />
-    <x-backpack::menu-dropdown-item title="Subcategories" icon="la la-folder-open" :link="backpack_url('shader-subcategory')" />
     <x-backpack::menu-dropdown-item title="Authors" icon="la la-users" :link="backpack_url('shader-author')" />
-    <x-backpack::menu-dropdown-item title="Shaders" icon="la la-file-code" :link="backpack_url('shader')" />
+    <x-backpack::menu-dropdown-item title="Nodes" icon="la la-file-code" :link="backpack_url('shader')" />
 </x-backpack::menu-dropdown>
 <x-backpack::menu-item title="Patches" icon="la la-save" :link="backpack_url('patch')" />
 <x-backpack::menu-item title="Notifications" icon="la la-bell" :link="backpack_url('admin-message')" />

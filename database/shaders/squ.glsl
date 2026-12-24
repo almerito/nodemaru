@@ -1,0 +1,12 @@
+// @label Square Wave
+// @category patterns
+// @author Thomas Jourdan
+// @url https://gitlab.com/metagrowing/
+
+uniform float frequency; // 1..100 = 10
+uniform float speed;     // 0..2 = 0.1
+
+vec4 render(vec2 st) {
+      float d = floor(0.5 + fract((st.x + time * speed) * frequency));
+    return vec4(d, d, d, 1.0);
+}

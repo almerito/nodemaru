@@ -42,7 +42,6 @@ class ShaderCategoryCrudController extends CrudController
         CRUD::column('id')->type('number');
         CRUD::column('name')->type('text');
         CRUD::column('label')->type('text');
-        CRUD::column('color')->type('color');
         CRUD::column('order')->type('number');
         CRUD::column('is_active')->type('boolean');
 
@@ -69,12 +68,6 @@ class ShaderCategoryCrudController extends CrudController
             ->type('text')
             ->label('Label')
             ->hint('Nome visualizzato, es: Source, Color, Geometry')
-            ->wrapper(['class' => 'col-md-3 pe-4 mb-4']);
-
-        CRUD::field('color')
-            ->type('color')
-            ->label('Color')
-            ->default('#3498db')
             ->wrapper(['class' => 'col-md-3 pe-4 mb-4']);
 
         CRUD::field('order')

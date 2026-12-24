@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('name', 100)->unique();
             $table->string('label', 100);
-            $table->string('color', 20)->nullable();
             $table->unsignedSmallInteger('order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();

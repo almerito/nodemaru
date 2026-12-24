@@ -1,166 +1,87 @@
-@extends('layouts.app')
-
-@section('content')
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary py-0">
-    <div class="container-fluid">
-        <!-- Brand -->
-        <a class="navbar-brand d-flex align-items-center me-5" href="{{ url('/') }}">
-            <img src="{{ Vite::asset('resources/images/logo-white.png') }}" alt="Nodemaru" height="30" class="d-inline-block align-text-top me-2">
-        </a>
-
-        <!-- Toggler -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
-            <span class="navbar-toggler-icon"></span>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="color-scheme" content="dark">
+    <title>{{ config('app.name') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <script id="boot" type="application/json">@json($boot)</script>
+    @vite(['resources/css/editor.css', 'resources/js/editor/main.ts'])
+</head>
+<body>
+    <header id="top">
+        <button type="button" class="icon-button" data-action="toggle-left" data-icon="left" aria-controls="palette"></button>
+        <img src="{{ asset('images/logo-white.png') }}" alt="{{ config('app.name') }}">
+        <button type="button" id="file" data-action="file-menu" aria-haspopup="menu" title="Patch">
+            <b id="patch-name"></b><small id="patch-state"></small>
         </button>
-
-        <!-- Navbar Content -->
-        <div class="collapse navbar-collapse text-white" id="navbarContent">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <!-- File Menu -->
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">File</a>
-                    <ul class="dropdown-menu dropdown-menu-dark">
-                        <li><a class="dropdown-item" href="#" id="menu-new">New</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#" id="menu-load">Load</a></li>
-                        <li><a class="dropdown-item" href="#" id="menu-save">Save</a></li>
-                        <li><a class="dropdown-item" href="#" id="menu-save-as">Save as...</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#" id="menu-import">Import</a></li>
-                        <li><a class="dropdown-item" href="#" id="menu-export">Export</a></li>
-                    </ul>
-                </li>
-
-                <!-- Edit Menu -->
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Edit</a>
-                    <ul class="dropdown-menu dropdown-menu-dark">
-                        <li><a class="dropdown-item" href="#" id="menu-add-node">Add Node</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#" id="menu-copy">Copy</a></li>
-                        <li><a class="dropdown-item" href="#" id="menu-paste">Paste</a></li>
-                        <li><a class="dropdown-item" href="#" id="menu-cut">Cut</a></li>
-                        <li><a class="dropdown-item" href="#" id="menu-delete">Delete</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#" id="menu-settings">Settings</a></li>
-                    </ul>
-                </li>
-
-                <!-- About Menu -->
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">About</a>
-                    <ul class="dropdown-menu dropdown-menu-dark">
-                        <li><a class="dropdown-item" href="#" id="menu-help" data-bs-toggle="modal" data-bs-target="#helpModal">Help</a></li>
-                        <li><a class="dropdown-item" href="#" id="menu-credits" data-bs-toggle="modal" data-bs-target="#creditsModal">Credits</a></li>
-                        <li><a class="dropdown-item" href="#" id="menu-changelog" data-bs-toggle="modal" data-bs-target="#changelogModal">Changelog</a></li>
-                    </ul>
-                </li>
-            </ul>
-
-            <!-- Patch Name -->
-            <div class="navbar-text text-white mx-3 border-start border-end border-secondary px-3">
-                <span id="patch-name" class="fw-bold">New Patch</span>
-            </div>
-
-            <!-- Notification Bell -->
-            <div class="dropdown me-3">
-                <a class="nav-link text-white position-relative" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="bi bi-bell-fill" style="font-size: 1.2rem;"></i>
-                    <span id="notification-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display: none;">
-                        0
-                        <span class="visually-hidden">unread messages</span>
-                    </span>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end p-0" aria-labelledby="notificationDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
-                    <li class="d-flex justify-content-between align-items-center p-2 border-bottom border-secondary bg-black bg-opacity-25">
-                        <span class="fw-bold small text-muted text-uppercase">Notifications</span>
-                        <button class="btn btn-link btn-sm text-decoration-none text-info p-0" style="font-size: 0.8rem;" onclick="markAllNotificationsRead()">Mark all read</button>
-                    </li>
-                    <div id="notification-list">
-                        <li class="p-3 text-center text-muted small">No new messages</li>
-                    </div>
-                </ul>
-            </div>
-
-            <!-- Right Side Controls -->
-            <div class="d-flex align-items-center gap-2">
-                <!-- User Auth -->
-                @guest
-                    <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#loginModal">Login</button>
-                    <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#registerModal">Register</button>
-                @else
-                    <div class="dropdown">
-                        <a class="nav-link dropdown-toggle text-white d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-person-circle me-2"></i> {{ Auth::user()->name }}
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
-                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#profileModal">Profile</a></li>
-                            @role('admin')
-                                <li><a class="dropdown-item" href="/admin">Admin Panel</a></li>
-                            @endrole
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="#" id="logoutLink">Logout</a></li>
-                        </ul>
-                    </div>
-                @endguest
-
-                <!-- Divider -->
-                <div class="vr mx-2 text-white"></div>
-                
-                <!-- Scene Controls -->
-                <button class="btn btn-outline-info btn-sm" id="btn-add-node" title="Add Node">Add Node</button>
-                <button class="btn btn-outline-warning btn-sm" id="btn-scenes">Scenes</button>
-                <div class="vr mx-2 text-white"></div>
-                <button class="btn btn-primary btn-sm" id="btn-preview">PREVIEW</button>
-                <button class="btn btn-success btn-sm" id="btn-play">PLAY</button>
-                <button class="btn btn-danger btn-sm" id="btn-record">RECORD</button>
-            </div>
+        <div class="tools">
+            <button type="button" class="icon-button" data-action="undo" data-icon="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+            <button type="button" class="icon-button" data-action="redo" data-icon="redo" title="Redo (Ctrl+Y)" aria-label="Redo"></button>
+            <button type="button" class="icon-button" data-action="arrange" data-icon="arrange" title="Arrange the nodes" aria-label="Arrange the nodes"></button>
+            <button type="button" class="icon-button" data-action="fit" data-icon="fit" title="See all the nodes (Home)" aria-label="See all the nodes"></button>
         </div>
-    </div>
-</nav>
+        <div class="tools end">
+            @if ($boot['user'])
+                <button type="button" class="icon-button" data-action="messages" data-icon="bell" title="Messages" aria-label="Messages"><span id="messages-count" hidden></span></button>
+            @endif
+            <button type="button" class="icon-button" data-action="settings" data-icon="settings" title="Settings" aria-label="Settings"></button>
+            <button type="button" class="icon-button" data-action="help-menu" data-icon="help" title="Help" aria-label="Help" aria-haspopup="menu"></button>
+            <button type="button" id="account" data-action="account" data-icon="user"><span id="account-name">Sign in</span></button>
+            <button type="button" class="icon-button" data-action="toggle-right" data-icon="right" aria-controls="side"></button>
+        </div>
+    </header>
 
-<!-- Main Editor Area -->
-<div class="flex-grow-1 position-relative overflow-hidden" style="background-color: #0d0d0d; min-height: 0;">
-    
-    <!-- NodeGraph Container (must be a div) -->
-    <div id="node_graph"></div>
+    <nav id="palette" aria-label="Nodes">
+        <input type="search" id="palette-search" placeholder="Search a node ( / )" aria-label="Search a node" autocomplete="off" spellcheck="false">
+        <div id="palette-list"></div>
+    </nav>
 
-    <!-- Overlay UI (e.g., Node Palette if needed, or Notifications) -->
-    
-</div>
+    <main>
+        <div id="graph"></div>
+        <div id="graph-hint" hidden>
+            <p><b>Double click here to add a node</b>, or press <kbd>A</kbd>.</p>
+            <p>An image starts from a <i style="--c:#2fb8a6">Source</i>, goes through the <i style="--c:#8c7bf7">Effects</i> and ends in an <i style="--c:#ee5f7d">Output</i>.</p>
+            <p><button type="button" class="button" data-action="open">Open an example</button></p>
+        </div>
+        <section id="code" aria-label="Shader" hidden>
+            <header>
+                <b id="code-title"></b><small id="code-state"></small>
+                <button type="button" class="button" id="code-reset">Back to the original</button>
+                <button type="button" class="button" id="code-save">Save in the library...</button>
+                <button type="button" class="icon-button" id="code-close" data-icon="close" title="Close" aria-label="Close"></button>
+            </header>
+            <div id="code-editor"></div>
+            <div id="code-errors" role="alert"></div>
+        </section>
+        <footer id="strip">
+            <button type="button" class="icon-button" data-action="scenes" data-icon="scenes"></button>
+            <div id="scenes"></div>
+            <button type="button" class="icon-button" data-action="add-scene" data-icon="plus" title="New scene" aria-label="New scene"></button>
+        </footer>
+    </main>
 
-@include('partials.auth_modals')
-@include('partials.info_modals')
-@include('partials.node_selector_modal')
-@include('partials.settings_modal')
-@include('partials.save_load_modals')
-@include('partials.auth_glob')
+    <aside id="side" aria-label="Preview and properties">
+        <div id="stage">
+            <canvas id="stage-canvas"></canvas>
+            <button type="button" id="stage-look" data-action="look-stop" title="Back to the outputs" hidden>Not the output: only <b id="stage-look-name"></b> <u>Back to the output</u></button>
+        </div>
+        <div id="transport">
+            <button type="button" class="icon-button" data-action="toggle" data-icon="pause"></button>
+            <button type="button" class="icon-button" data-action="restart" data-icon="restart" title="Restart from the beginning (R)" aria-label="Restart"></button>
+            <button type="button" class="icon-button" data-action="record" data-icon="record"></button>
+            <span id="record-time"></span>
+            <small id="stage-info"></small>
+            <button type="button" class="icon-button" data-action="full" data-icon="full" title="Full screen (F)" aria-label="Full screen"></button>
+        </div>
+        <p id="stage-error" role="alert"></p>
+        <div id="inspector"></div>
+    </aside>
 
-
-<!-- Hydra Canvas Layer (replaces Bootstrap modal) -->
-<div id="hydra-layer" class="hydra-layer" style="display: none;">
-    <button id="btn-close-hydra" class="hydra-close-btn">&times;</button>
-    <div id="hydra-recording-indicator" class="hydra-recording" style="display: none;">
-        <span class="rec-dot"></span>
-        <span id="hydra-rec-timer">00:00</span>
-    </div>
-    <div id="hydra-resize-handle" class="hydra-resize-handle"></div>
-    <canvas id="hydra-canvas"></canvas>
-</div>
-
-@include('partials.scenes_panel')
-
-<!-- Node Parameters Drawer -->
-<div class="offcanvas offcanvas-end bg-dark text-white" id="nodeParamsDrawer" tabindex="-1" data-bs-backdrop="false" style="width: 350px; top: 41px;">
-    <div class="offcanvas-header border-bottom border-secondary py-2">
-        <h6 class="offcanvas-title mb-0" id="drawerNodeTitle">Node Parameters</h6>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-    </div>
-    <div class="offcanvas-body p-3" id="drawerContent">
-        <p class="text-muted">Select a node to view its parameters.</p>
-    </div>
-</div>
-@endsection
-
+    <div id="toasts"></div>
+    @include('partials.guide')
+    <noscript>Nodemaru needs JavaScript and WebGL 2.</noscript>
 </body>
 </html>

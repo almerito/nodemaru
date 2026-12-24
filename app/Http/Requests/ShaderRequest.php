@@ -2,67 +2,36 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Shader;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ShaderRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
-        // only allow updates if the user is logged in
         return backpack_auth()->check();
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'name' => 'required|min:2|max:100',
-            'label' => 'required|min:2|max:100',
+            'slug' => ['required', 'max:100', 'regex:/^[a-z][a-z0-9-]*$/', Rule::unique('shaders', 'slug')->ignore($this->route('id') ?? $this->input('id'))],
+            'label' => 'required|max:100',
+            'description' => 'nullable|max:255',
             'shader_category_id' => 'required|exists:shader_categories,id',
-            'shader_subcategory_id' => 'nullable|exists:shader_subcategories,id',
             'shader_author_id' => 'nullable|exists:shader_authors,id',
-            'has_input' => 'boolean',
-            'has_output' => 'boolean',
-            'has_param_input' => 'boolean',
-            'has_param_output' => 'boolean',
-            'accept_nodes' => 'nullable|json',
-            'params' => 'nullable|json',
-            'set_function' => 'nullable|json',
-            'is_active' => 'boolean',
-            'order' => 'integer|min:0|max:65535',
+            'status' => ['required', Rule::in(Shader::STATUSES)],
+            'code' => ['required', 'string', 'max:200000', 'regex:/\bvec4\s+render\s*\(/'],
+            'order' => 'nullable|integer|min:0|max:65535',
         ];
     }
 
-    /**
-     * Get the validation attributes that apply to the request.
-     *
-     * @return array
-     */
-    public function attributes()
+    public function messages(): array
     {
         return [
-            //
-        ];
-    }
-
-    /**
-     * Get the validation messages that apply to the request.
-     *
-     * @return array
-     */
-    public function messages()
-    {
-        return [
-            //
+            'slug.regex' => 'Use lowercase letters, numbers and dashes.',
+            'code.regex' => 'The code needs the function: vec4 render(vec2 uv)',
         ];
     }
 }

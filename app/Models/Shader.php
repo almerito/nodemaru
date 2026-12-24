@@ -3,76 +3,37 @@
 namespace App\Models;
 
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Node made of GLSL code. Its inputs and controls are not stored: they are read from the code.
+ */
 class Shader extends Model
 {
     use CrudTrait;
 
-    /*
-    |--------------------------------------------------------------------------
-    | GLOBAL VARIABLES
-    |--------------------------------------------------------------------------
-    */
-
-    protected $table = 'shaders';
-    protected $primaryKey = 'id';
-    public $timestamps = true;
-    protected $guarded = ['id'];
+    public const STATUSES = ['private', 'pending', 'published'];
 
     protected $fillable = [
-        'name',
+        'slug',
         'label',
-        'type',
-        'classname',
+        'description',
         'shader_category_id',
-        'shader_subcategory_id',
         'shader_author_id',
-        'has_input',
-        'has_output',
-        'has_param_input',
-        'has_param_output',
-        'accept_nodes',
-        'accept_params',
-        'refuse_nodes',
-        'refuse_params',
-        'params',
-        'options',
-        'set_function',
-        'is_active',
+        'user_id',
+        'status',
+        'code',
         'order',
     ];
 
     protected $casts = [
-        'has_input' => 'boolean',
-        'has_output' => 'boolean',
-        'has_param_input' => 'boolean',
-        'has_param_output' => 'boolean',
-        'accept_nodes' => 'array',
-        'accept_params' => 'array',
-        'refuse_nodes' => 'array',
-        'refuse_params' => 'array',
-        'params' => 'array',
-        'options' => 'array',
-        'set_function' => 'array',
-        'is_active' => 'boolean',
         'order' => 'integer',
     ];
-
-    /*
-    |--------------------------------------------------------------------------
-    | RELATIONS
-    |--------------------------------------------------------------------------
-    */
 
     public function category()
     {
         return $this->belongsTo(ShaderCategory::class, 'shader_category_id');
-    }
-
-    public function subcategory()
-    {
-        return $this->belongsTo(ShaderSubcategory::class, 'shader_subcategory_id');
     }
 
     public function author()
@@ -80,37 +41,19 @@ class Shader extends Model
         return $this->belongsTo(ShaderAuthor::class, 'shader_author_id');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | SCOPES
-    |--------------------------------------------------------------------------
-    */
-
-    public function scopeActive($query)
+    public function user()
     {
-        return $query->where('is_active', true);
+        return $this->belongsTo(User::class);
     }
 
-    public function scopeOrdered($query)
+    /** Published nodes, and the own ones */
+    public function scopeVisibleTo(Builder $query, ?User $user): void
     {
-        return $query->orderBy('order', 'asc');
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | ACCESSORS
-    |--------------------------------------------------------------------------
-    */
-
-    protected $appends = ['category_name', 'subcategory_name'];
-
-    public function getCategoryNameAttribute()
-    {
-        return $this->category?->name;
-    }
-
-    public function getSubcategoryNameAttribute()
-    {
-        return $this->subcategory?->name;
+        $query->where(function (Builder $q) use ($user) {
+            $q->where('status', 'published');
+            if ($user) {
+                $q->orWhere('user_id', $user->id);
+            }
+        });
     }
 }

@@ -13,31 +13,20 @@ return new class extends Migration
     {
         Schema::create('shaders', function (Blueprint $table) {
             $table->id();
-            
-            // Name and Label (assumed necessary)
-            $table->string('name', 100);
+            $table->string('slug', 100)->unique(); // Used by the patches
             $table->string('label', 100);
+            $table->string('description', 255)->nullable();
+            $table->foreignId('shader_category_id')->constrained('shader_categories')->restrictOnDelete();
+            $table->foreignId('shader_author_id')->nullable()->constrained('shader_authors')->nullOnDelete();
 
-            // Foreign Keys
-            $table->foreignId('shader_category_id')->constrained('shader_categories')->onDelete('cascade');
-            $table->foreignId('shader_subcategory_id')->nullable()->constrained('shader_subcategories')->onDelete('set null');
-            $table->foreignId('shader_author_id')->nullable()->constrained('shader_authors')->onDelete('set null');
+            // Owner of a custom node. Null: node of the library.
+            $table->foreignId('user_id')->nullable()->constrained('users')->cascadeOnDelete();
+            $table->enum('status', ['private', 'pending', 'published'])->default('private')->index();
 
-            // Booleans
-            $table->boolean('has_input')->default(false);
-            $table->boolean('has_output')->default(false);
-            $table->boolean('has_param_input')->default(false);
-            $table->boolean('has_param_output')->default(false);
+            // Inputs and controls are read from the code: see resources/js/engine/shader.ts
+            $table->mediumText('code');
 
-            // JSON fields
-            $table->json('accept_nodes')->nullable();
-            $table->json('params')->nullable();
-            $table->json('set_function')->nullable();
-
-            // Status and Order
-            $table->boolean('is_active')->default(true);
             $table->unsignedSmallInteger('order')->default(0);
-
             $table->timestamps();
         });
     }

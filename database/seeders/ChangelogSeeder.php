@@ -23,6 +23,31 @@ class ChangelogSeeder extends Seeder
     private function releases(): array
     {
         return [
+            '3.0.0' => <<<'HTML'
+<p><strong>Nodemaru has been written again from the beginning.</strong> It has its own engine, faster and without the limits of the previous one. Patches of the older versions cannot be opened.</p>
+<h6>New</h6>
+<ul>
+    <li><strong>Fewer nodes</strong>: a source, its effects, an output. Initialize, render and source nodes are not needed any more.</li>
+    <li>Clear families: <strong>sources, effects, mix and route, data, output</strong>, with a live preview of each node of the library.</li>
+    <li>The preview is always on, and goes on while you work.</li>
+    <li><strong>Layers</strong>: any number of images, each one with its blend mode, opacity, position and mask, in the order you like.</li>
+    <li><strong>Outputs</strong> can have any position and size, overlap, blend and move.</li>
+    <li><strong>Route</strong> and <strong>Switch</strong> send images where you want, following a value. What is closed is not computed.</li>
+    <li><strong>If Then Else, Sequence, Smooth</strong>, and <strong>Math</strong> with any number of sources.</li>
+    <li>Every parameter can be moved by a value, and most of them by an image too.</li>
+    <li>Feedback is just a cable which goes back.</li>
+    <li><strong>Write your own shaders</strong> in the patch: controls appear by themselves. Save them in your library, or ask to publish them.</li>
+    <li>Cameras, screens, videos and images in one Media node. MIDI has a "Learn" button.</li>
+    <li>Scenes have ten transitions, and can be edited while they are playing.</li>
+    <li>Patches have a link to share them, and a heart to add them to your favorites. The list can show only yours or your favorites, by name or date.</li>
+    <li>The left and the right column can be closed, to leave more space to the canvas.</li>
+</ul>
+<h6>Changed</h6>
+<ul>
+    <li>Audio: level, bass, mid, high, kick and brightness replace the previous descriptors. The spectrum is an image.</li>
+    <li>Work in progress is kept in the browser after each change.</li>
+</ul>
+HTML,
             '2.3.0' => <<<'HTML'
 <h6>New</h6>
 <ul>

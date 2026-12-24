@@ -13,12 +13,30 @@ class PatchController extends Controller
         return Auth::check() && (int) $patch->user_id === (int) Auth::id();
     }
 
+    /** Format described in resources/js/engine/types.ts */
+    private static function dataRules(string $presence): array
+    {
+        return [
+            'data' => "$presence|array",
+            'data.format' => 'required_with:data|in:3',
+            'data.scenes' => 'required_with:data|array|min:1',
+            'data.scenes.*.id' => 'required|string',
+            'data.scenes.*.graph.nodes' => 'present|array',
+            'data.scenes.*.graph.cables' => 'present|array',
+        ];
+    }
+
     /**
      * Get list of loadable patches
      */
     public function index(Request $request)
     {
         $userId = Auth::id();
+        $options = $request->validate([
+            'filter' => 'nullable|in:all,mine,favorites',
+            'sort' => 'nullable|in:label,updated_at',
+            'direction' => 'nullable|in:asc,desc',
+        ]);
 
         $query = Patch::where(function($q) use ($userId) {
             $q->where('is_public', true);
@@ -37,9 +55,20 @@ class PatchController extends Controller
             });
         }
 
+        // Guests have no patches and no favorites: 0 is nobody
+        $isMe = fn ($q) => $q->where('users.id', $userId ?? 0);
+        match ($options['filter'] ?? 'all') {
+            'mine' => $query->where('user_id', $userId ?? 0),
+            'favorites' => $query->whereHas('fans', $isMe),
+            default => null,
+        };
+
+        $direction = $options['direction'] ?? 'desc';
         $patches = $query->with('user:id,name') // Eager load author name
-            ->orderBy('updated_at', 'desc')
-            ->select(['id', 'label', 'description', 'user_id', 'updated_at', 'is_public', 'data']) // Need data for preview!
+            ->orderBy($options['sort'] ?? 'updated_at', $direction)
+            ->orderBy('id', $direction) // Patches with the same name or date must not move between the pages
+            ->select(['id', 'label', 'description', 'user_id', 'updated_at', 'is_public'])
+            ->withExists(['fans as is_favorite' => $isMe])
             ->paginate(20);
 
         return response()->json($patches);
@@ -57,20 +86,32 @@ class PatchController extends Controller
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
-        // Add 'saved' flag to data if not present (logic requirement)
-        $data = $patch->data;
-        if (is_array($data)) {
-            $data['saved'] = true;
-            $data['patch_id'] = $patch->id; // Inject ID for frontend tracking
-            $data['author_id'] = $patch->user_id; // Inject Author ID
-        }
-
         return response()->json([
             'id' => $patch->id,
             'label' => $patch->label,
-            'data' => $data,
+            'description' => $patch->description,
+            'is_public' => (bool) $patch->is_public,
+            'data' => $patch->data,
             'is_owner' => $this->isOwner($patch)
         ]);
+    }
+
+    /** Add to the favorites (PUT) or remove from them (DELETE) */
+    public function favorite(Request $request, $id)
+    {
+        $patch = Patch::findOrFail($id);
+        $isFavorite = $request->isMethod('PUT');
+
+        // A patch which has become private can still be removed
+        abort_if($isFavorite && ! $patch->is_public && ! $this->isOwner($patch), 403);
+
+        if ($isFavorite) {
+            $patch->fans()->syncWithoutDetaching([Auth::id()]);
+        } else {
+            $patch->fans()->detach(Auth::id());
+        }
+
+        return response()->json(['is_favorite' => $isFavorite]);
     }
 
     /**
@@ -81,18 +122,14 @@ class PatchController extends Controller
         $request->validate([
             'label' => 'required|string|max:150',
             'description' => 'nullable|string',
-            'data'  => 'required|array',
-        ]);
-
-        $data = $request->data;
-        $data['saved'] = true; // Ensure flag is set
+        ] + self::dataRules('required'));
 
         $patch = Patch::create([
             'user_id' => Auth::id(),
             'label' => $request->label,
             'description' => $request->description,
             'is_public' => $request->has('is_public') ? $request->boolean('is_public') : true,
-            'data' => $data,
+            'data' => $request->input('data'),
         ]);
 
         return response()->json([
@@ -117,8 +154,7 @@ class PatchController extends Controller
         $request->validate([
             'label' => 'sometimes|required|string|max:150',
             'description' => 'sometimes|nullable|string',
-            'data'  => 'sometimes|required|array',
-        ]);
+        ] + self::dataRules('sometimes|required'));
 
         $patch->label = $request->input('label', $patch->label);
         $patch->description = $request->input('description', $patch->description);
@@ -128,9 +164,7 @@ class PatchController extends Controller
         }
 
         if ($request->has('data')) {
-            $data = $request->data;
-            $data['saved'] = true;
-            $patch->data = $data;
+            $patch->data = $request->input('data');
         }
 
         $patch->save();

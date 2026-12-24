@@ -1,0 +1,272 @@
+{
+  "label": "Demo 3 - Route",
+  "description": "A condition sends the image to one of two chains",
+  "data": {
+    "format": 3,
+    "settings": {
+      "bpm": 60
+    },
+    "scenes": [
+      {
+        "id": "scene_1",
+        "name": "Scene 1",
+        "graph": {
+          "nodes": [
+            {
+              "id": "cells",
+              "type": "cells",
+              "params": {
+                "scale": 7
+              },
+              "position": {
+                "x": 80,
+                "y": 80
+              }
+            },
+            {
+              "id": "beat",
+              "type": "lfo",
+              "params": {
+                "shape": "sine",
+                "unit": "beats",
+                "period": 8
+              },
+              "position": {
+                "x": 80,
+                "y": 250
+              }
+            },
+            {
+              "id": "limit",
+              "type": "number",
+              "params": {
+                "value": 0.5
+              },
+              "position": {
+                "x": 80,
+                "y": 420
+              }
+            },
+            {
+              "id": "way",
+              "type": "route",
+              "params": {
+                "operator": ">",
+                "tolerance": 0.05,
+                "fade": 0.4
+              },
+              "position": {
+                "x": 340,
+                "y": 80
+              }
+            },
+            {
+              "id": "pixels",
+              "type": "pixelate",
+              "params": {
+                "size": 14
+              },
+              "position": {
+                "x": 600,
+                "y": 80
+              }
+            },
+            {
+              "id": "red",
+              "type": "adjust",
+              "params": {
+                "hue": 0.35
+              },
+              "position": {
+                "x": 860,
+                "y": 80
+              }
+            },
+            {
+              "id": "blur",
+              "type": "blur",
+              "params": {
+                "radius": 35
+              },
+              "position": {
+                "x": 600,
+                "y": 250
+              }
+            },
+            {
+              "id": "kaleido",
+              "type": "kaleidoscope",
+              "params": {
+                "sectors": 6
+              },
+              "position": {
+                "x": 860,
+                "y": 250
+              }
+            },
+            {
+              "id": "mix",
+              "type": "layers",
+              "params": {},
+              "layers": [
+                {
+                  "id": "a"
+                },
+                {
+                  "id": "b"
+                }
+              ],
+              "position": {
+                "x": 1120,
+                "y": 80
+              }
+            },
+            {
+              "id": "glitch",
+              "type": "glitch",
+              "params": {
+                "amount": 0.15
+              },
+              "position": {
+                "x": 1380,
+                "y": 80
+              }
+            },
+            {
+              "id": "out",
+              "type": "output",
+              "params": {},
+              "position": {
+                "x": 1640,
+                "y": 80
+              }
+            }
+          ],
+          "cables": [
+            {
+              "id": "c1",
+              "from": {
+                "node": "cells",
+                "port": "out"
+              },
+              "to": {
+                "node": "way",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c2",
+              "from": {
+                "node": "beat",
+                "port": "out"
+              },
+              "to": {
+                "node": "way",
+                "port": "value"
+              }
+            },
+            {
+              "id": "c3",
+              "from": {
+                "node": "limit",
+                "port": "out"
+              },
+              "to": {
+                "node": "way",
+                "port": "threshold"
+              }
+            },
+            {
+              "id": "c4",
+              "from": {
+                "node": "way",
+                "port": "true"
+              },
+              "to": {
+                "node": "pixels",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c5",
+              "from": {
+                "node": "pixels",
+                "port": "out"
+              },
+              "to": {
+                "node": "red",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c6",
+              "from": {
+                "node": "way",
+                "port": "false"
+              },
+              "to": {
+                "node": "blur",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c7",
+              "from": {
+                "node": "blur",
+                "port": "out"
+              },
+              "to": {
+                "node": "kaleido",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c8",
+              "from": {
+                "node": "red",
+                "port": "out"
+              },
+              "to": {
+                "node": "mix",
+                "port": "layer.a"
+              }
+            },
+            {
+              "id": "c9",
+              "from": {
+                "node": "kaleido",
+                "port": "out"
+              },
+              "to": {
+                "node": "mix",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c10",
+              "from": {
+                "node": "mix",
+                "port": "out"
+              },
+              "to": {
+                "node": "glitch",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c11",
+              "from": {
+                "node": "glitch",
+                "port": "out"
+              },
+              "to": {
+                "node": "out",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

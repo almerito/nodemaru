@@ -1,0 +1,252 @@
+{
+  "label": "Demo 1 - Layers",
+  "description": "Three layers with their own blend mode, then effects on the result",
+  "data": {
+    "format": 3,
+    "settings": {
+      "bpm": 60
+    },
+    "scenes": [
+      {
+        "id": "scene_1",
+        "name": "Scene 1",
+        "graph": {
+          "nodes": [
+            {
+              "id": "gradient",
+              "type": "gradient",
+              "params": {
+                "angle": 35
+              },
+              "position": {
+                "x": 80,
+                "y": 80
+              }
+            },
+            {
+              "id": "cells",
+              "type": "cells",
+              "params": {
+                "scale": 5,
+                "border": 1
+              },
+              "position": {
+                "x": 80,
+                "y": 250
+              }
+            },
+            {
+              "id": "osc",
+              "type": "oscillator",
+              "params": {
+                "frequency": 14,
+                "spread": 0.05
+              },
+              "position": {
+                "x": 80,
+                "y": 420
+              }
+            },
+            {
+              "id": "triangle",
+              "type": "shape",
+              "params": {
+                "sides": 3,
+                "size": 0.6,
+                "softness": 0.02
+              },
+              "position": {
+                "x": 80,
+                "y": 590
+              }
+            },
+            {
+              "id": "spin",
+              "type": "lfo",
+              "params": {
+                "shape": "saw",
+                "period": 12,
+                "min": 0,
+                "max": 360
+              },
+              "position": {
+                "x": 80,
+                "y": 760
+              }
+            },
+            {
+              "id": "rotate",
+              "type": "transform",
+              "params": {},
+              "position": {
+                "x": 340,
+                "y": 80
+              }
+            },
+            {
+              "id": "mix",
+              "type": "layers",
+              "params": {},
+              "layers": [
+                {
+                  "id": "shape",
+                  "blend": "difference",
+                  "opacity": 0.9
+                },
+                {
+                  "id": "osc",
+                  "blend": "multiply",
+                  "opacity": 0.8
+                },
+                {
+                  "id": "cells",
+                  "blend": "softlight"
+                },
+                {
+                  "id": "base"
+                }
+              ],
+              "position": {
+                "x": 600,
+                "y": 80
+              }
+            },
+            {
+              "id": "kaleido",
+              "type": "kaleidoscope",
+              "params": {
+                "sectors": 8
+              },
+              "position": {
+                "x": 860,
+                "y": 80
+              }
+            },
+            {
+              "id": "adjust",
+              "type": "adjust",
+              "params": {
+                "contrast": 1.2,
+                "saturation": 1.3
+              },
+              "position": {
+                "x": 1120,
+                "y": 80
+              }
+            },
+            {
+              "id": "out",
+              "type": "output",
+              "params": {},
+              "position": {
+                "x": 1380,
+                "y": 80
+              }
+            }
+          ],
+          "cables": [
+            {
+              "id": "c1",
+              "from": {
+                "node": "gradient",
+                "port": "out"
+              },
+              "to": {
+                "node": "mix",
+                "port": "layer.base"
+              }
+            },
+            {
+              "id": "c2",
+              "from": {
+                "node": "cells",
+                "port": "out"
+              },
+              "to": {
+                "node": "mix",
+                "port": "layer.cells"
+              }
+            },
+            {
+              "id": "c3",
+              "from": {
+                "node": "osc",
+                "port": "out"
+              },
+              "to": {
+                "node": "mix",
+                "port": "layer.osc"
+              }
+            },
+            {
+              "id": "c4",
+              "from": {
+                "node": "triangle",
+                "port": "out"
+              },
+              "to": {
+                "node": "rotate",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c5",
+              "from": {
+                "node": "spin",
+                "port": "out"
+              },
+              "to": {
+                "node": "rotate",
+                "port": "rotation"
+              }
+            },
+            {
+              "id": "c6",
+              "from": {
+                "node": "rotate",
+                "port": "out"
+              },
+              "to": {
+                "node": "mix",
+                "port": "layer.shape"
+              }
+            },
+            {
+              "id": "c7",
+              "from": {
+                "node": "mix",
+                "port": "out"
+              },
+              "to": {
+                "node": "kaleido",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c8",
+              "from": {
+                "node": "kaleido",
+                "port": "out"
+              },
+              "to": {
+                "node": "adjust",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c9",
+              "from": {
+                "node": "adjust",
+                "port": "out"
+              },
+              "to": {
+                "node": "out",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

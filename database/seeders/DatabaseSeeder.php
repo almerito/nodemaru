@@ -16,13 +16,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            ShaderCategoriesSeeder::class,
-            // ShaderAuthorsSeeder handled by ShadersSeeder logic or manually if needed
             ShadersSeeder::class,
             UsersSeeder::class,
+            RolesAndPermissionsSeeder::class, // The first user is the administrator
             PatchesSeeder::class,
             ChangelogSeeder::class,
-            RolesAndPermissionsSeeder::class,
         ]);
     }
 }

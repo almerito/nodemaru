@@ -1,0 +1,238 @@
+{
+  "label": "Demo 4 - Loop",
+  "description": "A cable which goes back reads the previous frame",
+  "data": {
+    "format": 3,
+    "settings": {
+      "bpm": 60
+    },
+    "scenes": [
+      {
+        "id": "scene_1",
+        "name": "Scene 1",
+        "graph": {
+          "nodes": [
+            {
+              "id": "shape",
+              "type": "shape",
+              "params": {
+                "sides": 5,
+                "size": 0.18,
+                "softness": 0.02
+              },
+              "position": {
+                "x": 340,
+                "y": 80
+              }
+            },
+            {
+              "id": "hue",
+              "type": "lfo",
+              "params": {
+                "period": 9,
+                "min": 0,
+                "max": 1,
+                "shape": "saw"
+              },
+              "position": {
+                "x": 80,
+                "y": 80
+              }
+            },
+            {
+              "id": "x",
+              "type": "lfo",
+              "params": {
+                "period": 5,
+                "min": 0.2,
+                "max": 0.8
+              },
+              "position": {
+                "x": 80,
+                "y": 250
+              }
+            },
+            {
+              "id": "y",
+              "type": "lfo",
+              "params": {
+                "period": 3.3,
+                "min": 0.25,
+                "max": 0.75
+              },
+              "position": {
+                "x": 80,
+                "y": 420
+              }
+            },
+            {
+              "id": "color",
+              "type": "adjust",
+              "params": {},
+              "position": {
+                "x": 340,
+                "y": 250
+              }
+            },
+            {
+              "id": "red",
+              "type": "solid",
+              "params": {
+                "color": [
+                  1,
+                  0.2,
+                  0.3,
+                  1
+                ]
+              },
+              "position": {
+                "x": 80,
+                "y": 590
+              }
+            },
+            {
+              "id": "mix",
+              "type": "layers",
+              "params": {},
+              "layers": [
+                {
+                  "id": "new"
+                },
+                {
+                  "id": "old",
+                  "opacity": 0.985
+                }
+              ],
+              "position": {
+                "x": 860,
+                "y": 80
+              }
+            },
+            {
+              "id": "zoom",
+              "type": "transform",
+              "params": {
+                "scale": 1.02,
+                "rotation": 1.2
+              },
+              "position": {
+                "x": 340,
+                "y": 420
+              }
+            },
+            {
+              "id": "out",
+              "type": "output",
+              "params": {},
+              "position": {
+                "x": 1120,
+                "y": 80
+              }
+            }
+          ],
+          "cables": [
+            {
+              "id": "c1",
+              "from": {
+                "node": "x",
+                "port": "out"
+              },
+              "to": {
+                "node": "shape",
+                "port": "center.x"
+              }
+            },
+            {
+              "id": "c2",
+              "from": {
+                "node": "y",
+                "port": "out"
+              },
+              "to": {
+                "node": "shape",
+                "port": "center.y"
+              }
+            },
+            {
+              "id": "c3",
+              "from": {
+                "node": "red",
+                "port": "out"
+              },
+              "to": {
+                "node": "color",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c4",
+              "from": {
+                "node": "hue",
+                "port": "out"
+              },
+              "to": {
+                "node": "color",
+                "port": "hue"
+              }
+            },
+            {
+              "id": "c5",
+              "from": {
+                "node": "color",
+                "port": "out"
+              },
+              "to": {
+                "node": "mix",
+                "port": "layer.new"
+              }
+            },
+            {
+              "id": "c6",
+              "from": {
+                "node": "shape",
+                "port": "out"
+              },
+              "to": {
+                "node": "mix",
+                "port": "mask.new"
+              }
+            },
+            {
+              "id": "c8",
+              "from": {
+                "node": "mix",
+                "port": "out"
+              },
+              "to": {
+                "node": "out",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c9",
+              "from": {
+                "node": "mix",
+                "port": "out"
+              },
+              "to": {
+                "node": "zoom",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c10",
+              "from": {
+                "node": "zoom",
+                "port": "out"
+              },
+              "to": {
+                "node": "mix",
+                "port": "layer.old"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

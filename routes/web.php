@@ -2,10 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    $authors = App\Models\ShaderAuthor::orderBy('name')->get();
-    return view('editor', compact('authors'));
-});
+Route::get('/', App\Http\Controllers\EditorController::class)->name('editor');
 
 // Google SSO
 Route::get('/auth/google', [App\Http\Controllers\Auth\SocialiteController::class, 'redirectToGoogle'])->name('auth.google');
@@ -16,7 +13,6 @@ Route::post('/register', [App\Http\Controllers\Auth\CustomRegisterController::cl
 Route::post('/login', [App\Http\Controllers\Auth\CustomLoginController::class, 'login'])->name('custom.login'); 
 Route::get('/changelogs', [App\Http\Controllers\ChangelogController::class, 'index'])->name('changelogs.index');
 Route::get('/nodes', [App\Http\Controllers\NodeController::class, 'index'])->name('nodes.index');
-Route::post('/nodes/set-functions', [App\Http\Controllers\NodeController::class, 'getSetFunctions'])->name('nodes.setfunctions');
 Route::post('/logout', function () {
     Auth::logout();
     request()->session()->invalidate();
@@ -36,6 +32,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/patches', [App\Http\Controllers\PatchController::class, 'store']);
     Route::put('/patches/{id}', [App\Http\Controllers\PatchController::class, 'update']);
     Route::delete('/patches/{id}', [App\Http\Controllers\PatchController::class, 'destroy']);
+
+    Route::match(['put', 'delete'], '/patches/{id}/favorite', [App\Http\Controllers\PatchController::class, 'favorite']);
+
+    // Own nodes
+    Route::post('/nodes', [App\Http\Controllers\NodeController::class, 'store']);
+    Route::put('/nodes/{slug}', [App\Http\Controllers\NodeController::class, 'update']);
+    Route::delete('/nodes/{slug}', [App\Http\Controllers\NodeController::class, 'destroy']);
 });
 
 // Patch Management (Read) - Publicly accessible for listing/loading

@@ -1,0 +1,297 @@
+{
+  "label": "Demo 5 - Data",
+  "description": "Math on more sources, and an image which drives a parameter",
+  "data": {
+    "format": 3,
+    "settings": {
+      "bpm": 60
+    },
+    "scenes": [
+      {
+        "id": "scene_1",
+        "name": "Scene 1",
+        "graph": {
+          "nodes": [
+            {
+              "id": "slow",
+              "type": "lfo",
+              "params": {
+                "period": 11,
+                "min": 0,
+                "max": 4
+              },
+              "position": {
+                "x": 80,
+                "y": 80
+              }
+            },
+            {
+              "id": "fast",
+              "type": "lfo",
+              "params": {
+                "period": 1.3,
+                "min": 0,
+                "max": 1.5
+              },
+              "position": {
+                "x": 80,
+                "y": 250
+              }
+            },
+            {
+              "id": "sum",
+              "type": "math",
+              "params": {
+                "operation": "add"
+              },
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "position": {
+                "x": 340,
+                "y": 80
+              }
+            },
+            {
+              "id": "steps",
+              "type": "math",
+              "params": {
+                "operation": "round"
+              },
+              "inputs": [
+                "a"
+              ],
+              "position": {
+                "x": 600,
+                "y": 80
+              }
+            },
+            {
+              "id": "if",
+              "type": "condition",
+              "params": {
+                "operator": ">=",
+                "threshold": 3,
+                "ifTrue": 1,
+                "ifFalse": 0,
+                "hold": 0.5
+              },
+              "position": {
+                "x": 600,
+                "y": 250
+              }
+            },
+            {
+              "id": "smooth",
+              "type": "smooth",
+              "params": {
+                "time": 0.4
+              },
+              "position": {
+                "x": 860,
+                "y": 80
+              }
+            },
+            {
+              "id": "osc",
+              "type": "oscillator",
+              "params": {
+                "frequency": 18
+              },
+              "position": {
+                "x": 80,
+                "y": 420
+              }
+            },
+            {
+              "id": "noise",
+              "type": "noise",
+              "params": {
+                "scale": 3,
+                "speed": 0.6
+              },
+              "position": {
+                "x": 80,
+                "y": 590
+              }
+            },
+            {
+              "id": "twist",
+              "type": "transform",
+              "params": {},
+              "position": {
+                "x": 340,
+                "y": 250
+              }
+            },
+            {
+              "id": "kaleido",
+              "type": "kaleidoscope",
+              "params": {},
+              "position": {
+                "x": 860,
+                "y": 250
+              }
+            },
+            {
+              "id": "adjust",
+              "type": "adjust",
+              "params": {},
+              "position": {
+                "x": 1120,
+                "y": 80
+              }
+            },
+            {
+              "id": "out",
+              "type": "output",
+              "params": {},
+              "position": {
+                "x": 1380,
+                "y": 80
+              }
+            }
+          ],
+          "cables": [
+            {
+              "id": "c1",
+              "from": {
+                "node": "slow",
+                "port": "out"
+              },
+              "to": {
+                "node": "sum",
+                "port": "in.a"
+              }
+            },
+            {
+              "id": "c2",
+              "from": {
+                "node": "fast",
+                "port": "out"
+              },
+              "to": {
+                "node": "sum",
+                "port": "in.b"
+              }
+            },
+            {
+              "id": "c3",
+              "from": {
+                "node": "sum",
+                "port": "out"
+              },
+              "to": {
+                "node": "steps",
+                "port": "in.a"
+              }
+            },
+            {
+              "id": "c4",
+              "from": {
+                "node": "sum",
+                "port": "out"
+              },
+              "to": {
+                "node": "if",
+                "port": "value"
+              }
+            },
+            {
+              "id": "c5",
+              "from": {
+                "node": "if",
+                "port": "out"
+              },
+              "to": {
+                "node": "smooth",
+                "port": "value"
+              }
+            },
+            {
+              "id": "c6",
+              "from": {
+                "node": "osc",
+                "port": "out"
+              },
+              "to": {
+                "node": "twist",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c7",
+              "from": {
+                "node": "noise",
+                "port": "out"
+              },
+              "to": {
+                "node": "twist",
+                "port": "rotation"
+              },
+              "gain": 180
+            },
+            {
+              "id": "c8",
+              "from": {
+                "node": "twist",
+                "port": "out"
+              },
+              "to": {
+                "node": "kaleido",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c9",
+              "from": {
+                "node": "steps",
+                "port": "out"
+              },
+              "to": {
+                "node": "kaleido",
+                "port": "sectors"
+              },
+              "gain": 2,
+              "offset": 2
+            },
+            {
+              "id": "c10",
+              "from": {
+                "node": "kaleido",
+                "port": "out"
+              },
+              "to": {
+                "node": "adjust",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c11",
+              "from": {
+                "node": "smooth",
+                "port": "out"
+              },
+              "to": {
+                "node": "adjust",
+                "port": "saturation"
+              }
+            },
+            {
+              "id": "c12",
+              "from": {
+                "node": "adjust",
+                "port": "out"
+              },
+              "to": {
+                "node": "out",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

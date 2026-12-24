@@ -1,0 +1,27 @@
+// @label Extra Wave
+// @category shapes
+// @author Thomas Jourdan
+// @url https://gitlab.com/metagrowing/
+
+uniform float time;  // 0..10 = 0
+uniform float frequ; // 1..100 = 10
+uniform float loops; // 1..10 = 3
+uniform float thick; // 0.001..0.2 = 0.025
+
+vec4 render(vec2 st) {
+    float frequValue = frequ;
+    const float eps = 0.001;
+      float x = st.x - time;
+      float y = st.y - 0.5;
+      float scale = 0.25;
+      float l = 0.0;
+    for (int i = 0; i < 6; ++i) {
+      y += scale * sin(frequValue * x);
+      if (l >= loops) break;
+      scale *= 0.5;
+      frequValue *= 2.0;
+      l += 1.0;
+    }
+      float d = smoothstep(0.0, eps, y) - smoothstep(thick, thick + eps, y);
+    return vec4(d, d, d, 1);
+}

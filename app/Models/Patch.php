@@ -44,6 +44,12 @@ class Patch extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** Users who have this patch among their favorites */
+    public function fans()
+    {
+        return $this->belongsToMany(User::class, 'patch_favorites');
+    }
+
     /*
     |--------------------------------------------------------------------------
     | SCOPES

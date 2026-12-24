@@ -1,0 +1,25 @@
+// @label Cone Map (Height)
+// @category maps
+// @author Yoni Maltsman
+
+uniform sampler2D image;
+uniform sampler2D map;
+uniform float c; // 0..10 = 1
+
+vec2 move(vec2 st, vec4 color) {
+    float r = color.r;
+    float g = color.g;
+    float b = color.b;
+
+    float x11 = b*c*cos(r)*cos(g);
+    float x12 = b*c*cos(r)*sin(g);
+    float x21 = b*c*sin(r);
+    float x22 = b;
+    vec2 s = st*mat2(x11, x12, x21, x22);
+
+    return s;
+}
+
+vec4 render(vec2 uv) {
+    return texture(image, move(uv, texture(map, uv)));
+}

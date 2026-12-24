@@ -23,7 +23,6 @@ class ShaderCategory extends Model
     protected $fillable = [
         'name',
         'label',
-        'color',
         'order',
         'is_active',
     ];
@@ -45,14 +44,9 @@ class ShaderCategory extends Model
     |--------------------------------------------------------------------------
     */
 
-    public function subcategories()
-    {
-        return $this->hasMany(ShaderSubcategory::class, 'shader_category_id')->ordered();
-    }
-
     public function shaders()
     {
-        return $this->hasMany(Shader::class, 'shader_category_id')->ordered();
+        return $this->hasMany(Shader::class, 'shader_category_id')->orderBy('order')->orderBy('label');
     }
 
     /*

@@ -29,7 +29,6 @@ class ShaderCategoryRequest extends FormRequest
         return [
             'name' => 'required|min:2|max:100|unique:shader_categories,name,' . $id,
             'label' => 'required|min:2|max:100',
-            'color' => 'nullable|max:20',
             'order' => 'nullable|integer|min:0|max:65535',
             'is_active' => 'boolean',
         ];

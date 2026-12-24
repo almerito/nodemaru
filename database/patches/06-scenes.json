@@ -1,0 +1,432 @@
+{
+  "label": "Demo 6 - Scenes",
+  "description": "Three scenes with their duration and transition: press the button on the left of the scenes",
+  "data": {
+    "format": 3,
+    "settings": {
+      "bpm": 120,
+      "speed": 1,
+      "background": "#000000"
+    },
+    "scenes": [
+      {
+        "id": "s1",
+        "name": "Intro",
+        "color": "#2fb8a6",
+        "duration": {
+          "value": 8,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 1
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "n",
+              "type": "noise",
+              "position": {
+                "x": 80,
+                "y": 80
+              },
+              "params": {
+                "scale": 4
+              }
+            },
+            {
+              "id": "c",
+              "type": "color-cycle",
+              "position": {
+                "x": 340,
+                "y": 80
+              }
+            },
+            {
+              "id": "k",
+              "type": "kaleidoscope",
+              "position": {
+                "x": 600,
+                "y": 80
+              },
+              "params": {
+                "sides": 6
+              }
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 860,
+                "y": 80
+              }
+            },
+            {
+              "id": "l",
+              "type": "lfo",
+              "position": {
+                "x": 80,
+                "y": 260
+              },
+              "params": {
+                "period": 8,
+                "unit": "beats",
+                "shape": "triangle"
+              }
+            }
+          ],
+          "cables": [
+            {
+              "id": "c1",
+              "from": {
+                "node": "n",
+                "port": "out"
+              },
+              "to": {
+                "node": "c",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c2",
+              "from": {
+                "node": "c",
+                "port": "out"
+              },
+              "to": {
+                "node": "k",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c3",
+              "from": {
+                "node": "k",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c4",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "n",
+                "port": "scale"
+              },
+              "gain": 4,
+              "offset": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Steps",
+        "color": "#ef9a4d",
+        "duration": {
+          "value": 8,
+          "unit": "beats"
+        },
+        "repeat": 2,
+        "transition": {
+          "type": "glitch",
+          "seconds": 0.8
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "s",
+              "type": "shape",
+              "position": {
+                "x": 80,
+                "y": 80
+              },
+              "params": {
+                "softness": 0.02
+              }
+            },
+            {
+              "id": "r",
+              "type": "repeat",
+              "position": {
+                "x": 340,
+                "y": 80
+              },
+              "params": {
+                "count": [
+                  6,
+                  4
+                ]
+              }
+            },
+            {
+              "id": "g",
+              "type": "gradient",
+              "position": {
+                "x": 340,
+                "y": 260
+              }
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 600,
+                "y": 80
+              },
+              "layers": [
+                {
+                  "id": "a",
+                  "blend": "difference"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 860,
+                "y": 80
+              }
+            },
+            {
+              "id": "q",
+              "type": "sequence",
+              "position": {
+                "x": 80,
+                "y": 260
+              },
+              "params": {
+                "values": [
+                  0.1,
+                  0.35,
+                  0.2,
+                  0.45
+                ],
+                "unit": "beats",
+                "period": 1,
+                "glide": 0.4
+              }
+            }
+          ],
+          "cables": [
+            {
+              "id": "c5",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "r",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c6",
+              "from": {
+                "node": "r",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.a"
+              }
+            },
+            {
+              "id": "c7",
+              "from": {
+                "node": "g",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c8",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c9",
+              "from": {
+                "node": "q",
+                "port": "out"
+              },
+              "to": {
+                "node": "s",
+                "port": "size"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Tunnel",
+        "color": "#8c7bf7",
+        "duration": {
+          "value": 10,
+          "unit": "seconds"
+        },
+        "follow": "first",
+        "transition": {
+          "type": "circle",
+          "seconds": 1.5
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "t",
+              "type": "fractal-tunnel",
+              "position": {
+                "x": 80,
+                "y": 80
+              }
+            },
+            {
+              "id": "p",
+              "type": "pixelate",
+              "position": {
+                "x": 340,
+                "y": 80
+              }
+            },
+            {
+              "id": "w",
+              "type": "route",
+              "position": {
+                "x": 600,
+                "y": 80
+              },
+              "params": {
+                "threshold": 0.5,
+                "fade": 0.5
+              }
+            },
+            {
+              "id": "h",
+              "type": "hsvshift",
+              "position": {
+                "x": 860,
+                "y": 40
+              }
+            },
+            {
+              "id": "o1",
+              "type": "output",
+              "position": {
+                "x": 1120,
+                "y": 40
+              }
+            },
+            {
+              "id": "o2",
+              "type": "output",
+              "position": {
+                "x": 1120,
+                "y": 220
+              }
+            },
+            {
+              "id": "l",
+              "type": "lfo",
+              "position": {
+                "x": 340,
+                "y": 300
+              },
+              "params": {
+                "period": 6,
+                "shape": "square"
+              }
+            }
+          ],
+          "cables": [
+            {
+              "id": "c10",
+              "from": {
+                "node": "t",
+                "port": "out"
+              },
+              "to": {
+                "node": "w",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c11",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "w",
+                "port": "value"
+              }
+            },
+            {
+              "id": "c12",
+              "from": {
+                "node": "w",
+                "port": "true"
+              },
+              "to": {
+                "node": "h",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c13",
+              "from": {
+                "node": "h",
+                "port": "out"
+              },
+              "to": {
+                "node": "o1",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c14",
+              "from": {
+                "node": "w",
+                "port": "false"
+              },
+              "to": {
+                "node": "p",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c15",
+              "from": {
+                "node": "p",
+                "port": "out"
+              },
+              "to": {
+                "node": "o2",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
