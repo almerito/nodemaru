@@ -313,7 +313,38 @@ export function openAccount(message = '') {
         input('Password', 'password', { type: 'password', required: true, minLength: 6, autocomplete: 'new-password' }),
         input('Repeat it', 'password_confirmation', { type: 'password', required: true, autocomplete: 'new-password' })
     ], 'Create the account', async values => { await api('POST', '/register', values); reload(); });
-    openDialog('Your account', [message && h('p', {}, message), createTabs([['Sign in', [login, google()]], ['New account', [register, google()]]])]);
+    const forgot = h('button', {
+        type: 'button', class: 'link', onClick: () => {
+            const { value } = login.elements.namedItem('email') as HTMLInputElement;
+            close();
+            openForgotPassword(value);
+        }
+    }, 'Forgot your password?');
+    login.querySelector('footer')!.prepend(forgot);
+    const { close } = openDialog('Your account', [message && h('p', {}, message), createTabs([['Sign in', [login, google()]], ['New account', [register, google()]]])]);
+}
+
+function openForgotPassword(email = '') {
+    const form = createForm([
+        h('p', {}, 'Write the email of your account: you will receive a link to choose a new password.'),
+        input('Email', 'email', { type: 'email', required: true, autocomplete: 'email', value: email })
+    ], 'Send the link', async values => {
+        await api('POST', '/password/email', values);
+        form.replaceWith(h('p', { role: 'status' }, `If ${values.email} has an account, the link is on its way and works for one hour. Look in the spam too. You can ask for another one after a minute.`));
+    });
+    openDialog('Forgot your password?', [form]);
+}
+
+/** Window opened by the link in the email */
+export function openResetPassword({ token, email }: { token: string; email: string }) {
+    const { close } = openDialog('Choose a new password', [
+        createForm([
+            input('Email', 'email', { type: 'email', required: true, readOnly: true, autocomplete: 'username', value: email }),
+            input('New password', 'password', { type: 'password', required: true, minLength: 8, autocomplete: 'new-password' }),
+            input('Repeat it', 'password_confirmation', { type: 'password', required: true, autocomplete: 'new-password' })
+        ], 'Save and sign in', async values => { await api('POST', '/password/reset', { ...values, token }); reload(); }),
+        h('button', { type: 'button', class: 'link', onClick: () => { close(); openForgotPassword(email); } }, 'Ask for a new link')
+    ]);
 }
 
 function createTabs(tabs: [string, Child[]][]) {

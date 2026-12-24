@@ -3,6 +3,8 @@ export interface User { id: number; name: string; email: string; isAdmin: boolea
 
 export interface Boot {
     user: User | null;
+    /** From the link in the email to choose a new password */
+    reset: { token: string; email: string } | null;
     config: { fixed: 'choices' | 'all'; google: boolean };
     assets: string;
 }

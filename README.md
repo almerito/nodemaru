@@ -54,6 +54,8 @@ Then `php artisan db:seed --class=ShadersSeeder`. Running it again updates the n
 - `choices` (default): options, switches and visibility are written in the compiled shaders. Sliders are immediate.
 - `all`: numbers and colors too. A little faster with some patches, but each change compiles again.
 
+The link to recover a password is sent by email: set `MAIL_MAILER=smtp` with `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, and `APP_URL` with the real address, which is the one in the link. With `MAIL_MAILER=log` emails are only written in `storage/logs`.
+
 ## Checks
 
 ```bash

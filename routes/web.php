@@ -11,6 +11,13 @@ Route::get('/auth/google/callback', [App\Http\Controllers\Auth\SocialiteControll
 // Custom Registration (to assign role)
 Route::post('/register', [App\Http\Controllers\Auth\CustomRegisterController::class, 'register'])->name('custom.register');
 Route::post('/login', [App\Http\Controllers\Auth\CustomLoginController::class, 'login'])->name('custom.login'); 
+// Recovery of the password: the email has a link to password.reset, which is the editor with a window
+Route::get('/password/reset/{token}', App\Http\Controllers\EditorController::class)->name('password.reset');
+Route::middleware('throttle:6,1')->group(function () {
+    Route::post('/password/email', [App\Http\Controllers\Auth\PasswordResetController::class, 'send']);
+    Route::post('/password/reset', [App\Http\Controllers\Auth\PasswordResetController::class, 'reset']);
+});
+
 Route::get('/changelogs', [App\Http\Controllers\ChangelogController::class, 'index'])->name('changelogs.index');
 Route::get('/nodes', [App\Http\Controllers\NodeController::class, 'index'])->name('nodes.index');
 Route::post('/logout', function () {

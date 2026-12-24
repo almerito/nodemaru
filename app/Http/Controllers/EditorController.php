@@ -13,6 +13,7 @@ class EditorController extends Controller
 
         return view('editor', ['boot' => [
             'user' => $user ? [...$user->only('id', 'name', 'email'), 'isAdmin' => $user->hasRole('admin')] : null,
+            'reset' => $request->route('token') ? ['token' => $request->route('token'), 'email' => $request->string('email')->toString()] : null,
             'config' => [
                 'fixed' => config('nodemaru.fixed_parameters'),
                 'google' => filled(config('services.google.client_id')),

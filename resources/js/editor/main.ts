@@ -2,7 +2,7 @@ import type { Patch, PatchScene } from '../engine';
 import { api, boot } from './api';
 import { Catalog, type LibraryNode } from './catalog';
 import { CodePanel } from './code';
-import { choosePatchFile, getUnreadCount, openAccount, openChangelog, openCredits, openGuide, openMessages, openMyNodes, openPatches, openSave, openSaveNode, openSettings, type SaveValues } from './dialogs';
+import { choosePatchFile, getUnreadCount, openAccount, openChangelog, openCredits, openGuide, openMessages, openMyNodes, openPatches, openResetPassword, openSave, openSaveNode, openSettings, type SaveValues } from './dialogs';
 import { $, h, isEditingText, openMenu, round, toast } from './dom';
 import { icon, showIcons, type IconName } from './icons';
 import { Inspector } from './inspector';
@@ -352,6 +352,11 @@ async function start() {
     showScenes();
     showStage();
     document.body.classList.add('is-ready');
+    if (boot.reset) {
+        // The token must not stay in the address
+        history.replaceState(null, '', '/');
+        openResetPassword(boot.reset);
+    }
     if (!boot.user) return;
     const count = await getUnreadCount();
     $('messages-count').textContent = String(count);

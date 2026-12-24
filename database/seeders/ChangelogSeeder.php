@@ -40,6 +40,7 @@ class ChangelogSeeder extends Seeder
     <li>Cameras, screens, videos and images in one Media node. MIDI has a "Learn" button.</li>
     <li>Scenes have ten transitions, and can be edited while they are playing.</li>
     <li>Patches have a link to share them, and a heart to add them to your favorites. The list can show only yours or your favorites, by name or date.</li>
+    <li>Forgot your password? The sign in window sends you a link to choose a new one.</li>
     <li>The left and the right column can be closed, to leave more space to the canvas.</li>
 </ul>
 <h6>Changed</h6>
