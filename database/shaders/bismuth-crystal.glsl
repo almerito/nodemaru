@@ -1,6 +1,13 @@
 // @label Bismuth Crystal
 // @category scenes
-// @description Iridescent hopper crystals which grow without end. Turn and Tilt can be driven, e.g. by the mouse.
+// @author LeonelDMT
+// @url https://www.shadertoy.com/view/fffyzj
+// @description Iridescent hopper crystals which grow without end. Turn and Tilt can be driven, e.g. by the mouse. Adapted from "Cristal de Bismuto", CC BY-NC-SA 4.0.
+
+// "Cristal de Bismuto" by LeonelDMT, 2026-11-17, https://www.shadertoy.com/view/fffyzj
+// Licence: CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/ (this file too)
+// Changes: ported to a Nodemaru node, controls added in place of the mouse, optional background,
+// comments translated.
 
 uniform float speed;     // 0..3 = 1
 uniform int crystals;    // 3..18 = 18
