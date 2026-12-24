@@ -34,6 +34,17 @@ function resolveThemeColor(colorString) {
     return colorString;
 }
 
+/** Random UUID (v4). crypto.randomUUID only exists on HTTPS and localhost. */
+function createId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40; // Version
+    bytes[8] = (bytes[8] & 0x3f) | 0x80; // Variant
+    const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+}
+
 // Node counter for progressive numbering
 let nodeCounter = 0;
 
@@ -197,7 +208,7 @@ export function createShaderNode(graph, shaderData, nodeColor, initialPosition, 
 
     // Generate ID if not provided (UUID-like)
     if (!nodeId) {
-        nodeId = crypto.randomUUID();
+        nodeId = createId();
     }
 
     try {
