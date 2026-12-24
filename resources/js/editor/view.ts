@@ -92,11 +92,13 @@ export class View extends Emitter<{
             id, label, group: kind, side: side ?? (isInput ? 'left' : 'right'), color: KIND_COLOR[kind], edge: true, clickAreaSize: 26,
             shape: id.endsWith('.+') ? 'diamond' : kind === 'data' ? 'square' : 'circle', size: kind === 'data' ? 10 : 12
         });
+        // A private node always has a copy of its code: it is changed only when it is different
+        const entry = this.catalog.nodes.get(node.type), isEdited = !!entry && !!node.code && node.code !== entry.code;
         const drawn = this.canvas.addNode({
             id: node.id,
             position: { ...node.position ?? { x: 0, y: 0 } },
             className: `nm-${spec.family}`,
-            header: { content: `<span>${escapeHtml(node.label || spec.label)}</span>${node.code && this.catalog.nodes.has(node.type) ? '<em title="Its code has been changed in this patch">edited</em>' : ''}` },
+            header: { content: `<span>${escapeHtml(node.label || spec.label)}</span>${isEdited ? '<em title="Its code has been changed in this patch">edited</em>' : ''}` },
             body: { content: this.getBody(node, spec) },
             inputs: inputs.map(p => toSlot(p, true)),
             outputs: spec.outputs.map(p => toSlot(p, false))

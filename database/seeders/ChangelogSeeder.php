@@ -47,6 +47,7 @@ class ChangelogSeeder extends Seeder
 <ul>
     <li>Audio: level, bass, mid, high, kick and brightness replace the previous descriptors. The spectrum is an image.</li>
     <li>Work in progress is kept in the browser after each change.</li>
+    <li>The zoom of Trails has the same speed at any frame rate.</li>
 </ul>
 HTML,
             '2.3.0' => <<<'HTML'

@@ -198,7 +198,7 @@ function saveNode(id: string) {
         view.refresh(id);
         stage.update();
         inspector.draw();
-        void code.open(current);
+        if (code.node?.id === id) void code.open(current);
     });
 }
 

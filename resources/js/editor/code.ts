@@ -9,7 +9,7 @@ import type { Store } from './store';
 import type { View } from './view';
 
 const loadEditor = () => Promise.all([
-    import('codemirror'), import('@codemirror/lang-cpp'), import('@codemirror/lint'), import('@codemirror/view'), import('@codemirror/commands'), import('@codemirror/theme-one-dark')
+    import('codemirror'), import('@codemirror/lang-cpp'), import('@codemirror/language'), import('@codemirror/lint'), import('@codemirror/view'), import('@codemirror/commands'), import('@codemirror/theme-one-dark')
 ]);
 
 export class CodePanel {
@@ -52,14 +52,14 @@ export class CodePanel {
         this.panel.hidden = false;
         this.showState();
 
-        const [{ basicSetup, EditorView }, { cpp }, lint, { keymap }, { indentWithTab }, { oneDark }] = await loadEditor();
+        const [{ basicSetup, EditorView }, { cpp }, { indentUnit }, lint, { keymap }, { indentWithTab }, { oneDark }] = await loadEditor();
         if (opening !== this.opening) return;
         this.lint = lint;
         this.editor?.destroy();
         this.editor = new EditorView({
             parent: this.place, doc: this.getCode(node),
             extensions: [
-                basicSetup, cpp(), oneDark, lint.lintGutter(), keymap.of([indentWithTab]), EditorView.contentAttributes.of({ 'aria-label': 'Shader code' }),
+                basicSetup, cpp(), indentUnit.of('    '), oneDark, lint.lintGutter(), keymap.of([indentWithTab]), EditorView.contentAttributes.of({ 'aria-label': 'Shader code' }),
                 EditorView.updateListener.of(update => {
                     if (!update.docChanged) return;
                     clearTimeout(this.timer);
