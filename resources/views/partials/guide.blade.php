@@ -111,4 +111,5 @@ vec4 render(vec2 uv) {
     <p>Copyright (C) 2025 Maximilian Ascari</p>
     <p>This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License.</p>
     <p>This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License</a> for more details.</p>
+    <p><strong>Exception:</strong> some nodes have a licence of their own, stated in their description and in the first lines of their code. For those nodes that licence applies instead of the AGPL, and it may forbid commercial use. At the moment: Bismuth Crystal (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>).</p>
 </template>
