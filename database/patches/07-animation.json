@@ -1,0 +1,3324 @@
+{
+  "label": "Demo 7 - Animation techniques",
+  "description": "Twelve ideas to move a picture, one for each scene, and a last scene which uses many of them together. The tempo is the one of the example song.",
+  "data": {
+    "format": 3,
+    "settings": {
+      "bpm": 117.15,
+      "speed": 1,
+      "background": "#0a0a14"
+    },
+    "scenes": [
+      {
+        "id": "s1",
+        "name": "1 Timing",
+        "color": "#ef6f5e",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "cut",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 380
+              },
+              "params": {
+                "unit": "beats",
+                "period": 4,
+                "shape": "square"
+              },
+              "label": "Cut"
+            },
+            {
+              "id": "linear",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 490
+              },
+              "params": {
+                "unit": "beats",
+                "period": 4,
+                "shape": "triangle"
+              },
+              "label": "Linear"
+            },
+            {
+              "id": "ease",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 600
+              },
+              "params": {
+                "unit": "beats",
+                "period": 4,
+                "shape": "sine"
+              },
+              "label": "Ease"
+            },
+            {
+              "id": "follow",
+              "type": "smooth",
+              "position": {
+                "x": 260,
+                "y": 440
+              },
+              "params": {
+                "time": 0.18
+              },
+              "label": "Follow"
+            },
+            {
+              "id": "a",
+              "type": "shape",
+              "position": {
+                "x": 260,
+                "y": 0
+              },
+              "params": {
+                "sides": 60,
+                "size": 0.86,
+                "softness": 0.02,
+                "color": [
+                  0.937,
+                  0.373,
+                  0.353,
+                  1
+                ]
+              },
+              "label": "Red"
+            },
+            {
+              "id": "b",
+              "type": "shape",
+              "position": {
+                "x": 260,
+                "y": 100
+              },
+              "params": {
+                "sides": 60,
+                "size": 0.86,
+                "softness": 0.02,
+                "color": [
+                  0.969,
+                  0.651,
+                  0.294,
+                  1
+                ]
+              },
+              "label": "Orange"
+            },
+            {
+              "id": "d",
+              "type": "shape",
+              "position": {
+                "x": 260,
+                "y": 200
+              },
+              "params": {
+                "sides": 60,
+                "size": 0.86,
+                "softness": 0.02,
+                "color": [
+                  0.235,
+                  0.78,
+                  0.69,
+                  1
+                ]
+              },
+              "label": "Green"
+            },
+            {
+              "id": "e",
+              "type": "shape",
+              "position": {
+                "x": 260,
+                "y": 300
+              },
+              "params": {
+                "sides": 60,
+                "size": 0.86,
+                "softness": 0.02,
+                "color": [
+                  0.561,
+                  0.514,
+                  1,
+                  1
+                ]
+              },
+              "label": "Violet"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 520,
+                "y": 180
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "a",
+                  "rect": {
+                    "x": 6,
+                    "y": 7,
+                    "width": 20,
+                    "height": 20
+                  }
+                },
+                {
+                  "id": "b",
+                  "rect": {
+                    "x": 6,
+                    "y": 29,
+                    "width": 20,
+                    "height": 20
+                  }
+                },
+                {
+                  "id": "d",
+                  "rect": {
+                    "x": 6,
+                    "y": 51,
+                    "width": 20,
+                    "height": 20
+                  }
+                },
+                {
+                  "id": "e",
+                  "rect": {
+                    "x": 6,
+                    "y": 73,
+                    "width": 20,
+                    "height": 20
+                  }
+                }
+              ]
+            },
+            {
+              "id": "t",
+              "type": "trails",
+              "position": {
+                "x": 780,
+                "y": 180
+              },
+              "params": {
+                "length": 0.55
+              }
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 1040,
+                "y": 180
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c1",
+              "from": {
+                "node": "cut",
+                "port": "out"
+              },
+              "to": {
+                "node": "follow",
+                "port": "value"
+              }
+            },
+            {
+              "id": "c2",
+              "from": {
+                "node": "a",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.a"
+              }
+            },
+            {
+              "id": "c3",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c4",
+              "from": {
+                "node": "d",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.d"
+              }
+            },
+            {
+              "id": "c5",
+              "from": {
+                "node": "e",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.e"
+              }
+            },
+            {
+              "id": "c6",
+              "from": {
+                "node": "cut",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.a.x"
+              },
+              "gain": 68,
+              "offset": 6
+            },
+            {
+              "id": "c7",
+              "from": {
+                "node": "linear",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b.x"
+              },
+              "gain": 68,
+              "offset": 6
+            },
+            {
+              "id": "c8",
+              "from": {
+                "node": "ease",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.d.x"
+              },
+              "gain": 68,
+              "offset": 6
+            },
+            {
+              "id": "c9",
+              "from": {
+                "node": "follow",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.e.x"
+              },
+              "gain": 68,
+              "offset": 6
+            },
+            {
+              "id": "c10",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "t",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c11",
+              "from": {
+                "node": "t",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s2",
+        "name": "2 Weight",
+        "color": "#ef9a4d",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "wipe-up",
+          "seconds": 0.6
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "l",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 300
+              },
+              "params": {
+                "unit": "beats",
+                "period": 2,
+                "shape": "sine",
+                "min": -1,
+                "max": 1,
+                "phase": 0.25
+              },
+              "label": "Swing"
+            },
+            {
+              "id": "h",
+              "type": "math",
+              "position": {
+                "x": 260,
+                "y": 300
+              },
+              "params": {
+                "operation": "absolute"
+              },
+              "inputs": [
+                "a"
+              ],
+              "label": "Height"
+            },
+            {
+              "id": "q",
+              "type": "math",
+              "position": {
+                "x": 520,
+                "y": 420
+              },
+              "params": {
+                "operation": "power",
+                "in.b": 7
+              },
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "label": "Squash"
+            },
+            {
+              "id": "y",
+              "type": "math",
+              "position": {
+                "x": 780,
+                "y": 460
+              },
+              "params": {
+                "operation": "add"
+              },
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "label": "Top"
+            },
+            {
+              "id": "s",
+              "type": "shape",
+              "position": {
+                "x": 780,
+                "y": 0
+              },
+              "params": {
+                "sides": 60,
+                "size": 0.86,
+                "softness": 0.02,
+                "color": [
+                  1,
+                  0.42,
+                  0.341,
+                  1
+                ]
+              },
+              "label": "Ball"
+            },
+            {
+              "id": "w",
+              "type": "shape",
+              "position": {
+                "x": 780,
+                "y": 100
+              },
+              "params": {
+                "sides": 60,
+                "size": 0.8,
+                "softness": 0.12,
+                "color": [
+                  0.043,
+                  0.031,
+                  0.125,
+                  1
+                ]
+              },
+              "label": "Shadow"
+            },
+            {
+              "id": "f",
+              "type": "solid",
+              "position": {
+                "x": 780,
+                "y": 200
+              },
+              "params": {
+                "color": [
+                  1,
+                  0.765,
+                  0.42,
+                  1
+                ]
+              },
+              "label": "Floor"
+            },
+            {
+              "id": "g",
+              "type": "gradient",
+              "position": {
+                "x": 780,
+                "y": 300
+              },
+              "params": {
+                "from": [
+                  0.169,
+                  0.133,
+                  0.341,
+                  1
+                ],
+                "to": [
+                  0.427,
+                  0.294,
+                  0.69,
+                  1
+                ],
+                "angle": 90
+              },
+              "label": "Wall"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 1040,
+                "y": 160
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "s",
+                  "rect": {
+                    "x": 35,
+                    "y": 40,
+                    "width": 30,
+                    "height": 30
+                  }
+                },
+                {
+                  "id": "w",
+                  "rect": {
+                    "x": 35,
+                    "y": 76,
+                    "width": 30,
+                    "height": 7
+                  },
+                  "opacity": 0.5
+                },
+                {
+                  "id": "f",
+                  "rect": {
+                    "x": 0,
+                    "y": 74,
+                    "width": 100,
+                    "height": 26
+                  }
+                },
+                {
+                  "id": "g"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 1300,
+                "y": 160
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c12",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "h",
+                "port": "in.a"
+              }
+            },
+            {
+              "id": "c13",
+              "from": {
+                "node": "h",
+                "port": "out"
+              },
+              "to": {
+                "node": "q",
+                "port": "in.a"
+              },
+              "gain": -1,
+              "offset": 1
+            },
+            {
+              "id": "c14",
+              "from": {
+                "node": "h",
+                "port": "out"
+              },
+              "to": {
+                "node": "y",
+                "port": "in.a"
+              },
+              "gain": -48,
+              "offset": 0
+            },
+            {
+              "id": "c15",
+              "from": {
+                "node": "q",
+                "port": "out"
+              },
+              "to": {
+                "node": "y",
+                "port": "in.b"
+              },
+              "gain": 13,
+              "offset": 0
+            },
+            {
+              "id": "c16",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s"
+              }
+            },
+            {
+              "id": "c17",
+              "from": {
+                "node": "w",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.w"
+              }
+            },
+            {
+              "id": "c18",
+              "from": {
+                "node": "f",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.f"
+              }
+            },
+            {
+              "id": "c19",
+              "from": {
+                "node": "g",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.g"
+              }
+            },
+            {
+              "id": "c20",
+              "from": {
+                "node": "q",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s.width"
+              },
+              "gain": 13,
+              "offset": 30
+            },
+            {
+              "id": "c21",
+              "from": {
+                "node": "q",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s.x"
+              },
+              "gain": -6.5,
+              "offset": 35
+            },
+            {
+              "id": "c22",
+              "from": {
+                "node": "q",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s.height"
+              },
+              "gain": -12,
+              "offset": 30
+            },
+            {
+              "id": "c23",
+              "from": {
+                "node": "y",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s.y"
+              },
+              "gain": 1,
+              "offset": 51
+            },
+            {
+              "id": "c24",
+              "from": {
+                "node": "h",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.w.width"
+              },
+              "gain": -16,
+              "offset": 34
+            },
+            {
+              "id": "c25",
+              "from": {
+                "node": "h",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.w.x"
+              },
+              "gain": 8,
+              "offset": 33
+            },
+            {
+              "id": "c26",
+              "from": {
+                "node": "h",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.w.opacity"
+              },
+              "gain": -0.45,
+              "offset": 0.6
+            },
+            {
+              "id": "c27",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s3",
+        "name": "3 Delay",
+        "color": "#e3c34c",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "circle",
+          "seconds": 1
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "l",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "unit": "beats",
+                "period": 4,
+                "shape": "saw"
+              },
+              "label": "One clock"
+            },
+            {
+              "id": "d",
+              "type": "custom",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {
+                "delay": 1
+              },
+              "code": "// Every dot does the same thing, a little later than the one before\nuniform float phase; // 0..1 = 0\nuniform float delay; // 0..3 = 1\n\nvec4 render(vec2 uv) {\n    vec2 grid = vec2(16.0, 9.0);\n    vec2 cell = floor(uv * grid) + 0.5;\n    vec2 p = (fract(uv * grid) - 0.5) * vec2(aspect * 9.0 / 16.0, 1.0);\n    float late = length(cell - grid * 0.5) / 9.0;\n    float wave = 0.5 - 0.5 * cos(6.2831853 * (phase - late * delay));\n    float radius = mix(0.07, 0.47, wave * wave);\n    float mask = 1.0 - smoothstep(radius - 0.02, radius + 0.02, length(p));\n    vec3 color = mix(vec3(0.42, 0.36, 0.95), vec3(1.0, 0.42, 0.34), wave);\n    color = mix(color, vec3(1.0, 0.8, 0.36), smoothstep(0.75, 1.0, wave));\n    return vec4(color, mask);\n}\n",
+              "label": "Dots",
+              "ports": [
+                "delay"
+              ]
+            },
+            {
+              "id": "b",
+              "type": "gradient",
+              "position": {
+                "x": 260,
+                "y": 220
+              },
+              "params": {
+                "from": [
+                  0.051,
+                  0.063,
+                  0.149,
+                  1
+                ],
+                "to": [
+                  0.141,
+                  0.102,
+                  0.29,
+                  1
+                ]
+              },
+              "label": "Night"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "d"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 780,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c28",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "d",
+                "port": "phase"
+              }
+            },
+            {
+              "id": "c29",
+              "from": {
+                "node": "d",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.d"
+              }
+            },
+            {
+              "id": "c30",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c31",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s4",
+        "name": "4 Two loops",
+        "color": "#2fb8a6",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "black",
+          "seconds": 0.6
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "x",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "params": {
+                "unit": "beats",
+                "period": 3,
+                "min": 0.16,
+                "max": 0.84
+              },
+              "label": "Left - right"
+            },
+            {
+              "id": "y",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 150
+              },
+              "params": {
+                "unit": "beats",
+                "period": 4,
+                "min": 0.12,
+                "max": 0.88
+              },
+              "label": "Up - down"
+            },
+            {
+              "id": "u",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 300
+              },
+              "params": {
+                "unit": "beats",
+                "period": 12,
+                "shape": "saw"
+              },
+              "label": "Color"
+            },
+            {
+              "id": "s",
+              "type": "shape",
+              "position": {
+                "x": 260,
+                "y": 0
+              },
+              "params": {
+                "sides": 60,
+                "size": 0.05,
+                "softness": 0.03,
+                "color": [
+                  1,
+                  0.353,
+                  0.29,
+                  1
+                ]
+              },
+              "label": "Dot"
+            },
+            {
+              "id": "a",
+              "type": "adjust",
+              "position": {
+                "x": 520,
+                "y": 0
+              },
+              "params": {}
+            },
+            {
+              "id": "t",
+              "type": "trails",
+              "position": {
+                "x": 780,
+                "y": 0
+              },
+              "params": {
+                "length": 4
+              }
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 1040,
+                "y": 0
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c32",
+              "from": {
+                "node": "x",
+                "port": "out"
+              },
+              "to": {
+                "node": "s",
+                "port": "center.x"
+              }
+            },
+            {
+              "id": "c33",
+              "from": {
+                "node": "y",
+                "port": "out"
+              },
+              "to": {
+                "node": "s",
+                "port": "center.y"
+              }
+            },
+            {
+              "id": "c34",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "a",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c35",
+              "from": {
+                "node": "u",
+                "port": "out"
+              },
+              "to": {
+                "node": "a",
+                "port": "hue"
+              }
+            },
+            {
+              "id": "c36",
+              "from": {
+                "node": "a",
+                "port": "out"
+              },
+              "to": {
+                "node": "t",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c37",
+              "from": {
+                "node": "t",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s5",
+        "name": "5 Hidden loop",
+        "color": "#5a9fe8",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "wipe-right",
+          "seconds": 0.6
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "l",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "unit": "beats",
+                "period": 4,
+                "shape": "saw",
+                "max": 2
+              },
+              "label": "Clock"
+            },
+            {
+              "id": "t",
+              "type": "custom",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {
+                "size": 4
+              },
+              "code": "// 0..1: the dark squares turn. 1..2: the light ones. The end is equal to the start\nuniform float turn; // 0..2 = 0\nuniform float size; // 1..12 = 4\nuniform vec3 dark;  // = #e8503a\nuniform vec3 light; // = #ffe9c7\n\nvec4 render(vec2 uv) {\n    vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * size;\n    float isSecond = step(1.0, mod(turn, 2.0));\n    float t = fract(turn);\n    t = t * t * t * (t * (6.0 * t - 15.0) + 10.0);\n    // Nearest square of the color which is turning\n    p.x += isSecond;\n    vec2 q = vec2(p.x + p.y, p.x - p.y) * 0.5;\n    vec2 near = floor(q + 0.5);\n    vec2 d = p - vec2(near.x + near.y, near.x - near.y);\n    float a = t * 1.5707963;\n    d = abs(mat2(cos(a), -sin(a), sin(a), cos(a)) * d);\n    float edge = fwidth(p.y);\n    float inside = 1.0 - smoothstep(0.5 - edge, 0.5 + edge, max(d.x, d.y));\n    return vec4(isSecond < 0.5 ? mix(light, dark, inside) : mix(dark, light, inside), 1.0);\n}\n",
+              "label": "Tiles"
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c38",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "t",
+                "port": "turn"
+              }
+            },
+            {
+              "id": "c39",
+              "from": {
+                "node": "t",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s6",
+        "name": "6 Endless zoom",
+        "color": "#8c7bf7",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "zoom",
+          "seconds": 1
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "l",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "unit": "beats",
+                "period": 8,
+                "shape": "saw"
+              },
+              "label": "Clock"
+            },
+            {
+              "id": "w",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 190
+              },
+              "params": {
+                "unit": "beats",
+                "period": 16,
+                "min": -0.45,
+                "max": 0.45
+              },
+              "label": "Slow twist"
+            },
+            {
+              "id": "z",
+              "type": "custom",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {
+                "sides": 6
+              },
+              "code": "// Each ring takes the place of the next one: after four of them it starts again, and nobody can see it\nuniform float zoom;  // 0..1 = 0\nuniform float twist; // -2..2 = 0.35\nuniform int sides;   // 3..12 = 6\n\nvec3 paint(float ring) {\n    float i = mod(ring, 4.0);\n    if (i < 0.5) return vec3(0.09, 0.08, 0.22);\n    if (i < 1.5) return vec3(0.93, 0.32, 0.36);\n    if (i < 2.5) return vec3(1.0, 0.76, 0.35);\n    return vec3(0.16, 0.6, 0.62);\n}\n\nvec4 render(vec2 uv) {\n    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);\n    float depth = log2(max(length(p), 1e-5)) * 1.6;\n    float a = atan(p.y, p.x) + depth * twist;\n    float sector = 6.2831853 / float(max(sides, 3));\n    float side = cos(mod(a, sector) - sector * 0.5) / cos(sector * 0.5);\n    float ring = depth + log2(side) * 1.6 - zoom * 4.0;\n    float f = fract(ring), edge = max(fwidth(depth), 1e-4) * 1.5;\n    vec3 color = mix(paint(floor(ring) - 1.0), paint(floor(ring)), smoothstep(0.0, edge, f));\n    color *= mix(0.72, 1.0, f);\n    return vec4(color * smoothstep(0.0, 0.05, length(p)), 1.0);\n}\n",
+              "label": "Rings"
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c40",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "z",
+                "port": "zoom"
+              }
+            },
+            {
+              "id": "c41",
+              "from": {
+                "node": "w",
+                "port": "out"
+              },
+              "to": {
+                "node": "z",
+                "port": "twist"
+              }
+            },
+            {
+              "id": "c42",
+              "from": {
+                "node": "z",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s7",
+        "name": "7 Morph",
+        "color": "#d96fc0",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "melt",
+          "seconds": 0.6
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "q",
+              "type": "sequence",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "params": {
+                "unit": "beats",
+                "period": 2,
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  2,
+                  1
+                ],
+                "glide": 0.45
+              },
+              "label": "Steps"
+            },
+            {
+              "id": "r",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 150
+              },
+              "params": {
+                "unit": "beats",
+                "period": 32,
+                "shape": "saw"
+              },
+              "label": "Slow turn"
+            },
+            {
+              "id": "g",
+              "type": "custom",
+              "position": {
+                "x": 260,
+                "y": 0
+              },
+              "params": {
+                "echoes": 7
+              },
+              "code": "// Four outlines in polar form: between two of them there is always another one\nuniform float shape;  // 0..3 = 0\nuniform float turn;   // 0..360 = 0\nuniform float echoes; // 1..12 = 7\n\nfloat outline(int i, float a) {\n    if (i == 0) return 0.33;\n    if (i == 1) return 0.29 / max(abs(cos(a)), abs(sin(a)));\n    if (i == 2) return 0.26 + 0.12 * cos(a * 5.0);\n    return 0.3 / cos(mod(a + 1.5707963, 2.0943951) - 1.0471976) * 0.72;\n}\n\nvec4 render(vec2 uv) {\n    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);\n    float a = atan(p.y, p.x) + radians(turn);\n    float s = clamp(shape, 0.0, 3.0);\n    int from = int(min(floor(s), 2.0));\n    float r = mix(outline(from, a), outline(from + 1, a), s - float(from));\n    float k = length(p) / r;\n    float n = floor(echoes);\n    float level = k * n / 1.25;\n    float ring = floor(level);\n    float edge = fwidth(level);\n    float line = smoothstep(0.0, edge, fract(level)) * (1.0 - smoothstep(0.62, 0.62 + edge, fract(level)));\n    float h = ring / n;\n    vec3 color = mix(vec3(1.0, 0.8, 0.4), mix(vec3(1.0, 0.36, 0.42), vec3(0.36, 0.28, 0.85), clamp(h * 2.0 - 1.0, 0.0, 1.0)), clamp(h * 2.0, 0.0, 1.0));\n    return vec4(color, line * step(ring, n - 0.5));\n}\n",
+              "label": "Morph"
+            },
+            {
+              "id": "b",
+              "type": "solid",
+              "position": {
+                "x": 260,
+                "y": 180
+              },
+              "params": {
+                "color": [
+                  0.071,
+                  0.059,
+                  0.169,
+                  1
+                ]
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 520,
+                "y": 0
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "g"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 780,
+                "y": 0
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c43",
+              "from": {
+                "node": "q",
+                "port": "out"
+              },
+              "to": {
+                "node": "g",
+                "port": "shape"
+              }
+            },
+            {
+              "id": "c44",
+              "from": {
+                "node": "r",
+                "port": "out"
+              },
+              "to": {
+                "node": "g",
+                "port": "turn"
+              },
+              "gain": 360,
+              "offset": 0
+            },
+            {
+              "id": "c45",
+              "from": {
+                "node": "g",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.g"
+              }
+            },
+            {
+              "id": "c46",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c47",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s8",
+        "name": "8 Depth",
+        "color": "#ef6f5e",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "l",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 200
+              },
+              "params": {
+                "unit": "beats",
+                "period": 32,
+                "shape": "sine"
+              },
+              "label": "Camera"
+            },
+            {
+              "id": "h1",
+              "type": "custom",
+              "position": {
+                "x": 260,
+                "y": 0
+              },
+              "params": {
+                "height": 0.12,
+                "bumps": 0.12,
+                "detail": 1.4,
+                "seed": 3,
+                "trees": true,
+                "tint": [
+                  0.114,
+                  0.086,
+                  0.212
+                ]
+              },
+              "code": "// A line of hills. The four copies of this node only have other values\nuniform float camera; // -10..10 = 0\nuniform float height; // 0..1 = 0.4\nuniform float bumps;  // 0..1 = 0.2\nuniform float detail; // 0.5..8 = 2\nuniform float seed;   // 0..50 = 0\nuniform bool trees;   // = false\nuniform vec3 tint;    // = #35305f\n\nfloat hash(float n) { return fract(sin(n * 127.1 + 11.7) * 43758.5453); }\nfloat noise(float x) {\n    float i = floor(x), f = fract(x);\n    return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f));\n}\nfloat ground(float x) {\n    return height + bumps * (noise(x * detail + seed) + 0.4 * noise(x * detail * 2.7 + seed + 9.0) - 0.7);\n}\n\nvec4 render(vec2 uv) {\n    float x = uv.x * aspect + camera;\n    float edge = 1.5 / resolution.y;\n    float inside = 1.0 - smoothstep(-edge, edge, uv.y - ground(x));\n    if (trees) for (int k = -1; k <= 1; k++) {\n        float i = floor(x * 9.0) + float(k);\n        float c = (i + 0.5 + 0.5 * (hash(i + seed) - 0.5)) / 9.0, h = 0.09 + 0.11 * hash(i * 3.1 + seed);\n        float y = (uv.y - ground(c) + 0.015) / h;\n        float w = 0.036 * (1.0 - y) * (0.72 + 0.5 * fract(y * -4.0));\n        if (y < 1.0) inside = max(inside, 1.0 - smoothstep(w - edge, w + edge, abs(x - c)));\n    }\n    return vec4(tint, inside);\n}\n",
+              "label": "Trees"
+            },
+            {
+              "id": "h2",
+              "type": "custom",
+              "position": {
+                "x": 260,
+                "y": 140
+              },
+              "params": {
+                "height": 0.27,
+                "bumps": 0.2,
+                "detail": 1.7,
+                "seed": 17,
+                "trees": false,
+                "tint": [
+                  0.275,
+                  0.157,
+                  0.369
+                ]
+              },
+              "code": "// A line of hills. The four copies of this node only have other values\nuniform float camera; // -10..10 = 0\nuniform float height; // 0..1 = 0.4\nuniform float bumps;  // 0..1 = 0.2\nuniform float detail; // 0.5..8 = 2\nuniform float seed;   // 0..50 = 0\nuniform bool trees;   // = false\nuniform vec3 tint;    // = #35305f\n\nfloat hash(float n) { return fract(sin(n * 127.1 + 11.7) * 43758.5453); }\nfloat noise(float x) {\n    float i = floor(x), f = fract(x);\n    return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f));\n}\nfloat ground(float x) {\n    return height + bumps * (noise(x * detail + seed) + 0.4 * noise(x * detail * 2.7 + seed + 9.0) - 0.7);\n}\n\nvec4 render(vec2 uv) {\n    float x = uv.x * aspect + camera;\n    float edge = 1.5 / resolution.y;\n    float inside = 1.0 - smoothstep(-edge, edge, uv.y - ground(x));\n    if (trees) for (int k = -1; k <= 1; k++) {\n        float i = floor(x * 9.0) + float(k);\n        float c = (i + 0.5 + 0.5 * (hash(i + seed) - 0.5)) / 9.0, h = 0.09 + 0.11 * hash(i * 3.1 + seed);\n        float y = (uv.y - ground(c) + 0.015) / h;\n        float w = 0.036 * (1.0 - y) * (0.72 + 0.5 * fract(y * -4.0));\n        if (y < 1.0) inside = max(inside, 1.0 - smoothstep(w - edge, w + edge, abs(x - c)));\n    }\n    return vec4(tint, inside);\n}\n",
+              "label": "Hills"
+            },
+            {
+              "id": "h3",
+              "type": "custom",
+              "position": {
+                "x": 260,
+                "y": 280
+              },
+              "params": {
+                "height": 0.42,
+                "bumps": 0.24,
+                "detail": 1.9,
+                "seed": 31,
+                "trees": false,
+                "tint": [
+                  0.553,
+                  0.247,
+                  0.451
+                ]
+              },
+              "code": "// A line of hills. The four copies of this node only have other values\nuniform float camera; // -10..10 = 0\nuniform float height; // 0..1 = 0.4\nuniform float bumps;  // 0..1 = 0.2\nuniform float detail; // 0.5..8 = 2\nuniform float seed;   // 0..50 = 0\nuniform bool trees;   // = false\nuniform vec3 tint;    // = #35305f\n\nfloat hash(float n) { return fract(sin(n * 127.1 + 11.7) * 43758.5453); }\nfloat noise(float x) {\n    float i = floor(x), f = fract(x);\n    return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f));\n}\nfloat ground(float x) {\n    return height + bumps * (noise(x * detail + seed) + 0.4 * noise(x * detail * 2.7 + seed + 9.0) - 0.7);\n}\n\nvec4 render(vec2 uv) {\n    float x = uv.x * aspect + camera;\n    float edge = 1.5 / resolution.y;\n    float inside = 1.0 - smoothstep(-edge, edge, uv.y - ground(x));\n    if (trees) for (int k = -1; k <= 1; k++) {\n        float i = floor(x * 9.0) + float(k);\n        float c = (i + 0.5 + 0.5 * (hash(i + seed) - 0.5)) / 9.0, h = 0.09 + 0.11 * hash(i * 3.1 + seed);\n        float y = (uv.y - ground(c) + 0.015) / h;\n        float w = 0.036 * (1.0 - y) * (0.72 + 0.5 * fract(y * -4.0));\n        if (y < 1.0) inside = max(inside, 1.0 - smoothstep(w - edge, w + edge, abs(x - c)));\n    }\n    return vec4(tint, inside);\n}\n",
+              "label": "Mountains"
+            },
+            {
+              "id": "h4",
+              "type": "custom",
+              "position": {
+                "x": 260,
+                "y": 420
+              },
+              "params": {
+                "height": 0.55,
+                "bumps": 0.24,
+                "detail": 2.1,
+                "seed": 44,
+                "trees": false,
+                "tint": [
+                  0.847,
+                  0.4,
+                  0.478
+                ]
+              },
+              "code": "// A line of hills. The four copies of this node only have other values\nuniform float camera; // -10..10 = 0\nuniform float height; // 0..1 = 0.4\nuniform float bumps;  // 0..1 = 0.2\nuniform float detail; // 0.5..8 = 2\nuniform float seed;   // 0..50 = 0\nuniform bool trees;   // = false\nuniform vec3 tint;    // = #35305f\n\nfloat hash(float n) { return fract(sin(n * 127.1 + 11.7) * 43758.5453); }\nfloat noise(float x) {\n    float i = floor(x), f = fract(x);\n    return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f));\n}\nfloat ground(float x) {\n    return height + bumps * (noise(x * detail + seed) + 0.4 * noise(x * detail * 2.7 + seed + 9.0) - 0.7);\n}\n\nvec4 render(vec2 uv) {\n    float x = uv.x * aspect + camera;\n    float edge = 1.5 / resolution.y;\n    float inside = 1.0 - smoothstep(-edge, edge, uv.y - ground(x));\n    if (trees) for (int k = -1; k <= 1; k++) {\n        float i = floor(x * 9.0) + float(k);\n        float c = (i + 0.5 + 0.5 * (hash(i + seed) - 0.5)) / 9.0, h = 0.09 + 0.11 * hash(i * 3.1 + seed);\n        float y = (uv.y - ground(c) + 0.015) / h;\n        float w = 0.036 * (1.0 - y) * (0.72 + 0.5 * fract(y * -4.0));\n        if (y < 1.0) inside = max(inside, 1.0 - smoothstep(w - edge, w + edge, abs(x - c)));\n    }\n    return vec4(tint, inside);\n}\n",
+              "label": "Far mountains"
+            },
+            {
+              "id": "u",
+              "type": "shape",
+              "position": {
+                "x": 260,
+                "y": 560
+              },
+              "params": {
+                "sides": 60,
+                "size": 0.24,
+                "softness": 0.02,
+                "color": [
+                  1,
+                  0.941,
+                  0.788,
+                  1
+                ],
+                "center": [
+                  0.64,
+                  0.68
+                ]
+              },
+              "label": "Sun"
+            },
+            {
+              "id": "k",
+              "type": "gradient",
+              "position": {
+                "x": 260,
+                "y": 690
+              },
+              "params": {
+                "from": [
+                  1,
+                  0.761,
+                  0.478,
+                  1
+                ],
+                "to": [
+                  0.941,
+                  0.388,
+                  0.478,
+                  1
+                ],
+                "angle": 90
+              },
+              "label": "Sky"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 520,
+                "y": 200
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "h1"
+                },
+                {
+                  "id": "h2"
+                },
+                {
+                  "id": "h3"
+                },
+                {
+                  "id": "h4"
+                },
+                {
+                  "id": "u"
+                },
+                {
+                  "id": "k"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 780,
+                "y": 200
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c48",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "h1",
+                "port": "camera"
+              },
+              "gain": 6,
+              "offset": 0
+            },
+            {
+              "id": "c49",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "h2",
+                "port": "camera"
+              },
+              "gain": 2.4,
+              "offset": 0
+            },
+            {
+              "id": "c50",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "h3",
+                "port": "camera"
+              },
+              "gain": 1,
+              "offset": 0
+            },
+            {
+              "id": "c51",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "h4",
+                "port": "camera"
+              },
+              "gain": 0.4,
+              "offset": 0
+            },
+            {
+              "id": "c52",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "u",
+                "port": "center.x"
+              },
+              "gain": -0.04,
+              "offset": 0.66
+            },
+            {
+              "id": "c53",
+              "from": {
+                "node": "h1",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.h1"
+              }
+            },
+            {
+              "id": "c54",
+              "from": {
+                "node": "h2",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.h2"
+              }
+            },
+            {
+              "id": "c55",
+              "from": {
+                "node": "h3",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.h3"
+              }
+            },
+            {
+              "id": "c56",
+              "from": {
+                "node": "h4",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.h4"
+              }
+            },
+            {
+              "id": "c57",
+              "from": {
+                "node": "u",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.u"
+              }
+            },
+            {
+              "id": "c58",
+              "from": {
+                "node": "k",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.k"
+              }
+            },
+            {
+              "id": "c59",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s9",
+        "name": "9 Flow",
+        "color": "#ef9a4d",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "pixelate",
+          "seconds": 0.6
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "s",
+              "type": "shape",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "params": {
+                "sides": 60,
+                "size": 0.62,
+                "softness": 0.05,
+                "color": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "label": "Dot"
+            },
+            {
+              "id": "r",
+              "type": "repeat",
+              "position": {
+                "x": 260,
+                "y": 0
+              },
+              "params": {
+                "count": [
+                  20,
+                  20
+                ],
+                "offset": [
+                  0.5,
+                  0
+                ]
+              }
+            },
+            {
+              "id": "n",
+              "type": "noise",
+              "position": {
+                "x": 260,
+                "y": 150
+              },
+              "params": {
+                "scale": 2.6,
+                "speed": 0.35,
+                "detail": 2
+              }
+            },
+            {
+              "id": "l",
+              "type": "lfo",
+              "position": {
+                "x": 260,
+                "y": 290
+              },
+              "params": {
+                "unit": "beats",
+                "period": 16,
+                "min": 0,
+                "max": 1
+              },
+              "label": "Calm - storm"
+            },
+            {
+              "id": "d",
+              "type": "displace",
+              "position": {
+                "x": 520,
+                "y": 0
+              },
+              "params": {}
+            },
+            {
+              "id": "g",
+              "type": "gradient",
+              "position": {
+                "x": 520,
+                "y": 190
+              },
+              "params": {
+                "from": [
+                  1,
+                  0.31,
+                  0.545,
+                  1
+                ],
+                "to": [
+                  1,
+                  0.82,
+                  0.4,
+                  1
+                ],
+                "angle": 25
+              },
+              "label": "Color"
+            },
+            {
+              "id": "b",
+              "type": "solid",
+              "position": {
+                "x": 520,
+                "y": 310
+              },
+              "params": {
+                "color": [
+                  0.043,
+                  0.071,
+                  0.188,
+                  1
+                ]
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 780,
+                "y": 0
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "g"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 1040,
+                "y": 0
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c60",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "r",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c61",
+              "from": {
+                "node": "r",
+                "port": "out"
+              },
+              "to": {
+                "node": "d",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c62",
+              "from": {
+                "node": "n",
+                "port": "out"
+              },
+              "to": {
+                "node": "d",
+                "port": "map"
+              }
+            },
+            {
+              "id": "c63",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "d",
+                "port": "amount"
+              },
+              "gain": 0.8,
+              "offset": 0
+            },
+            {
+              "id": "c64",
+              "from": {
+                "node": "g",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.g"
+              }
+            },
+            {
+              "id": "c65",
+              "from": {
+                "node": "d",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "mask.g"
+              }
+            },
+            {
+              "id": "c66",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c67",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s10",
+        "name": "10 Echo",
+        "color": "#e3c34c",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "glitch",
+          "seconds": 0.6
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "x",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "params": {
+                "unit": "beats",
+                "period": 8,
+                "min": 0.55,
+                "max": 0.62
+              },
+              "label": "Far - near"
+            },
+            {
+              "id": "u",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 150
+              },
+              "params": {
+                "unit": "beats",
+                "period": 16,
+                "shape": "saw"
+              },
+              "label": "Color"
+            },
+            {
+              "id": "q",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 300
+              },
+              "params": {
+                "unit": "beats",
+                "period": 0.5,
+                "shape": "square",
+                "width": 0.12
+              },
+              "label": "Stamp"
+            },
+            {
+              "id": "s",
+              "type": "shape",
+              "position": {
+                "x": 260,
+                "y": 0
+              },
+              "params": {
+                "sides": 4,
+                "size": 0.08,
+                "softness": 0.01,
+                "color": [
+                  1,
+                  0.353,
+                  0.29,
+                  1
+                ]
+              },
+              "label": "Square"
+            },
+            {
+              "id": "a",
+              "type": "adjust",
+              "position": {
+                "x": 520,
+                "y": 0
+              },
+              "params": {}
+            },
+            {
+              "id": "b",
+              "type": "solid",
+              "position": {
+                "x": 520,
+                "y": 190
+              },
+              "params": {
+                "color": [
+                  0.039,
+                  0.039,
+                  0.094,
+                  1
+                ]
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 780,
+                "y": 0
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "new"
+                },
+                {
+                  "id": "old",
+                  "opacity": 0.99
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "t",
+              "type": "transform",
+              "position": {
+                "x": 520,
+                "y": 330
+              },
+              "params": {
+                "scale": 1.014,
+                "rotation": 0.9
+              },
+              "label": "A little bigger"
+            },
+            {
+              "id": "k",
+              "type": "kaleidoscope",
+              "position": {
+                "x": 1040,
+                "y": 0
+              },
+              "params": {
+                "sectors": 6
+              }
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 1300,
+                "y": 0
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c68",
+              "from": {
+                "node": "x",
+                "port": "out"
+              },
+              "to": {
+                "node": "s",
+                "port": "center.x"
+              }
+            },
+            {
+              "id": "c69",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "a",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c70",
+              "from": {
+                "node": "u",
+                "port": "out"
+              },
+              "to": {
+                "node": "a",
+                "port": "hue"
+              }
+            },
+            {
+              "id": "c71",
+              "from": {
+                "node": "a",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.new"
+              }
+            },
+            {
+              "id": "c72",
+              "from": {
+                "node": "q",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.new.opacity"
+              }
+            },
+            {
+              "id": "c73",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "t",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c74",
+              "from": {
+                "node": "t",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.old"
+              }
+            },
+            {
+              "id": "c75",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c76",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "k",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c77",
+              "from": {
+                "node": "k",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s11",
+        "name": "11 Reveal",
+        "color": "#2fb8a6",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "l",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "params": {
+                "unit": "beats",
+                "period": 8,
+                "shape": "sine"
+              },
+              "label": "Open - close"
+            },
+            {
+              "id": "n",
+              "type": "noise",
+              "position": {
+                "x": 0,
+                "y": 150
+              },
+              "params": {
+                "scale": 5,
+                "speed": 0.15,
+                "detail": 5
+              }
+            },
+            {
+              "id": "k",
+              "type": "threshold",
+              "position": {
+                "x": 260,
+                "y": 0
+              },
+              "params": {
+                "softness": 0.02
+              },
+              "label": "Cut"
+            },
+            {
+              "id": "w",
+              "type": "adjust",
+              "position": {
+                "x": 520,
+                "y": 0
+              },
+              "params": {
+                "brightness": 1
+              },
+              "label": "White mask"
+            },
+            {
+              "id": "i",
+              "type": "media",
+              "position": {
+                "x": 260,
+                "y": 170
+              },
+              "params": {
+                "source": "image",
+                "url": "/images/logo-white.png",
+                "fit": "contain"
+              },
+              "label": "Logo"
+            },
+            {
+              "id": "j",
+              "type": "transform",
+              "position": {
+                "x": 520,
+                "y": 170
+              },
+              "params": {
+                "scale": 0.62
+              }
+            },
+            {
+              "id": "g",
+              "type": "gradient",
+              "position": {
+                "x": 260,
+                "y": 300
+              },
+              "params": {
+                "from": [
+                  1,
+                  0.373,
+                  0.427,
+                  1
+                ],
+                "to": [
+                  1,
+                  0.702,
+                  0.278,
+                  1
+                ],
+                "angle": 20
+              },
+              "label": "Under"
+            },
+            {
+              "id": "v",
+              "type": "layers",
+              "position": {
+                "x": 780,
+                "y": 170
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "j"
+                },
+                {
+                  "id": "g"
+                }
+              ],
+              "label": "Hidden picture"
+            },
+            {
+              "id": "c",
+              "type": "cells",
+              "position": {
+                "x": 520,
+                "y": 330
+              },
+              "params": {
+                "scale": 9,
+                "speed": 0.6,
+                "border": 0.4
+              }
+            },
+            {
+              "id": "e",
+              "type": "adjust",
+              "position": {
+                "x": 780,
+                "y": 330
+              },
+              "params": {
+                "brightness": -0.32,
+                "saturation": 0.22,
+                "contrast": 0.8
+              }
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 1040,
+                "y": 0
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "v"
+                },
+                {
+                  "id": "e"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 1300,
+                "y": 0
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c78",
+              "from": {
+                "node": "n",
+                "port": "out"
+              },
+              "to": {
+                "node": "k",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c79",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "k",
+                "port": "level"
+              },
+              "gain": -0.75,
+              "offset": 0.85
+            },
+            {
+              "id": "c80",
+              "from": {
+                "node": "i",
+                "port": "out"
+              },
+              "to": {
+                "node": "j",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c81",
+              "from": {
+                "node": "j",
+                "port": "out"
+              },
+              "to": {
+                "node": "v",
+                "port": "layer.j"
+              }
+            },
+            {
+              "id": "c82",
+              "from": {
+                "node": "g",
+                "port": "out"
+              },
+              "to": {
+                "node": "v",
+                "port": "layer.g"
+              }
+            },
+            {
+              "id": "c83",
+              "from": {
+                "node": "v",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.v"
+              }
+            },
+            {
+              "id": "c84",
+              "from": {
+                "node": "k",
+                "port": "out"
+              },
+              "to": {
+                "node": "w",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c85",
+              "from": {
+                "node": "w",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "mask.v"
+              }
+            },
+            {
+              "id": "c86",
+              "from": {
+                "node": "c",
+                "port": "out"
+              },
+              "to": {
+                "node": "e",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c87",
+              "from": {
+                "node": "e",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.e"
+              }
+            },
+            {
+              "id": "c88",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s12",
+        "name": "12 Music",
+        "color": "#5a9fe8",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "circle",
+          "seconds": 0.8
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              }
+            },
+            {
+              "id": "s",
+              "type": "smooth",
+              "position": {
+                "x": 260,
+                "y": 260
+              },
+              "params": {
+                "time": 0.12
+              },
+              "label": "Soft bass"
+            },
+            {
+              "id": "z",
+              "type": "smooth",
+              "position": {
+                "x": 260,
+                "y": 390
+              },
+              "params": {
+                "time": 0.6
+              },
+              "label": "Slow mid"
+            },
+            {
+              "id": "r",
+              "type": "spectrum-ring",
+              "position": {
+                "x": 520,
+                "y": 0
+              },
+              "params": {
+                "barHeight": 0.24,
+                "lineWidth": 0.007,
+                "colorMode": "rainbow"
+              }
+            },
+            {
+              "id": "k",
+              "type": "kaleidoscope",
+              "position": {
+                "x": 780,
+                "y": 0
+              },
+              "params": {
+                "sectors": 4
+              }
+            },
+            {
+              "id": "d",
+              "type": "shape",
+              "position": {
+                "x": 520,
+                "y": 200
+              },
+              "params": {
+                "sides": 60,
+                "size": 0.86,
+                "softness": 0.03,
+                "color": [
+                  1,
+                  0.42,
+                  0.341,
+                  1
+                ]
+              },
+              "label": "Heart"
+            },
+            {
+              "id": "b",
+              "type": "gradient",
+              "position": {
+                "x": 520,
+                "y": 360
+              },
+              "params": {
+                "type": "radial",
+                "from": [
+                  0.227,
+                  0.122,
+                  0.4,
+                  1
+                ],
+                "to": [
+                  0.039,
+                  0.031,
+                  0.094,
+                  1
+                ]
+              },
+              "label": "Glow"
+            },
+            {
+              "id": "j",
+              "type": "adjust",
+              "position": {
+                "x": 780,
+                "y": 360
+              },
+              "params": {}
+            },
+            {
+              "id": "t",
+              "type": "trails",
+              "position": {
+                "x": 780,
+                "y": 190
+              },
+              "params": {
+                "length": 0.45,
+                "zoom": 0.02
+              }
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 1040,
+                "y": 0
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "d"
+                },
+                {
+                  "id": "k"
+                },
+                {
+                  "id": "t",
+                  "blend": "screen",
+                  "opacity": 0.7
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 1300,
+                "y": 0
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c89",
+              "from": {
+                "node": "a",
+                "port": "spectrum"
+              },
+              "to": {
+                "node": "r",
+                "port": "spectrum"
+              }
+            },
+            {
+              "id": "c90",
+              "from": {
+                "node": "a",
+                "port": "bass"
+              },
+              "to": {
+                "node": "s",
+                "port": "value"
+              }
+            },
+            {
+              "id": "c91",
+              "from": {
+                "node": "a",
+                "port": "mid"
+              },
+              "to": {
+                "node": "z",
+                "port": "value"
+              }
+            },
+            {
+              "id": "c92",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "d",
+                "port": "size"
+              },
+              "gain": 0.22,
+              "offset": 0.12
+            },
+            {
+              "id": "c93",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "r",
+                "port": "radius"
+              },
+              "gain": 0.11,
+              "offset": 0.13
+            },
+            {
+              "id": "c94",
+              "from": {
+                "node": "r",
+                "port": "out"
+              },
+              "to": {
+                "node": "k",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c95",
+              "from": {
+                "node": "z",
+                "port": "out"
+              },
+              "to": {
+                "node": "k",
+                "port": "rotation"
+              },
+              "gain": 180,
+              "offset": 0
+            },
+            {
+              "id": "c96",
+              "from": {
+                "node": "k",
+                "port": "out"
+              },
+              "to": {
+                "node": "t",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c97",
+              "from": {
+                "node": "d",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.d"
+              }
+            },
+            {
+              "id": "c98",
+              "from": {
+                "node": "k",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.k"
+              }
+            },
+            {
+              "id": "c99",
+              "from": {
+                "node": "t",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.t"
+              }
+            },
+            {
+              "id": "c100",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "j",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c101",
+              "from": {
+                "node": "a",
+                "port": "kick"
+              },
+              "to": {
+                "node": "j",
+                "port": "brightness"
+              },
+              "gain": 0.16,
+              "offset": 0
+            },
+            {
+              "id": "c102",
+              "from": {
+                "node": "j",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c103",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s13",
+        "name": "13 All together",
+        "color": "#8c7bf7",
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "melt",
+          "seconds": 1
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "params": {
+                "source": "file"
+              }
+            },
+            {
+              "id": "s",
+              "type": "smooth",
+              "position": {
+                "x": 260,
+                "y": 260
+              },
+              "params": {
+                "time": 0.12
+              },
+              "label": "Soft bass"
+            },
+            {
+              "id": "l",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 290
+              },
+              "params": {
+                "unit": "beats",
+                "period": 8,
+                "shape": "saw"
+              },
+              "label": "Clock"
+            },
+            {
+              "id": "q",
+              "type": "sequence",
+              "position": {
+                "x": 0,
+                "y": 420
+              },
+              "params": {
+                "unit": "beats",
+                "period": 2,
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  2,
+                  1
+                ],
+                "glide": 0.45
+              },
+              "label": "Steps"
+            },
+            {
+              "id": "r",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 550
+              },
+              "params": {
+                "unit": "beats",
+                "period": 32,
+                "shape": "saw"
+              },
+              "label": "Slow turn"
+            },
+            {
+              "id": "z",
+              "type": "custom",
+              "position": {
+                "x": 260,
+                "y": 80
+              },
+              "params": {
+                "sides": 6,
+                "twist": 0.3
+              },
+              "code": "// Each ring takes the place of the next one: after four of them it starts again, and nobody can see it\nuniform float zoom;  // 0..1 = 0\nuniform float twist; // -2..2 = 0.35\nuniform int sides;   // 3..12 = 6\n\nvec3 paint(float ring) {\n    float i = mod(ring, 4.0);\n    if (i < 0.5) return vec3(0.09, 0.08, 0.22);\n    if (i < 1.5) return vec3(0.93, 0.32, 0.36);\n    if (i < 2.5) return vec3(1.0, 0.76, 0.35);\n    return vec3(0.16, 0.6, 0.62);\n}\n\nvec4 render(vec2 uv) {\n    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);\n    float depth = log2(max(length(p), 1e-5)) * 1.6;\n    float a = atan(p.y, p.x) + depth * twist;\n    float sector = 6.2831853 / float(max(sides, 3));\n    float side = cos(mod(a, sector) - sector * 0.5) / cos(sector * 0.5);\n    float ring = depth + log2(side) * 1.6 - zoom * 4.0;\n    float f = fract(ring), edge = max(fwidth(depth), 1e-4) * 1.5;\n    vec3 color = mix(paint(floor(ring) - 1.0), paint(floor(ring)), smoothstep(0.0, edge, f));\n    color *= mix(0.72, 1.0, f);\n    return vec4(color * smoothstep(0.0, 0.05, length(p)), 1.0);\n}\n",
+              "label": "Rings"
+            },
+            {
+              "id": "n",
+              "type": "noise",
+              "position": {
+                "x": 260,
+                "y": 400
+              },
+              "params": {
+                "scale": 3,
+                "speed": 0.4,
+                "detail": 2
+              }
+            },
+            {
+              "id": "d",
+              "type": "displace",
+              "position": {
+                "x": 520,
+                "y": 80
+              },
+              "params": {}
+            },
+            {
+              "id": "h",
+              "type": "adjust",
+              "position": {
+                "x": 780,
+                "y": 80
+              },
+              "params": {
+                "brightness": -0.2,
+                "contrast": 0.75,
+                "saturation": 0.85
+              }
+            },
+            {
+              "id": "g",
+              "type": "custom",
+              "position": {
+                "x": 520,
+                "y": 380
+              },
+              "params": {
+                "echoes": 6
+              },
+              "code": "// Four outlines in polar form: between two of them there is always another one\nuniform float shape;  // 0..3 = 0\nuniform float turn;   // 0..360 = 0\nuniform float echoes; // 1..12 = 7\n\nfloat outline(int i, float a) {\n    if (i == 0) return 0.33;\n    if (i == 1) return 0.29 / max(abs(cos(a)), abs(sin(a)));\n    if (i == 2) return 0.26 + 0.12 * cos(a * 5.0);\n    return 0.3 / cos(mod(a + 1.5707963, 2.0943951) - 1.0471976) * 0.72;\n}\n\nvec4 render(vec2 uv) {\n    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);\n    float a = atan(p.y, p.x) + radians(turn);\n    float s = clamp(shape, 0.0, 3.0);\n    int from = int(min(floor(s), 2.0));\n    float r = mix(outline(from, a), outline(from + 1, a), s - float(from));\n    float k = length(p) / r;\n    float n = floor(echoes);\n    float level = k * n / 1.25;\n    float ring = floor(level);\n    float edge = fwidth(level);\n    float line = smoothstep(0.0, edge, fract(level)) * (1.0 - smoothstep(0.62, 0.62 + edge, fract(level)));\n    float h = ring / n;\n    vec3 color = mix(vec3(1.0, 0.8, 0.4), mix(vec3(1.0, 0.36, 0.42), vec3(0.36, 0.28, 0.85), clamp(h * 2.0 - 1.0, 0.0, 1.0)), clamp(h * 2.0, 0.0, 1.0));\n    return vec4(color, line * step(ring, n - 0.5));\n}\n",
+              "label": "Morph"
+            },
+            {
+              "id": "t",
+              "type": "trails",
+              "position": {
+                "x": 780,
+                "y": 300
+              },
+              "params": {
+                "length": 0.5,
+                "zoom": 0.03
+              }
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 1040,
+                "y": 80
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "g"
+                },
+                {
+                  "id": "t",
+                  "blend": "screen",
+                  "opacity": 0.6
+                },
+                {
+                  "id": "h"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 1300,
+                "y": 80
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c104",
+              "from": {
+                "node": "a",
+                "port": "bass"
+              },
+              "to": {
+                "node": "s",
+                "port": "value"
+              }
+            },
+            {
+              "id": "c105",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "z",
+                "port": "zoom"
+              }
+            },
+            {
+              "id": "c106",
+              "from": {
+                "node": "z",
+                "port": "out"
+              },
+              "to": {
+                "node": "d",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c107",
+              "from": {
+                "node": "n",
+                "port": "out"
+              },
+              "to": {
+                "node": "d",
+                "port": "map"
+              }
+            },
+            {
+              "id": "c108",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "d",
+                "port": "amount"
+              },
+              "gain": 0.3,
+              "offset": 0
+            },
+            {
+              "id": "c109",
+              "from": {
+                "node": "d",
+                "port": "out"
+              },
+              "to": {
+                "node": "h",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c110",
+              "from": {
+                "node": "q",
+                "port": "out"
+              },
+              "to": {
+                "node": "g",
+                "port": "shape"
+              }
+            },
+            {
+              "id": "c111",
+              "from": {
+                "node": "r",
+                "port": "out"
+              },
+              "to": {
+                "node": "g",
+                "port": "turn"
+              },
+              "gain": 360,
+              "offset": 0
+            },
+            {
+              "id": "c112",
+              "from": {
+                "node": "g",
+                "port": "out"
+              },
+              "to": {
+                "node": "t",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c113",
+              "from": {
+                "node": "g",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.g"
+              }
+            },
+            {
+              "id": "c114",
+              "from": {
+                "node": "t",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.t"
+              }
+            },
+            {
+              "id": "c115",
+              "from": {
+                "node": "h",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.h"
+              }
+            },
+            {
+              "id": "c116",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "follow": "first"
+      }
+    ]
+  }
+}
