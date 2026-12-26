@@ -3,7 +3,7 @@
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
 // @description The spectrum as a line, with a soft fill under it
-// @help Connect to it the last port of an Audio node, "spectrum".
+// @help Connect to it the port "spectrum" of an Audio node.
 // @help Without a sound it is almost empty. If the bars are low, raise Gain in the Audio node.
 
 uniform sampler2D spectrum;

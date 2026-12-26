@@ -1,6 +1,6 @@
 /** What every node offers to the editor: family, ports and controls */
 import {
-    BLEND_MODES, FIT_MODES, MATH_OPERATIONS, parseShader, type PatchNode, type ShaderDefinition, type Value
+    AUDIO_IMAGES, BLEND_MODES, FIT_MODES, MATH_OPERATIONS, parseShader, type PatchNode, type ShaderDefinition, type Value
 } from '../engine';
 
 export type Family = 'source' | 'effect' | 'mix' | 'data' | 'output';
@@ -233,14 +233,14 @@ export const BUILTIN: Record<string, Omit<Spec, 'type'>> = {
         ]
     },
     audio: {
-        label: 'Audio', family: 'data', description: 'Levels of a microphone, a device or a file, and its spectrum as an image',
+        label: 'Audio', family: 'data', description: 'Levels of a microphone, a device or a file, and its sound as images',
         help: [
             'Choose a microphone, a device or a file, then connect a port to a parameter: "bass" to a size, "kick" to a jump.',
-            '"spectrum" is an image: it goes to the nodes of the category "Audio spectrum".',
+            '"spectrum", "history" and "waveform" are images: they go to the nodes of the category "Audio spectrum", to the port with the same name.',
             'If the values are nervous, raise Smoothing or put a Smooth after it.'
         ].join('\n'),
         inputs: [], outputs: [
-            ...['level', 'bass', 'mid', 'high', 'kick', 'brightness'].map(id => data(id, id)), image('spectrum', 'spectrum')
+            ...['level', 'bass', 'mid', 'high', 'kick', 'brightness'].map(id => data(id, id)), ...AUDIO_IMAGES.map(id => image(id, id))
         ],
         controls: [
             float('gain', 'Gain', 1, 0, 5, { port: false }), float('smoothing', 'Smoothing', 0.6, 0, 0.95, { port: false }),
@@ -270,6 +270,9 @@ export const BUILTIN: Record<string, Omit<Spec, 'type'>> = {
         inputs: [], outputs: [data('x', 'x'), data('y', 'y'), data('pressed', 'pressed')], controls: []
     }
 };
+
+/** Images which only come from the audio node: who reads them is a source */
+export const isAudioImage = (key: string) => (AUDIO_IMAGES as readonly string[]).includes(key);
 
 /** "colorShift" => "Color shift" */
 const toLabel = (name: string) => {
@@ -312,8 +315,8 @@ export class Catalog {
                 const definition = parseShader(code);
                 const { images } = definition;
                 spec = {
-                    family: images.length === 0 || (images.length === 1 && images[0].key === 'spectrum') ? 'source' : 'effect',
-                    inputs: images.map(({ key }, i) => image(key, images.length > 1 || i > 0 || key === 'spectrum' ? key : '')),
+                    family: images.length === 0 || (images.length === 1 && isAudioImage(images[0].key)) ? 'source' : 'effect',
+                    inputs: images.map(({ key }, i) => image(key, images.length > 1 || i > 0 || isAudioImage(key) ? key : '')),
                     controls: getControls(definition)
                 };
             } catch (error) {

@@ -178,8 +178,8 @@ vec4 render(vec2 uv) {
 
 export const outputDefinition = () => define('uniform sampler2D image;\nvec4 render(vec2 uv) {\nreturn texture(image, uv);\n}', {});
 
-/** Levels of the audio by frequency, in one row */
-export const spectrumDefinition = () => define('uniform sampler2D media;\nvec4 render(vec2 uv) {\nreturn texture(media, uv);\n}', {});
+/** Images of the audio node: see AUDIO_IMAGES */
+export const audioDefinition = () => define('uniform sampler2D media;\nvec4 render(vec2 uv) {\nreturn texture(media, uv);\n}', {});
 
 /** Image, video, webcam or any other canvas */
 export const mediaDefinition = () => define(`

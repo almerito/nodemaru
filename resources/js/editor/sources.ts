@@ -1,5 +1,5 @@
 /** What comes from outside: images, videos, camera, audio, MIDI and mouse. Shared by all the scenes. */
-import type { Engine, PatchNode } from '../engine';
+import { AUDIO_IMAGES, type Engine, type PatchNode } from '../engine';
 import { boot } from './api';
 import { loadFile } from './files';
 
@@ -140,6 +140,10 @@ export class MediaSources {
 
 const BANDS = 128;
 const FFT = 2048;
+/** Story of the spectrum: records at a fixed rate, whatever the one of the screen, and rows of its image */
+const STORY = { rate: 60, seconds: 4, rows: 256 };
+const STORY_SIZE = STORY.rate * STORY.seconds + 2;
+const WAVE = 512;
 const RANGES = { bass: [30, 160], mid: [300, 2500], high: [4000, 14000] } as const;
 
 interface Sound {
@@ -162,8 +166,59 @@ interface Meter {
     peak: number;
     /** Average of the bass, to find the beats */
     average: number;
-    spectrum: ImageData;
     bands: Float32Array;
+    /** Last records of the bands, in a circle */
+    story: Float32Array;
+    last: number;
+    /** Seconds since the last record */
+    clock: number;
+    wave: Float32Array;
+    wavePeak: number;
+    waveGain: number;
+    images: Record<AudioImage, ImageData>;
+    /** Images already drawn in this frame */
+    drawn: Set<AudioImage>;
+}
+
+type AudioImage = typeof AUDIO_IMAGES[number];
+
+const createMeter = (): Meter => ({
+    values: {}, peak: 0.1, average: 0, bands: new Float32Array(BANDS), story: new Float32Array(BANDS * STORY_SIZE), last: 0, clock: 0,
+    wave: new Float32Array(FFT), wavePeak: 0.05, waveGain: 1, drawn: new Set(),
+    images: { spectrum: new ImageData(BANDS, 1), history: new ImageData(BANDS, STORY.rows), waveform: new ImageData(WAVE, 1) }
+});
+
+/** Images of the node, in gray. Only the ones which are connected. */
+function drawAudio(meter: Meter, port: AudioImage): ImageData {
+    const image = meter.images[port];
+    if (meter.drawn.has(port)) return image;
+    meter.drawn.add(port);
+    const { bands, story, last, clock, wave } = meter;
+    const pixels = new Uint32Array(image.data.buffer);
+    const put = (index: number, value: number) => { pixels[index] = 0xFF000000 | Math.round(clamp(value) * 255) * 0x010101; };
+    if (port === 'spectrum') bands.forEach((value, i) => put(i, value));
+    else if (port === 'waveform') {
+        // It starts where the wave goes up through zero, so that it does not run
+        let start = 0;
+        for (let i = 1; i < FFT / 2; i++) if (wave[i - 1] < 0 && wave[i] >= 0) { start = i; break; }
+        for (let i = 0; i < WAVE; i++) put(i, 0.5 + (wave[start + i * 2] + wave[start + i * 2 + 1]) / 4 * meter.waveGain);
+    } else {
+        for (let row = 0; row < STORY.rows; row++) {
+            // The present is at the bottom. Between two records, so that it flows also on faster screens.
+            const age = (1 - row / (STORY.rows - 1)) * STORY.seconds;
+            const position = Math.max(0, (age - clock) * STORY.rate);
+            const newer = Math.floor(position);
+            const isNow = age < clock;
+            const mix = isNow ? age / clock : position - newer;
+            const at = (steps: number) => ((last - steps) % STORY_SIZE + STORY_SIZE) % STORY_SIZE * BANDS;
+            const [a, b] = [at(newer), at(isNow ? 0 : newer + 1)];
+            for (let i = 0; i < BANDS; i++) {
+                const from = isNow ? bands[i] : story[a + i];
+                put(row * BANDS + i, from + (story[b + i] - from) * mix);
+            }
+        }
+    }
+    return image;
 }
 
 const getAudioKey = (node: PatchNode) => {
@@ -239,11 +294,11 @@ export class AudioSources {
                     else if (!isRunning && !element.paused) element.pause();
                 }
                 let meter = this.meters.get(node.id);
-                if (!meter) this.meters.set(node.id, meter = { values: {}, peak: 0.1, average: 0, spectrum: new ImageData(BANDS, 1), bands: new Float32Array(BANDS) });
+                if (!meter) this.meters.set(node.id, meter = createMeter());
                 if (!done.has(node)) this.measure(item, meter, node, delta);
                 done.add(node);
                 for (const [port, value] of Object.entries(meter.values)) engine.data.setExternal(node.id, port, value);
-                engine.setMedia(`${node.id}:spectrum`, meter.spectrum);
+                for (const port of AUDIO_IMAGES) if (engine.graph!.images.has(`${node.id}:${port}`)) engine.setMedia(`${node.id}:${port}`, drawAudio(meter, port));
             }
         }
         const now = performance.now();
@@ -261,7 +316,8 @@ export class AudioSources {
     }
 
     private measure({ sound, frequencies, samples }: AudioItem, meter: Meter, node: PatchNode, delta: number) {
-        const { values, bands, spectrum } = meter;
+        const { values, bands } = meter;
+        meter.drawn.clear();
         if (sound) {
             sound.analyser.getByteFrequencyData(frequencies);
             sound.analyser.getFloatTimeDomainData(samples);
@@ -306,9 +362,17 @@ export class AudioSources {
         for (let i = 0; i < BANDS; i++) {
             const edge = (b: number) => 30 * (16000 / 30) ** (b / BANDS);
             bands[i] += (clamp(read(edge(i), edge(i + 1)) * gain) - bands[i]) * (1 - keep);
-            spectrum.data.fill(Math.round(bands[i] * 255), i * 4, i * 4 + 3);
-            spectrum.data[i * 4 + 3] = 255;
         }
+        for (meter.clock = Math.min(meter.clock + delta, STORY.seconds); meter.clock >= 1 / STORY.rate; meter.clock -= 1 / STORY.rate) {
+            meter.last = (meter.last + 1) % STORY_SIZE;
+            meter.story.set(bands, meter.last * BANDS);
+        }
+
+        let loudest = 0;
+        for (const value of samples) loudest = Math.max(loudest, Math.abs(value));
+        meter.wave.set(samples);
+        meter.wavePeak = Math.max(loudest, meter.wavePeak * Math.exp(-delta / 4), 0.02);
+        meter.waveGain = number(node, 'gain', 1) / (node.params?.auto === false ? 1 : meter.wavePeak);
     }
 
     private load(key: string, node: PatchNode): AudioItem {

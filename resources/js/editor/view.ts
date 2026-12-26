@@ -387,11 +387,11 @@ export class View extends Emitter<{
     private attach(node: PatchNode, from: CableEnd) {
         const spec = this.catalog.getSpec(node);
         if (!from.isOutput) {
-            const output = spec.outputs.find(p => p.kind === from.kind) ?? spec.outputs[0];
+            const output = spec.outputs.find(p => p.kind === from.kind && p.id === from.port) ?? spec.outputs.find(p => p.kind === from.kind) ?? spec.outputs[0];
             if (output) this.connect({ node: node.id, port: output.id }, from);
             return;
         }
-        const input = spec.inputs.find(p => p.kind === from.kind) ?? this.catalog.getParamPorts(node, from.kind)[0];
+        const input = spec.inputs.find(p => p.kind === from.kind && p.id === from.port) ?? spec.inputs.find(p => p.kind === from.kind) ?? this.catalog.getParamPorts(node, from.kind)[0];
         if (input) this.connect(from, { node: node.id, port: input.id });
     }
 
@@ -399,7 +399,9 @@ export class View extends Emitter<{
     addNext(type: string) {
         const [last] = this.selected.length === 1 ? this.selected : [];
         const spec = this.catalog.getSpec(createNode(type, '', { x: 0, y: 0 }));
-        const output = last && this.catalog.getSpec(last).outputs[0];
+        // The port with the same name first: "spectrum", "history"...
+        const outputs = last ? this.catalog.getSpec(last).outputs : [];
+        const output = outputs.find(p => spec.inputs.some(i => i.kind === p.kind && i.id === p.id)) ?? outputs[0];
         const canFollow = output && (spec.inputs.some(p => p.kind === output.kind) || (output.kind === 'data' && spec.controls.some(c => c.port)));
         if (last && canFollow) {
             const box = this.canvas.nodes.get(last.id)!.getBounds();

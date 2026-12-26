@@ -179,6 +179,10 @@ describe('compiler', () => {
         expect(result.errors).toEqual([]);
         expect(result.graph.dataCables.has('hue|amount')).toBe(true);
         expect(result.programs.get(SCREEN)!.samplers.map(s => s.ref)).toEqual([{ kind: 'media', node: 'sound:spectrum' }]);
+        // The other images only if they are connected
+        expect(result.graph.images.has('sound:history')).toBe(false);
+        const story = plan(nodes, [cable('sound/history', 'hue'), cable('hue', 'output')]);
+        expect(story.programs.get(SCREEN)!.samplers.map(s => s.ref)).toEqual([{ kind: 'media', node: 'sound:history' }]);
     });
 
     it('reports unknown nodes without stopping', () => {

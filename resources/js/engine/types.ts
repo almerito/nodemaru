@@ -93,6 +93,9 @@ export const EXTERNAL_TYPES = ['audio', 'midi', 'mouse', 'external'] as const;
 export const DATA_TYPES = ['number', 'lfo', 'sequence', 'math', 'smooth', 'condition', ...EXTERNAL_TYPES] as const;
 export const BUILTIN_TYPES = ['output', 'layers', 'route', 'switch', 'media', ...DATA_TYPES] as const;
 
+/** Ports of the audio node which carry an image: levels by frequency, their last seconds, and the wave */
+export const AUDIO_IMAGES = ['spectrum', 'history', 'waveform'] as const;
+
 export const isDataType = (type: string) => (DATA_TYPES as readonly string[]).includes(type);
 
 export const BLEND_MODES = [

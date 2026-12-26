@@ -1,0 +1,1852 @@
+{
+  "label": "Demo 8 - Spectrum",
+  "description": "The sound in eleven ways, one for each scene, and a last scene with three of them together. Choose your music in the node \"Song\" of each scene.",
+  "data": {
+    "format": 3,
+    "settings": {
+      "bpm": 117.15,
+      "speed": 1,
+      "background": "#0a0a14"
+    },
+    "scenes": [
+      {
+        "id": "s1",
+        "name": "1 LED",
+        "color": "#ef6f5e",
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              },
+              "label": "Song"
+            },
+            {
+              "id": "s",
+              "type": "spectrum-led",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {}
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c1",
+              "from": {
+                "node": "a",
+                "port": "spectrum"
+              },
+              "to": {
+                "node": "s",
+                "port": "spectrum"
+              }
+            },
+            {
+              "id": "c2",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "follow": "next"
+      },
+      {
+        "id": "s2",
+        "name": "2 Peaks",
+        "color": "#ef9a4d",
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              },
+              "label": "Song"
+            },
+            {
+              "id": "s",
+              "type": "spectrum-peaks",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {
+                "bars": 40,
+                "gap": 0.3
+              }
+            },
+            {
+              "id": "b",
+              "type": "gradient",
+              "position": {
+                "x": 260,
+                "y": 190
+              },
+              "params": {
+                "from": [
+                  0.043,
+                  0.063,
+                  0.149,
+                  1
+                ],
+                "to": [
+                  0.137,
+                  0.125,
+                  0.302,
+                  1
+                ]
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "s"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 780,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c3",
+              "from": {
+                "node": "a",
+                "port": "history"
+              },
+              "to": {
+                "node": "s",
+                "port": "history"
+              }
+            },
+            {
+              "id": "c4",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s"
+              }
+            },
+            {
+              "id": "c5",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c6",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "follow": "next"
+      },
+      {
+        "id": "s3",
+        "name": "3 Dots",
+        "color": "#e3c34c",
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              },
+              "label": "Song"
+            },
+            {
+              "id": "s",
+              "type": "spectrum-dots",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {}
+            },
+            {
+              "id": "b",
+              "type": "gradient",
+              "position": {
+                "x": 260,
+                "y": 190
+              },
+              "params": {
+                "from": [
+                  0.047,
+                  0.063,
+                  0.141,
+                  1
+                ],
+                "to": [
+                  0.09,
+                  0.071,
+                  0.2,
+                  1
+                ]
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "s"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 780,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c7",
+              "from": {
+                "node": "a",
+                "port": "spectrum"
+              },
+              "to": {
+                "node": "s",
+                "port": "spectrum"
+              }
+            },
+            {
+              "id": "c8",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s"
+              }
+            },
+            {
+              "id": "c9",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c10",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "follow": "next"
+      },
+      {
+        "id": "s4",
+        "name": "4 Waterfall",
+        "color": "#2fb8a6",
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              },
+              "label": "Song"
+            },
+            {
+              "id": "s",
+              "type": "spectrum-waterfall",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {
+                "mirror": true
+              }
+            },
+            {
+              "id": "b",
+              "type": "gradient",
+              "position": {
+                "x": 260,
+                "y": 190
+              },
+              "params": {
+                "from": [
+                  0.051,
+                  0.027,
+                  0.125,
+                  1
+                ],
+                "to": [
+                  0.02,
+                  0.012,
+                  0.051,
+                  1
+                ]
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "s"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 780,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c11",
+              "from": {
+                "node": "a",
+                "port": "history"
+              },
+              "to": {
+                "node": "s",
+                "port": "history"
+              }
+            },
+            {
+              "id": "c12",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s"
+              }
+            },
+            {
+              "id": "c13",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c14",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "follow": "next"
+      },
+      {
+        "id": "s5",
+        "name": "5 Ridges",
+        "color": "#5a9fe8",
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              },
+              "label": "Song"
+            },
+            {
+              "id": "s",
+              "type": "spectrum-ridges",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {}
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c15",
+              "from": {
+                "node": "a",
+                "port": "history"
+              },
+              "to": {
+                "node": "s",
+                "port": "history"
+              }
+            },
+            {
+              "id": "c16",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "follow": "next"
+      },
+      {
+        "id": "s6",
+        "name": "6 Oscilloscope",
+        "color": "#8c7bf7",
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              },
+              "label": "Song"
+            },
+            {
+              "id": "s",
+              "type": "oscilloscope",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {
+                "shape": "circle",
+                "radius": 0.24
+              }
+            },
+            {
+              "id": "t",
+              "type": "trails",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {
+                "length": 1.2,
+                "zoom": 0.012
+              },
+              "label": "Slow light"
+            },
+            {
+              "id": "b",
+              "type": "gradient",
+              "position": {
+                "x": 520,
+                "y": 190
+              },
+              "params": {
+                "from": [
+                  0.016,
+                  0.078,
+                  0.059,
+                  1
+                ],
+                "to": [
+                  0.027,
+                  0.149,
+                  0.114,
+                  1
+                ],
+                "type": "radial"
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 780,
+                "y": 40
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "t"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 1040,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c17",
+              "from": {
+                "node": "a",
+                "port": "waveform"
+              },
+              "to": {
+                "node": "s",
+                "port": "waveform"
+              }
+            },
+            {
+              "id": "c18",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "t",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c19",
+              "from": {
+                "node": "t",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.t"
+              }
+            },
+            {
+              "id": "c20",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c21",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "follow": "next"
+      },
+      {
+        "id": "s7",
+        "name": "7 Blob",
+        "color": "#d96fc0",
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              },
+              "label": "Song"
+            },
+            {
+              "id": "s",
+              "type": "spectrum-blob",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {}
+            },
+            {
+              "id": "t",
+              "type": "trails",
+              "position": {
+                "x": 520,
+                "y": 190
+              },
+              "params": {
+                "length": 0.8,
+                "zoom": 0.02
+              }
+            },
+            {
+              "id": "b",
+              "type": "gradient",
+              "position": {
+                "x": 520,
+                "y": 340
+              },
+              "params": {
+                "from": [
+                  0.165,
+                  0.071,
+                  0.278,
+                  1
+                ],
+                "to": [
+                  0.043,
+                  0.027,
+                  0.098,
+                  1
+                ],
+                "type": "radial"
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 780,
+                "y": 40
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "s"
+                },
+                {
+                  "id": "t",
+                  "opacity": 0.45
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 1040,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c22",
+              "from": {
+                "node": "a",
+                "port": "spectrum"
+              },
+              "to": {
+                "node": "s",
+                "port": "spectrum"
+              }
+            },
+            {
+              "id": "c23",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "t",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c24",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s"
+              }
+            },
+            {
+              "id": "c25",
+              "from": {
+                "node": "t",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.t"
+              }
+            },
+            {
+              "id": "c26",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c27",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "follow": "next"
+      },
+      {
+        "id": "s8",
+        "name": "8 Mandala",
+        "color": "#ef6f5e",
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              },
+              "label": "Song"
+            },
+            {
+              "id": "l",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 490
+              },
+              "params": {
+                "unit": "beats",
+                "period": 32,
+                "shape": "saw",
+                "max": 360
+              },
+              "label": "Slow turn"
+            },
+            {
+              "id": "s",
+              "type": "spectrum-mandala",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {
+                "speed": 0
+              }
+            },
+            {
+              "id": "b",
+              "type": "gradient",
+              "position": {
+                "x": 260,
+                "y": 340
+              },
+              "params": {
+                "from": [
+                  0.141,
+                  0.063,
+                  0.263,
+                  1
+                ],
+                "to": [
+                  0.031,
+                  0.02,
+                  0.071,
+                  1
+                ],
+                "type": "radial"
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "s"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 780,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c28",
+              "from": {
+                "node": "a",
+                "port": "spectrum"
+              },
+              "to": {
+                "node": "s",
+                "port": "spectrum"
+              }
+            },
+            {
+              "id": "c29",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "s",
+                "port": "rotation"
+              }
+            },
+            {
+              "id": "c30",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s"
+              }
+            },
+            {
+              "id": "c31",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c32",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "follow": "next"
+      },
+      {
+        "id": "s9",
+        "name": "9 City",
+        "color": "#ef9a4d",
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              },
+              "label": "Song"
+            },
+            {
+              "id": "s",
+              "type": "spectrum-city",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {}
+            },
+            {
+              "id": "n",
+              "type": "shape",
+              "position": {
+                "x": 260,
+                "y": 190
+              },
+              "params": {
+                "sides": 60,
+                "size": 0.13,
+                "softness": 0.01,
+                "color": [
+                  1.0,
+                  0.925,
+                  0.796,
+                  1
+                ],
+                "center": [
+                  0.74,
+                  0.84
+                ]
+              },
+              "label": "Moon"
+            },
+            {
+              "id": "b",
+              "type": "gradient",
+              "position": {
+                "x": 260,
+                "y": 340
+              },
+              "params": {
+                "from": [
+                  0.29,
+                  0.141,
+                  0.349,
+                  1
+                ],
+                "to": [
+                  0.047,
+                  0.059,
+                  0.18,
+                  1
+                ],
+                "angle": 90
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "s"
+                },
+                {
+                  "id": "n"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 780,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c33",
+              "from": {
+                "node": "a",
+                "port": "spectrum"
+              },
+              "to": {
+                "node": "s",
+                "port": "spectrum"
+              }
+            },
+            {
+              "id": "c34",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s"
+              }
+            },
+            {
+              "id": "c35",
+              "from": {
+                "node": "n",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.n"
+              }
+            },
+            {
+              "id": "c36",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c37",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "follow": "next"
+      },
+      {
+        "id": "s10",
+        "name": "10 Terrain",
+        "color": "#e3c34c",
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              },
+              "label": "Song"
+            },
+            {
+              "id": "s",
+              "type": "spectrum-terrain",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {}
+            },
+            {
+              "id": "n",
+              "type": "shape",
+              "position": {
+                "x": 260,
+                "y": 190
+              },
+              "params": {
+                "sides": 60,
+                "size": 0.42,
+                "softness": 0.015,
+                "color": [
+                  1.0,
+                  0.706,
+                  0.361,
+                  1
+                ],
+                "center": [
+                  0.5,
+                  0.7
+                ]
+              },
+              "label": "Sun"
+            },
+            {
+              "id": "b",
+              "type": "gradient",
+              "position": {
+                "x": 260,
+                "y": 340
+              },
+              "params": {
+                "from": [
+                  0.847,
+                  0.204,
+                  0.498,
+                  1
+                ],
+                "to": [
+                  0.106,
+                  0.043,
+                  0.247,
+                  1
+                ],
+                "angle": 90
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "s"
+                },
+                {
+                  "id": "n"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 780,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c38",
+              "from": {
+                "node": "a",
+                "port": "history"
+              },
+              "to": {
+                "node": "s",
+                "port": "history"
+              }
+            },
+            {
+              "id": "c39",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s"
+              }
+            },
+            {
+              "id": "c40",
+              "from": {
+                "node": "n",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.n"
+              }
+            },
+            {
+              "id": "c41",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c42",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "follow": "next"
+      },
+      {
+        "id": "s11",
+        "name": "11 Tunnel",
+        "color": "#2fb8a6",
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              },
+              "label": "Song"
+            },
+            {
+              "id": "l",
+              "type": "lfo",
+              "position": {
+                "x": 0,
+                "y": 490
+              },
+              "params": {
+                "unit": "beats",
+                "period": 16,
+                "min": -0.8,
+                "max": 0.8
+              },
+              "label": "Slow bend"
+            },
+            {
+              "id": "s",
+              "type": "spectrum-tunnel",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {}
+            },
+            {
+              "id": "b",
+              "type": "gradient",
+              "position": {
+                "x": 260,
+                "y": 340
+              },
+              "params": {
+                "from": [
+                  0.102,
+                  0.059,
+                  0.239,
+                  1
+                ],
+                "to": [
+                  0.024,
+                  0.016,
+                  0.063,
+                  1
+                ],
+                "type": "radial"
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 520,
+                "y": 40
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "s"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 780,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c43",
+              "from": {
+                "node": "a",
+                "port": "history"
+              },
+              "to": {
+                "node": "s",
+                "port": "history"
+              }
+            },
+            {
+              "id": "c44",
+              "from": {
+                "node": "l",
+                "port": "out"
+              },
+              "to": {
+                "node": "s",
+                "port": "twist"
+              }
+            },
+            {
+              "id": "c45",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s"
+              }
+            },
+            {
+              "id": "c46",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c47",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "follow": "next"
+      },
+      {
+        "id": "s12",
+        "name": "12 All together",
+        "color": "#5a9fe8",
+        "graph": {
+          "nodes": [
+            {
+              "id": "a",
+              "type": "audio",
+              "position": {
+                "x": 0,
+                "y": 40
+              },
+              "params": {
+                "source": "file"
+              },
+              "label": "Song"
+            },
+            {
+              "id": "s",
+              "type": "spectrum-terrain",
+              "position": {
+                "x": 260,
+                "y": 40
+              },
+              "params": {
+                "height": 0.8,
+                "horizon": 0.45,
+                "near": [
+                  0.373,
+                  0.847,
+                  1.0
+                ],
+                "far": [
+                  0.69,
+                  0.482,
+                  1.0
+                ]
+              }
+            },
+            {
+              "id": "f",
+              "type": "spectrum-mandala",
+              "position": {
+                "x": 260,
+                "y": 190
+              },
+              "params": {
+                "size": 0.5,
+                "petals": 10
+              }
+            },
+            {
+              "id": "v",
+              "type": "transform",
+              "position": {
+                "x": 520,
+                "y": 190
+              },
+              "params": {
+                "position": [
+                  0,
+                  0.2
+                ]
+              },
+              "label": "Up in the sky"
+            },
+            {
+              "id": "w",
+              "type": "oscilloscope",
+              "position": {
+                "x": 260,
+                "y": 340
+              },
+              "params": {
+                "shape": "circle",
+                "radius": 0.27,
+                "height": 0.22,
+                "glow": 0.3,
+                "thickness": 2,
+                "tint": [
+                  1.0,
+                  0.839,
+                  0.949
+                ]
+              }
+            },
+            {
+              "id": "x",
+              "type": "transform",
+              "position": {
+                "x": 520,
+                "y": 340
+              },
+              "params": {
+                "position": [
+                  0,
+                  0.2
+                ]
+              },
+              "label": "Up in the sky"
+            },
+            {
+              "id": "b",
+              "type": "gradient",
+              "position": {
+                "x": 520,
+                "y": 490
+              },
+              "params": {
+                "from": [
+                  0.478,
+                  0.165,
+                  0.525,
+                  1
+                ],
+                "to": [
+                  0.039,
+                  0.031,
+                  0.133,
+                  1
+                ],
+                "angle": 90
+              },
+              "label": "Background"
+            },
+            {
+              "id": "m",
+              "type": "layers",
+              "position": {
+                "x": 780,
+                "y": 40
+              },
+              "params": {},
+              "layers": [
+                {
+                  "id": "s"
+                },
+                {
+                  "id": "v"
+                },
+                {
+                  "id": "x"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            {
+              "id": "o",
+              "type": "output",
+              "position": {
+                "x": 1040,
+                "y": 40
+              },
+              "params": {}
+            }
+          ],
+          "cables": [
+            {
+              "id": "c48",
+              "from": {
+                "node": "a",
+                "port": "history"
+              },
+              "to": {
+                "node": "s",
+                "port": "history"
+              }
+            },
+            {
+              "id": "c49",
+              "from": {
+                "node": "a",
+                "port": "spectrum"
+              },
+              "to": {
+                "node": "f",
+                "port": "spectrum"
+              }
+            },
+            {
+              "id": "c50",
+              "from": {
+                "node": "a",
+                "port": "waveform"
+              },
+              "to": {
+                "node": "w",
+                "port": "waveform"
+              }
+            },
+            {
+              "id": "c51",
+              "from": {
+                "node": "f",
+                "port": "out"
+              },
+              "to": {
+                "node": "v",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c52",
+              "from": {
+                "node": "w",
+                "port": "out"
+              },
+              "to": {
+                "node": "x",
+                "port": "image"
+              }
+            },
+            {
+              "id": "c53",
+              "from": {
+                "node": "s",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.s"
+              }
+            },
+            {
+              "id": "c54",
+              "from": {
+                "node": "v",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.v"
+              }
+            },
+            {
+              "id": "c55",
+              "from": {
+                "node": "x",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.x"
+              }
+            },
+            {
+              "id": "c56",
+              "from": {
+                "node": "b",
+                "port": "out"
+              },
+              "to": {
+                "node": "m",
+                "port": "layer.b"
+              }
+            },
+            {
+              "id": "c57",
+              "from": {
+                "node": "m",
+                "port": "out"
+              },
+              "to": {
+                "node": "o",
+                "port": "image"
+              }
+            }
+          ]
+        },
+        "duration": {
+          "value": 16,
+          "unit": "beats"
+        },
+        "transition": {
+          "type": "fade",
+          "seconds": 0.6
+        },
+        "follow": "first"
+      }
+    ]
+  }
+}

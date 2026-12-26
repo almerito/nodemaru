@@ -43,6 +43,7 @@ class ChangelogSeeder extends Seeder
     <li>New demo patch, <strong>Animation techniques</strong>: twelve ideas to make a picture move, one for each scene.</li>
     <li>Five new nodes, born in that patch: <strong>Dot Wave, Turning Tiles, Endless Rings, Shape Morph and Hills</strong>.</li>
     <li>Every node says what it does. <strong>How to use</strong>, in its properties, tells what to connect and which values to try, and the guide has a list of all the nodes. You can write these texts for your own nodes too.</li>
+    <li>Eleven new nodes for the sound: <strong>Waterfall, Peaks, Tunnel, Terrain, Ridges, City, LED, Blob, Dots, Mandala and Oscilloscope</strong>. The Audio node has two more ports for them, the last four seconds of the sound and its wave. See them in the demo patch <strong>Spectrum</strong>.</li>
     <li>Forgot your password? The sign in window sends you a link to choose a new one.</li>
     <li>The left and the right column can be closed, to leave more space to the canvas.</li>
 </ul>

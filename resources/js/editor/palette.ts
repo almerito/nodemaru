@@ -16,6 +16,20 @@ const SAMPLE = `vec4 render(vec2 uv) {
     return vec4(mix(color, vec3(0.1, 0.65, 0.62), bars), 1.0);
 }`;
 
+/** The same for the nodes of the audio: notes which jump, their last seconds, and a wave */
+const SOUND = `float beat(float t) { return exp(-fract(t) * 4.0); }
+vec4 render(vec2 uv) {
+    float t = time * 1.9 - uv.y * STORY, x = uv.x;
+    float l = 0.95 * exp(-x * 9.0) * beat(t) + 0.75 * exp(-pow((x - 0.35 - 0.1 * sin(floor(t))) * 9.0, 2.0)) * beat(t * 2.0);
+    l += 0.55 * exp(-pow((x - 0.75) * 7.0, 2.0)) * beat(t + 0.5) + 0.12 * (0.5 + 0.5 * sin(x * 60.0 + t)) * (1.0 - x);
+    return vec4(vec3(min(l, 1.0)), 1.0);
+}`;
+const SOUNDS: Record<string, string> = {
+    spectrum: SOUND.replace('STORY', '0.0'),
+    history: SOUND.replace('STORY', '7.6'),
+    waveform: 'vec4 render(vec2 uv) { return vec4(vec3(0.5 + 0.4 * sin(uv.x * 38.0) * sin(uv.x * 9.0 + time * 2.0) + 0.1 * sin(uv.x * 170.0)), 1.0); }'
+};
+
 /** Small image of the node under the mouse */
 class Thumbnail {
     private canvas = h('canvas', { width: 256, height: 144 });
@@ -53,10 +67,10 @@ class Thumbnail {
         this.engine.setLibrary(this.catalog.library);
         this.engine.reset();
         const graph: PatchGraph = {
-            nodes: [{ id: 'node', type: 'thumbnail', code: spec.code }, { id: 'sample', type: 'sample', code: SAMPLE }, { id: 'out', type: 'output' }],
+            nodes: [{ id: 'node', type: 'thumbnail', code: spec.code }, ...spec.inputs.map(({ id }) => ({ id: `s${id}`, type: 'sample', code: SOUNDS[id] ?? SAMPLE })), { id: 'out', type: 'output' }],
             cables: [
                 { id: 'o', from: { node: 'node', port: 'out' }, to: { node: 'out', port: 'image' } },
-                ...spec.inputs.map(({ id }) => ({ id: `c${id}`, from: { node: 'sample', port: 'out' }, to: { node: 'node', port: id } }))
+                ...spec.inputs.map(({ id }) => ({ id: `c${id}`, from: { node: `s${id}`, port: 'out' }, to: { node: 'node', port: id } }))
             ]
         };
         this.engine.setGraph(graph);

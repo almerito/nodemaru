@@ -29,7 +29,7 @@
             <dt>Math</dt><dd>Any number of values: connect them to "add". The order can be changed.</dd>
             <dt>If Then Else</dt><dd>One of two values. Tolerance and minimum time avoid quick changes.</dd>
             <dt>Smooth</dt><dd>Follows a value without jumps.</dd>
-            <dt>Audio</dt><dd>Level, bass, mid, high, kick and brightness of a microphone or of a file. Its last port is the spectrum, as an image for the nodes of "Audio spectrum".</dd>
+            <dt>Audio</dt><dd>Level, bass, mid, high, kick and brightness of a microphone or of a file. Its last three ports are images, for the nodes of "Audio spectrum": the notes of this moment (spectrum), those of the last four seconds (history) and the wave (waveform).</dd>
             <dt>MIDI</dt><dd>Press "Learn" and move a control of your device.</dd>
             <dt>Mouse</dt><dd>Position on the preview.</dd>
         </dl>

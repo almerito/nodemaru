@@ -2,9 +2,9 @@
  * From the graph of a scene to a graph ready to be compiled:
  * wrong cables are removed, loops are cut, and nodes like Route become simple nodes with a shader.
  */
-import { gateDefinition, layersDefinition, mediaDefinition, outputDefinition, spectrumDefinition, switchDefinition } from './builtins';
+import { audioDefinition, gateDefinition, layersDefinition, mediaDefinition, outputDefinition, switchDefinition } from './builtins';
 import { parseShader, ShaderError, type ShaderDefinition } from './shader';
-import { isDataType, type Cable, type EngineError, type PatchGraph, type PatchNode, type Value } from './types';
+import { AUDIO_IMAGES, isDataType, type Cable, type EngineError, type PatchGraph, type PatchNode, type Value } from './types';
 
 /** Layers in one shader: every one can need two textures (image and mask), and 16 are available */
 const LAYERS_PER_PASS = 7;
@@ -79,7 +79,12 @@ export function buildGraph(patch: PatchGraph, library: Map<string, string>): Gra
     for (const node of patch.nodes) {
         if (isDataType(node.type)) {
             graph.data.set(node.id, node);
-            if (node.type === 'audio') addImage(`${node.id}:spectrum`, node, 'media', spectrumDefinition());
+            if (node.type === 'audio') {
+                // Only the ones which are connected
+                for (const port of AUDIO_IMAGES) {
+                    if (cables.some(({ from }) => from.node === node.id && from.port === port)) addImage(`${node.id}:${port}`, node, 'media', audioDefinition());
+                }
+            }
             continue;
         }
         switch (node.type) {
@@ -132,10 +137,10 @@ export function buildGraph(patch: PatchGraph, library: Map<string, string>): Gra
     // 2. Cables
     const getSource = ({ from }: Cable) => {
         const type = nodes.get(from.node)!.type;
-        if (type === 'audio') return `${from.node}:spectrum`;
+        if (type === 'audio') return `${from.node}:${from.port}`;
         return type === 'route' ? `${from.node}:${from.port === 'false' ? 'false' : 'true'}` : from.node;
     };
-    const isData = ({ from }: Cable) => graph.data.has(from.node) && !(from.port === 'spectrum' && nodes.get(from.node)!.type === 'audio');
+    const isData = ({ from }: Cable) => graph.data.has(from.node) && !(nodes.get(from.node)!.type === 'audio' && (AUDIO_IMAGES as readonly string[]).includes(from.port));
 
     for (const [key, cable] of byTarget) if (isData(cable)) graph.dataCables.set(key, cable);
 
