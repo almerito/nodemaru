@@ -2,8 +2,9 @@
 // @category curves
 // @author Yoni Maltsman
 // @url https://github.com/ymaltsman/Hydra-FCS
+// @description Bands around the conchoid of Sluze, which move
 
-uniform float freq; // 0..3 = 1
+uniform float freq; // 0..3 = 1; Speed
 uniform float a;    // 0..9 = 3
 uniform float k;    // 0..3 = 1
 

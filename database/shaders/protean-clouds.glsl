@@ -2,6 +2,7 @@
 // @category scenes
 // @author nimitz
 // @url https://www.shadertoy.com/user/nimitz
+// @description Flight in the clouds of a storm
 
 uniform float speed; // 0..5 = 1
 uniform float shift; // -2..2 = 0

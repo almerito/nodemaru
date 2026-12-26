@@ -2,6 +2,7 @@
 // @category color
 // @author Nodemaru
 // @description Hue, saturation, brightness and contrast
+// @help Usually the last effect before the output. For a look which follows the music, connect a value to one of its parameters.
 
 uniform sampler2D image;
 uniform float hue;        // -1..1 = 0

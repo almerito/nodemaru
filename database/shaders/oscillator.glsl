@@ -2,6 +2,7 @@
 // @category patterns
 // @author Nodemaru
 // @description Moving bands with separated color phases
+// @help A good first node. Try it before Kaleidoscope, Displace or Pixelate.
 
 uniform float frequency; // 0..100 = 12
 uniform float speed;     // -2..2 = 0.2

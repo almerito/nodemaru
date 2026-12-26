@@ -2,8 +2,9 @@
 // @category curves
 // @author Yoni Maltsman
 // @url https://github.com/ymaltsman/Hydra-FCS
+// @description Field of the ovals of Cassini, which open and close
 
-uniform float freq; // 0..3 = 1
+uniform float freq; // 0..3 = 1; Speed
 uniform float mult; // 0..3 = 1
 uniform float a;    // 0..3 = 1
 uniform float c;    // 0..3 = 1

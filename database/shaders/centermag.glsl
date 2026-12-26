@@ -2,12 +2,13 @@
 // @category geometry
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Magnifying glass over a part of the image
 
 uniform sampler2D image;
-uniform float r;  // 0..1 = 0.4
-uniform float h;  // 0..1 = 0.2
-uniform float cx; // 0..1 = 0
-uniform float cy; // 0..1 = 0
+uniform float r;  // 0..1 = 0.4; Radius of the lens
+uniform float h;  // 0..1 = 0.2; Height of the lens
+uniform float cx; // 0..1 = 0; Horizontal distance from the center
+uniform float cy; // 0..1 = 0; Vertical distance from the center
 
 vec2 move(vec2 st) {
     float hValue = h;

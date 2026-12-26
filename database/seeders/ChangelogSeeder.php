@@ -41,6 +41,8 @@ class ChangelogSeeder extends Seeder
     <li>Scenes have ten transitions, and can be edited while they are playing.</li>
     <li>Patches have a link to share them, and a heart to add them to your favorites. The list can show only yours or your favorites, by name or date.</li>
     <li>New demo patch, <strong>Animation techniques</strong>: twelve ideas to make a picture move, one for each scene.</li>
+    <li>Five new nodes, born in that patch: <strong>Dot Wave, Turning Tiles, Endless Rings, Shape Morph and Hills</strong>.</li>
+    <li>Every node says what it does. <strong>How to use</strong>, in its properties, tells what to connect and which values to try, and the guide has a list of all the nodes. You can write these texts for your own nodes too.</li>
     <li>Forgot your password? The sign in window sends you a link to choose a new one.</li>
     <li>The left and the right column can be closed, to leave more space to the canvas.</li>
 </ul>

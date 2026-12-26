@@ -3,7 +3,7 @@ import {
     BLEND_MODES, FOLLOW_ACTIONS, TRANSITIONS, toNumber, type Cable, type FollowAction, type Layer, type PatchNode, type Transition, type Value
 } from '../engine';
 import { FAMILIES, type Catalog, type Control, type Spec } from './catalog';
-import { $, h, newId, openMenu, round, toast } from './dom';
+import { $, createTips, h, newId, openMenu, round, toast } from './dom';
 import { saveFile } from './files';
 import { icon, type IconName } from './icons';
 import type { Stage } from './stage';
@@ -11,6 +11,8 @@ import type { Store } from './store';
 import type { View } from './view';
 
 type Row = HTMLElement | null;
+
+const HELP_STATE = 'nodemaru.v3.help';
 
 const toHex = (color: number[]) => `#${color.slice(0, 3).map(v => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')}`;
 const fromHex = (hex: string) => [1, 3, 5].map(i => round(parseInt(hex.slice(i, i + 2), 16) / 255));
@@ -54,6 +56,7 @@ export class Inspector {
     /** Values which move by themselves, drawn at each update of the screen */
     private live: (() => void)[] = [];
     private openLayers = new Set<string>();
+    private isHelpOpen = localStorage.getItem(HELP_STATE) === '1';
 
     constructor(
         private store: Store, private catalog: Catalog, private view: View, private stage: Stage,
@@ -205,7 +208,7 @@ export class Inspector {
         } else input = createSlider(control, Number(value), set);
 
         const isOne = driven.length === 1 && !isList;
-        const title = h('span', { class: 'label', title: [hint, 'Double click: default value'].filter(Boolean).join('\n') }, label);
+        const title = h('span', { class: hint ? 'label has-hint' : 'label', title: [hint, 'Double click: default value'].filter(Boolean).join('\n') }, label);
         title.addEventListener('dblclick', () => {
             if (driven.length > 0) return;
             this.choose(node, key, structuredClone(fallback));
@@ -269,6 +272,7 @@ export class Inspector {
             h('header', { class: 'node-title', style: `--family:${color}` }, h('i'), name, h('small', {}, family)),
             h('p', { class: 'problem', role: 'alert' }),
             spec.description || author ? h('p', { class: 'about' }, spec.description, author ? h('small', {}, ' by ', author.url ? h('a', { href: author.url, target: '_blank', rel: 'noopener' }, author.name) : author.name) : null) : null,
+            spec.help ? this.drawHelp(spec.help) : null,
             h('div', { class: 'buttons' },
                 canLook ? button('eye', isLooked ? 'Back to the outputs' : 'Show only this node in the preview (L)', () => { this.stage.look(isLooked ? null : node); this.draw(); }, isLooked ? 'Stop looking' : 'Look', `button${isLooked ? ' is-on' : ''}`) : null,
                 spec.code !== undefined ? button('code', 'Read and change its shader', () => this.actions.openCode(node), 'Code', 'button') : null,
@@ -283,6 +287,17 @@ export class Inspector {
                     this.stage.update();
                 } }))) : null
         ].filter(e => e !== null) as HTMLElement[];
+    }
+
+    /** Open or closed for all the nodes */
+    private drawHelp(help: string) {
+        const element = h('details', {
+            class: 'help', open: this.isHelpOpen, onToggle: () => {
+                this.isHelpOpen = element.open;
+                localStorage.setItem(HELP_STATE, element.open ? '1' : '0');
+            }
+        }, h('summary', {}, 'How to use'), createTips(help));
+        return element;
     }
 
     private drawSpecial(node: PatchNode, spec: Spec): Row[] {

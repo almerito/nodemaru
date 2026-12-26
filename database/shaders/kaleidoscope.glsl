@@ -2,6 +2,7 @@
 // @category geometry
 // @author Nodemaru
 // @description Mirrored sectors
+// @help Any image works. Put a Transform or a Scroll before it: the drawing keeps changing.
 
 uniform sampler2D image;
 uniform float sectors; // 1..24 = 6

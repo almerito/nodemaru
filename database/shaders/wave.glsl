@@ -2,11 +2,12 @@
 // @category shapes
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description A line which waves and moves to the right
 
 uniform float time;  // 0..10 = 0
-uniform float frequ; // 1..100 = 10
-uniform float loops; // 1..10 = 3
-uniform float thick; // 0.001..0.2 = 0.025
+uniform float frequ; // 1..100 = 10; How many waves
+uniform float loops; // 1..10 = 3; How many waves are added, each one smaller
+uniform float thick; // 0.001..0.2 = 0.025; Thickness of the line
 
 vec4 render(vec2 st) {
     float frequValue = frequ;

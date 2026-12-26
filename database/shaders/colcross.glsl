@@ -2,6 +2,9 @@
 // @category mix
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Cross product of the colors of two images: black where they are alike
+// @help Connect two images with different colors. With two gray images it is black.
+// @help With Amount at 0 only the first one is left.
 
 uniform sampler2D image;
 uniform sampler2D second;

@@ -2,11 +2,12 @@
 // @category textures
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Noise bent by other noise: threads of smoke
 
-uniform float scalei;       // 1..100 = 10
-uniform float offset;       // 0..1 = 0.1
-uniform float octaves;      // 1..10 = 2
-uniform float octavesinner; // 1..10 = 3
+uniform float scalei;       // 1..100 = 10; Scale of the noise which bends
+uniform float offset;       // 0..1 = 0.1; Speed
+uniform float octaves;      // 1..10 = 2; Finer detail
+uniform float octavesinner; // 1..10 = 3; Finer detail of the noise which bends
 uniform float scale;        // 0.1..10 = 1
 
 vec3 noiseGradient(vec3 cell) {

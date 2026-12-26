@@ -2,6 +2,7 @@
 // @category stylize
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Eight colors, with a pattern of 2×2 pixels
 
 uniform sampler2D image;
 

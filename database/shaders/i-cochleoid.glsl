@@ -2,9 +2,10 @@
 // @category curves
 // @author Yoni Maltsman
 // @url https://github.com/ymaltsman/Hydra-FCS
+// @description Field of the cochleoid, a curve like a snail, which folds over itself
 
-uniform float freq1; // 0..3 = 1
-uniform float freq2; // 0..3 = 1
+uniform float freq1; // 0..3 = 1; Speed of the first movement
+uniform float freq2; // 0..3 = 1; Speed of the second movement
 uniform float a;     // 0..3 = 1
 
 vec4 render(vec2 st) {

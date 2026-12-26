@@ -2,9 +2,10 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Squares of light, one inside the other, which move away
 
 uniform float speed;    // 0..3 = 1
-uniform float spacing;  // 0.5..0.99 = 0.9
+uniform float spacing;  // 0.5..0.99 = 0.9; Close to 1: squares close to each other
 uniform float rotation; // -5..5 = 0
 
 mat2 rot2d(float a) {

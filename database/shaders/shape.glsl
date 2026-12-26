@@ -2,6 +2,8 @@
 // @category shapes
 // @author Nodemaru
 // @description Regular polygon with transparent background
+// @help The background is transparent: put it over other images with Layers.
+// @help Many sides give a circle. For a beat, connect the bass of an Audio node to Size.
 
 uniform int sides;       // 3..12 = 3
 uniform float size;      // 0..1 = 0.5

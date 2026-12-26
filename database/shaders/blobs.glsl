@@ -2,10 +2,11 @@
 // @category curves
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Three soft dark drops which turn and melt together
 
 uniform float speed; // 0..2 = 0.1
-uniform float tresh; // 0..1 = 0.2
-uniform float soft;  // 0..0.5 = 0.05
+uniform float tresh; // 0..1 = 0.2; Size of the drops
+uniform float soft;  // 0..0.5 = 0.05; Softness of the edge
 
 vec4 render(vec2 _st) {
         float edge = 0.2;

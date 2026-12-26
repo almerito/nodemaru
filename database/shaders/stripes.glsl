@@ -2,6 +2,7 @@
 // @category patterns
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Vertical stripes with flat grays which change in turn
 
 uniform float frequency; // 1..100 = 10
 uniform float speed;     // 0..5 = 1

@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Small lights which move and change color in the dark
 
 uniform float speed; // 0..3 = 1
 uniform float size;  // 0.1..3 = 1

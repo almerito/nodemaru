@@ -2,6 +2,7 @@
 // @category shapes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Border of a polygon, over black
 
 uniform float sides;     // 3..20 = 3
 uniform float radius;    // 0..1 = 0.3

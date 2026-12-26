@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Cloud of blue lights which folds over itself
 
 uniform float speed;    // 0..3 = 1
 uniform float zoom;     // 0.5..3 = 1

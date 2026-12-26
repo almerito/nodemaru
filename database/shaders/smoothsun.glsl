@@ -2,6 +2,7 @@
 // @category textures
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Soft white cloud with a burning edge
 
 uniform float threshold; // 0..1 = 0.3
 uniform float border;    // 0..1 = 0.2

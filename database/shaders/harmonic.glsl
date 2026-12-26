@@ -2,11 +2,12 @@
 // @category patterns
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Vertical bands made of three sine waves
 
 uniform float frequency; // 1..100 = 10
 uniform float speed;     // 0..2 = 0.1
-uniform float phase1;    // 0..1 = 0
-uniform float phase2;    // 0..1 = 0
+uniform float phase1;    // 0..1 = 0; Moves the second wave
+uniform float phase2;    // 0..1 = 0; Moves the third wave
 
 vec4 render(vec2 st) {
       float d0 = sin((st.x + time * speed) * frequency);

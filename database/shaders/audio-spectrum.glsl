@@ -2,6 +2,9 @@
 // @category audio
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Vertical bars, low notes on the left
+// @help Connect to it the last port of an Audio node, "spectrum".
+// @help Without a sound it is almost empty. If the bars are low, raise Gain in the Audio node.
 
 uniform sampler2D spectrum;
 uniform float barWidth;  // 0.1..1 = 0.8

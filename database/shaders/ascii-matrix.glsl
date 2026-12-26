@@ -2,6 +2,7 @@
 // @category stylize
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Green signs which keep changing, where the image is bright
 
 uniform sampler2D image;
 uniform float cellSize;  // 4..32 = 8

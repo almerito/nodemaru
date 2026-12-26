@@ -19,6 +19,7 @@ class Shader extends Model
         'slug',
         'label',
         'description',
+        'help',
         'shader_category_id',
         'shader_author_id',
         'user_id',

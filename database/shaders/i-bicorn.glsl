@@ -2,8 +2,9 @@
 // @category curves
 // @author Yoni Maltsman
 // @url https://github.com/ymaltsman/Hydra-FCS
+// @description Field of the bicorn, a curve with two horns, which moves
 
-uniform float freq;  // 0..3 = 1
+uniform float freq;  // 0..3 = 1; Speed
 uniform float a_exp; // 0..3 = 1
 uniform float a;     // 0..3 = 1
 

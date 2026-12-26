@@ -2,9 +2,10 @@
 // @category textures
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Squares with random grays
 
-uniform float size;    // 1..100 = 10
-uniform float dynamic; // 0..1 = 0
+uniform float size;    // 1..100 = 10; Pixels
+uniform float dynamic; // 0..1 = 0; Over 0 the grays change
 
 vec4 render(vec2 st) {
     // see: http://byteblacksmith.com/improvements-to-the-canonical-one-liner-glsl-rand-for-opengl-es-2-0/

@@ -2,6 +2,7 @@
 // @category color
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Few steps for each color, always rounded down: a darker poster
 
 uniform sampler2D image;
 uniform float levels; // 1..10 = 3

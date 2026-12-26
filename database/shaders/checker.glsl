@@ -2,6 +2,7 @@
 // @category patterns
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Black and white checkerboard
 
 uniform float repeats; // 1..50 = 10
 

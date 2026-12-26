@@ -2,9 +2,10 @@
 // @category shapes
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Black and white spiral
 
-uniform float a;         // 0..10 = 1
-uniform float b;         // 0..20 = 5
+uniform float a;         // 0..10 = 1; How many arms
+uniform float b;         // 0..20 = 5; How many turns
 uniform float thickness; // 0.01..1 = 0.1
 
 vec4 render(vec2 st) {

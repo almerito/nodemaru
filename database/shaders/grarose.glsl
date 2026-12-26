@@ -2,6 +2,7 @@
 // @category color
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Replaces the brightness with a gradient from black to violet, orange and yellow
 
 uniform sampler2D image;
 uniform float amount; // 0..1 = 1

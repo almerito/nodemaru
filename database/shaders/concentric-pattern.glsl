@@ -2,6 +2,7 @@
 // @category patterns
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Soft rings which move towards the center, with finer rings over them
 
 uniform float base;     // 1..50 = 5
 uniform float octaves;  // 1..10 = 2

@@ -2,6 +2,7 @@
 // @category scenes
 // @author diatribes
 // @url https://www.shadertoy.com/user/diatribes
+// @description Flight in a tunnel of fire
 
 uniform float speed; // 0..5 = 1
 

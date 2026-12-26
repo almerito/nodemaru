@@ -2,6 +2,8 @@
 // @category scenes
 // @author diatribes
 // @url https://www.shadertoy.com/user/diatribes
+// @description Flight in a cave covered with your image
+// @help Connect an image or a video to "tex": it becomes the rock of the walls.
 
 uniform sampler2D tex;
 uniform float speed; // 0..3 = 1

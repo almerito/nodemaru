@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Faint cubes in a blue which breathes: a background
 
 uniform float speed;      // 0..3 = 1
 uniform float zoom;       // 0.5..3 = 1.5

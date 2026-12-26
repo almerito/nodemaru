@@ -125,8 +125,8 @@ const actions = {
     'help-menu': (event: MouseEvent) => {
         const { right, bottom } = (event.currentTarget as HTMLElement).getBoundingClientRect();
         openMenu(right - 200, bottom + 4, 'Help', [
-            { label: 'Guide', hint: 'F1', action: () => openGuide() }, { label: 'Shortcuts', action: () => openGuide('Shortcuts') },
-            { label: 'Write a shader', action: () => openGuide('Shaders') }, { label: 'Changelog', action: openChangelog },
+            { label: 'Guide', hint: 'F1', action: () => openGuide(catalog) }, { label: 'All the nodes', action: () => openGuide(catalog, 'Nodes') }, { label: 'Shortcuts', action: () => openGuide(catalog, 'Shortcuts') },
+            { label: 'Write a shader', action: () => openGuide(catalog, 'Shaders') }, { label: 'Changelog', action: openChangelog },
             { label: 'Credits and licence', action: () => openCredits(catalog) }
         ]);
     },
@@ -306,7 +306,7 @@ document.addEventListener('keydown', event => {
         actions[action]();
         return;
     }
-    if (key === 'f1') { event.preventDefault(); openGuide(); return; }
+    if (key === 'f1') { event.preventDefault(); openGuide(catalog); return; }
     if (event.altKey || isEditingText()) return;
     const run = ({
         a: actions.add, p: event.shiftKey ? actions.scenes : actions.toggle, r: actions.restart, f: actions.full, home: actions.fit, '/': () => { setColumn('left', true); $('palette-search').focus(); },

@@ -2,6 +2,7 @@
 // @category stylize
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description The edges get a light and a shadow, like a relief
 
 uniform sampler2D image;
 

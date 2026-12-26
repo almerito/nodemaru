@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Warm soft spheres, a fractal which moves
 
 uniform float speed;  // 0..5 = 1
 uniform float zoom;   // 0.1..3 = 1

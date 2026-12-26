@@ -2,13 +2,14 @@
 // @category textures
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Thin lines like the ones of a map, which move
 
-uniform float thresh;    // 0..1 = 0.5
+uniform float thresh;    // 0..1 = 0.5; Height of the lines
 uniform float smoothing; // 0..1 = 0.1
 uniform int octaves;     // 1..10 = 3
 uniform float scale;     // 1..50 = 5
 uniform float speed;     // 0..5 = 0.5
-uniform float stepping;  // 0..6 = 2
+uniform float stepping;  // 0..6 = 2; How much finer each octave is
 
 vec3 noiseGradient(vec3 cell) {
     vec3 p = fract(cell * vec3(0.1031, 0.1030, 0.0973));

@@ -2,6 +2,7 @@
 // @category patterns
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Wall of bricks
 
 uniform float width;  // 0.01..1 = 0.25
 uniform float height; // 0.01..1 = 0.08

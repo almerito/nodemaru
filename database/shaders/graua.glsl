@@ -2,6 +2,7 @@
 // @category color
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Replaces the brightness with a gradient from pale yellow to green and dark blue
 
 uniform sampler2D image;
 uniform float amount; // 0..1 = 1

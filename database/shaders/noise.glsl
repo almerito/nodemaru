@@ -2,6 +2,7 @@
 // @category textures
 // @author Nodemaru
 // @description Soft moving noise
+// @help Use it as an image, or to move other nodes: connect it to the map of Displace, or to the dot next to any parameter.
 
 uniform float scale;  // 0..40 = 6
 uniform float speed;  // 0..3 = 0.4

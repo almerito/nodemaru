@@ -17,6 +17,7 @@ use RuntimeException;
  *     // @category filters
  *     // @author Nodemaru
  *     // @description Soft blur
+ *     // @help How to use it. One tip for each line, and as many lines as needed.
  */
 class ShadersSeeder extends Seeder
 {
@@ -49,7 +50,11 @@ class ShadersSeeder extends Seeder
             $slug = basename($file, '.glsl');
             $content = str_replace("\r\n", "\n", File::get($file));
             preg_match_all('#^// @(\w+) (.+)$#m', $content, $matches);
-            $tags = array_combine($matches[1], array_map('trim', $matches[2]));
+            $tags = [];
+            foreach ($matches[1] as $i => $tag) {
+                $text = trim($matches[2][$i]);
+                $tags[$tag] = isset($tags[$tag]) ? $tags[$tag] . "\n" . $text : $text;
+            }
 
             if (! isset($tags['label'], $categories[$tags['category'] ?? ''])) {
                 throw new RuntimeException("$slug: missing label or unknown category");
@@ -58,6 +63,7 @@ class ShadersSeeder extends Seeder
             Shader::updateOrCreate(['slug' => $slug, 'user_id' => null], [
                 'label' => $tags['label'],
                 'description' => $tags['description'] ?? null,
+                'help' => $tags['help'] ?? null,
                 'shader_category_id' => $categories[$tags['category']],
                 'shader_author_id' => isset($tags['author']) ? $this->getAuthor($tags['author'], $tags['url'] ?? null) : null,
                 'status' => 'published',

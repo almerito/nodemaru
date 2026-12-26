@@ -2,6 +2,7 @@
 // @category stylize
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Black and white with a regular pattern of dots, like old computers
 
 uniform sampler2D image;
 

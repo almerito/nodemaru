@@ -1,8 +1,8 @@
 /** Windows: patches, own nodes, settings, account, news and help */
 import type { Patch, PatchNode } from '../engine';
 import { api, boot } from './api';
-import type { Catalog, LibraryNode } from './catalog';
-import { h, toast } from './dom';
+import { FAMILIES, type Catalog, type Family, type LibraryNode, type Spec } from './catalog';
+import { createTips, h, toast } from './dom';
 import { icon } from './icons';
 import { preferences, setPreferences, type PREFERENCES } from './preferences';
 import { FORMATS } from './recorder';
@@ -208,6 +208,7 @@ export function openSaveNode(node: PatchNode, catalog: Catalog, onSaved: (saved:
         canUpdate ? choice('Save as', 'mode', 'update', [['update', `Update "${entry.label}"`], ['new', 'A new node']]) : null,
         input('Name', 'label', { value: canUpdate ? entry.label : node.label ?? '', required: true, maxLength: 100 }),
         input('Description', 'description', { value: canUpdate ? entry.description ?? '' : '', maxLength: 255 }),
+        h('label', { class: 'field' }, h('span', {}, 'How to use', h('small', {}, 'One tip for each line')), h('textarea', { name: 'help', rows: 3, maxLength: 2000, value: canUpdate ? entry.help ?? '' : '' })),
         choice('Category', 'category', (canUpdate && entry.category) || (isSource ? 'patterns' : 'stylize'), catalog.categories.map(c => [c.name, c.label])),
         choice('Who can use it', 'status', canUpdate ? entry.status : 'private', statuses, isAdmin ? '' : 'An administrator checks the public nodes'),
         h('p', { class: 'about' }, 'Patches with private nodes work for everybody: they contain a copy of the shader.')
@@ -398,10 +399,44 @@ export function openChangelog() {
     openDialog('Changelog', [pages.element], 'wide');
 }
 
-export function openGuide(section?: string) {
+/** All the nodes, with the same texts of their properties */
+function createNodeList(catalog: Catalog): Child[] {
+    const nodes = catalog.palette.map(spec => ({
+        spec, text: [spec.label, spec.description, spec.help, spec.category, FAMILIES[spec.family].label].join(' ').toLowerCase()
+    }));
+    const drawNode = (spec: Spec) => {
+        const author = catalog.nodes.get(spec.type)?.author;
+        const hints = spec.controls.filter(c => c.hint);
+        const title = [h('b', {}, spec.label), h('span', {}, spec.description)];
+        if (!spec.help && hints.length === 0) return h('div', { class: 'node-entry' }, ...title);
+        return h('details', { class: 'node-entry' }, h('summary', {}, ...title),
+            spec.help && createTips(spec.help),
+            hints.length > 0 && h('dl', {}, ...hints.flatMap(c => [h('dt', {}, c.label), h('dd', {}, c.hint)])),
+            author && h('small', {}, `by ${author.name}`));
+    };
+    const drawFamily = (family: Family, members: Spec[]) => {
+        const groups = [{ label: '', nodes: members.filter(s => !s.category) }, ...catalog.categories.map(c => ({ label: c.label, nodes: members.filter(s => s.category === c.name) }))];
+        return h('section', { style: `--family:${FAMILIES[family].color}` }, h('h3', {}, FAMILIES[family].label, h('small', {}, FAMILIES[family].hint)),
+            ...groups.filter(g => g.nodes.length > 0).flatMap(g => [g.label && h('h4', {}, g.label), ...g.nodes.map(drawNode)]));
+    };
+
+    const list = h('div', { class: 'node-list' });
+    const search = h('input', { type: 'search', placeholder: 'Search a node', 'aria-label': 'Search a node', autocomplete: 'off', onInput: () => draw() });
+    const draw = () => {
+        const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+        const found = nodes.filter(({ text }) => words.every(word => text.includes(word))).map(n => n.spec);
+        const families = (Object.keys(FAMILIES) as Family[]).map(family => [family, found.filter(s => s.family === family)] as const).filter(([, members]) => members.length > 0);
+        list.replaceChildren(...(families.length > 0 ? families.map(([family, members]) => drawFamily(family, members)) : [h('p', { class: 'empty' }, 'No node with these words')]));
+    };
+    draw();
+    return [h('p', {}, 'What each node does. Where there is an arrow, click to read how to use it. The same text is in the properties of the node, on the right.'), search, list];
+}
+
+export function openGuide(catalog: Catalog, section?: string) {
     const template = document.getElementById('guide') as HTMLTemplateElement;
     const content = template.content.cloneNode(true) as DocumentFragment;
     const tabs = [...content.querySelectorAll('section')].map(s => [s.title, [...s.childNodes]] as [string, Child[]]);
+    tabs.splice(2, 0, ['Nodes', createNodeList(catalog)]);
     const { dialog } = openDialog('Guide', [createTabs(tabs)], 'wide');
     if (section) [...dialog.querySelectorAll<HTMLElement>('[role=tab]')].find(b => b.textContent === section)?.click();
 }

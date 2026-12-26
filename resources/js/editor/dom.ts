@@ -17,6 +17,9 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = 
     return element;
 }
 
+/** Text with one tip for each line */
+export const createTips = (text: string) => h('ul', { class: 'tips' }, ...text.split('\n').filter(line => line.trim()).map(line => h('li', {}, line.trim())));
+
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 export const escapeHtml = (text: string) => text.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);

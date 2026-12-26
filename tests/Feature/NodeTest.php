@@ -23,6 +23,9 @@ class NodeTest extends TestCase
         $this->assertGreaterThan(10, $count);
         $this->assertSame($count, Shader::count());
         $this->assertStringNotContainsString('@label', Shader::firstWhere('slug', 'blur')->code);
+        $this->assertSame(0, Shader::whereNull('description')->count());
+        // Each @help line is a tip
+        $this->assertCount(3, explode("\n", Shader::firstWhere('slug', 'dot-wave')->help));
     }
 
     public function test_private_nodes_are_only_listed_to_their_owner(): void
@@ -77,7 +80,7 @@ class NodeTest extends TestCase
         $this->assertSame('blur-2', $slug); // The name of a public node cannot be taken
         $this->assertSame('layers-2', $this->postJson('/nodes', ['label' => 'Layers'] + $node)->json('node.slug'));
 
-        $this->putJson("/nodes/$slug", ['label' => 'Soft'] + $node)->assertOk()->assertJsonPath('node.label', 'Soft');
+        $this->putJson("/nodes/$slug", ['label' => 'Soft', 'help' => 'Try it'] + $node)->assertOk()->assertJsonPath('node.label', 'Soft')->assertJsonPath('node.help', 'Try it');
         $this->putJson('/nodes/blur', $node)->assertForbidden();
         $this->actingAs($other)->deleteJson("/nodes/$slug")->assertForbidden();
 

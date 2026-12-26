@@ -1,6 +1,8 @@
 // @label Cone Oblique Map (Height)
 // @category maps
 // @author Yoni Maltsman
+// @description Bends the image following the formula of an oblique cone, with the colors of a second image
+// @help Connect the image to bend to "image", and the one which bends it to "map". A Gradient gives wide curves, Noise a liquid.
 
 uniform sampler2D image;
 uniform sampler2D map;

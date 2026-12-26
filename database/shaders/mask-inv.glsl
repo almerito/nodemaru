@@ -2,6 +2,9 @@
 // @category mix
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Hides the image where the mask is white
+// @help Connect the image to "image" and a black and white picture to "mask": Shape, Gradient, Noise.
+// @help To show the image where the mask is white, use the mask of a layer in Layers.
 
 uniform sampler2D image;
 uniform sampler2D mask;

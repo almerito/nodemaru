@@ -2,6 +2,9 @@
 // @category mix
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Like Color Cross, but the brightness of the second image does not matter
+// @help Connect two images with different colors. With two gray images it is black.
+// @help With Amount at 0 only the first one is left.
 
 uniform sampler2D image;
 uniform sampler2D second;

@@ -19,6 +19,7 @@ class ShaderRequest extends FormRequest
             'slug' => ['required', 'max:100', 'regex:/^[a-z][a-z0-9-]*$/', Rule::unique('shaders', 'slug')->ignore($this->route('id') ?? $this->input('id'))],
             'label' => 'required|max:100',
             'description' => 'nullable|max:255',
+            'help' => 'nullable|string|max:2000',
             'shader_category_id' => 'required|exists:shader_categories,id',
             'shader_author_id' => 'nullable|exists:shader_authors,id',
             'status' => ['required', Rule::in(Shader::STATUSES)],

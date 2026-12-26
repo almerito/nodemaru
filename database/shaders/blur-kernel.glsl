@@ -2,6 +2,7 @@
 // @category stylize
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Very light blur, one pixel wide
 
 uniform sampler2D image;
 

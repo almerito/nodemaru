@@ -2,9 +2,10 @@
 // @category textures
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Soft moving noise in gray
 
 uniform float scale;  // 1..100 = 10
-uniform float offset; // 0..1 = 0.1
+uniform float offset; // 0..1 = 0.1; Speed
 
 vec3 noiseGradient(vec3 cell) {
     vec3 p = fract(cell * vec3(0.1031, 0.1030, 0.0973));

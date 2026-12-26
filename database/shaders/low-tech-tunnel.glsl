@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Quiet blue fog with a slow light: a background
 
 uniform float speed;  // 0..3 = 1
 uniform float radius; // 0.5..5 = 2

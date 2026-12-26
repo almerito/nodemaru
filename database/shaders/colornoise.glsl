@@ -2,9 +2,10 @@
 // @category textures
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Squares with random colors
 
-uniform float size;    // 1..100 = 10
-uniform float dynamic; // 0..1 = 0
+uniform float size;    // 1..100 = 10; Pixels
+uniform float dynamic; // 0..1 = 0; Over 0 the colors change
 
 vec4 render(vec2 st) {
     highp float rr;

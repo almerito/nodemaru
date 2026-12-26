@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Neon lines which wave
 
 uniform float speed; // 0..3 = 1
 uniform float lines; // 1..20 = 10

@@ -45,7 +45,8 @@ class ShaderCrudController extends CrudController
         CRUD::field('shader_category_id')->type('select')->label('Category')->entity('category')->attribute('label')->model(\App\Models\ShaderCategory::class)->wrapper($third);
         CRUD::field('shader_author_id')->type('select')->label('Author')->entity('author')->attribute('name')->model(\App\Models\ShaderAuthor::class)->wrapper($third);
         CRUD::field('order')->type('number')->default(0)->wrapper($third);
-        CRUD::field('description')->type('text');
+        CRUD::field('description')->type('text')->hint('What it does, in one sentence');
+        CRUD::field('help')->type('textarea')->label('How to use')->attributes(['rows' => 4])->hint('One tip for each line: what to connect, good values, an idea');
         CRUD::field('code')->type('textarea')
             ->attributes(['rows' => 28, 'spellcheck' => 'false', 'style' => 'font-family: monospace; white-space: pre; tab-size: 4;'])
             ->default("uniform sampler2D image;\nuniform float amount; // 0..1 = 0.5\n\nvec4 render(vec2 uv) {\n    return texture(image, uv) * amount;\n}\n")

@@ -42,6 +42,8 @@ export interface LibraryNode {
     slug: string;
     label: string;
     description: string | null;
+    /** One tip for each line */
+    help: string | null;
     category: string;
     author: { name: string; url: string | null } | null;
     is_mine: boolean;
@@ -55,6 +57,8 @@ export interface Spec {
     family: Family;
     category?: string;
     description?: string;
+    /** How to use it: one tip for each line */
+    help?: string;
     inputs: Port[];
     outputs: Port[];
     controls: Control[];
@@ -100,15 +104,29 @@ vec4 render(vec2 uv) {
 export const BUILTIN: Record<string, Omit<Spec, 'type'>> = {
     media: {
         label: 'Media', family: 'source', description: 'Image, video, camera or screen',
+        help: [
+            'Choose a file, a link, a camera, or a screen or window of the computer.',
+            'Files stay in this browser. To share the patch, put them on a website and use their link.'
+        ].join('\n'),
         inputs: [], outputs: OUT,
         controls: [options('fit', 'Fit', ['stretch', 'contain', 'cover'], 'cover')]
     },
     layers: {
         label: 'Layers', family: 'mix', description: 'Many images, one over the other. The first one is on top, like in an image editor.',
+        help: [
+            'Connect each image to "add". Drag the rows to change the order: the first one is on top.',
+            'Each layer has its blend mode and its opacity. Click its name for position, size and mask.',
+            'To see what is under it, the upper image must have transparent parts, a blend mode, or less opacity.'
+        ].join('\n'),
         inputs: [], outputs: OUT, controls: []
     },
     route: {
         label: 'Route', family: 'mix', description: 'Sends the image to one of two chains. The closed one is not computed.',
+        help: [
+            'Connect the image on the left, a value on the top, and an effect to each side. Then join the two sides with Layers.',
+            'For example, with the bass of an Audio node in Value the strong beats take another way.',
+            'If it changes too often, raise Tolerance or Minimum time. With Fade the change is soft.'
+        ].join('\n'),
         inputs: [image('image'), data('value', 'value', 'top'), data('threshold', 'threshold', 'top')],
         outputs: [image('true', 'true'), image('false', 'false')],
         controls: [
@@ -121,6 +139,10 @@ export const BUILTIN: Record<string, Omit<Spec, 'type'>> = {
     },
     switch: {
         label: 'Switch', family: 'mix', description: 'One of many images, chosen by a number',
+        help: [
+            'Connect the images to "add" and choose one with Index.',
+            'To change image in time, connect to Index a Sequence with the values 0, 1, 2, in beats.'
+        ].join('\n'),
         inputs: [], outputs: OUT,
         controls: [
             float('index', 'Index', 0, 0, 8, { type: 'int', hint: '0 is the first image. After the last one it starts again.' }),
@@ -129,6 +151,11 @@ export const BUILTIN: Record<string, Omit<Spec, 'type'>> = {
     },
     output: {
         label: 'Output', family: 'output', description: 'On the screen. Many outputs can share it or overlap.',
+        help: [
+            'Everything that you want to see has to reach an output.',
+            'Two outputs with Width 50 share the screen: the second one has Left 50.',
+            'If the patch is slow, lower Resolution.'
+        ].join('\n'),
         inputs: [image('image')], outputs: [],
         controls: [
             float('x', 'Left %', 0, -100, 100), float('y', 'Top %', 0, -100, 100),
@@ -140,9 +167,20 @@ export const BUILTIN: Record<string, Omit<Spec, 'type'>> = {
             { key: 'visible', label: 'Visible', type: 'bool', default: true }
         ]
     },
-    number: { label: 'Number', family: 'data', description: 'A constant value', inputs: [], outputs: VALUE, controls: [float('value', 'Value', 0.5, 0, 1, { port: false })] },
+    number: {
+        label: 'Number', family: 'data', description: 'A constant value',
+        help: [
+            'Connect it to many parameters to change them all together. Each cable has its own × and +.'
+        ].join('\n'),
+        inputs: [], outputs: VALUE, controls: [float('value', 'Value', 0.5, 0, 1, { port: false })]
+    },
     lfo: {
         label: 'LFO', family: 'data', description: 'A value which moves by itself',
+        help: [
+            'Connect it to any parameter: drop the cable on a node and choose which one.',
+            '"sine" goes back and forth, "saw" starts again from the beginning: use it for turns and loops.',
+            'With the time in beats it follows the BPM of the patch.'
+        ].join('\n'),
         inputs: [], outputs: VALUE,
         controls: [
             options('shape', 'Shape', ['sine', 'triangle', 'saw', 'square', 'steps', 'random']), UNIT, float('period', 'Period', 1, 0.05, 32),
@@ -152,19 +190,41 @@ export const BUILTIN: Record<string, Omit<Spec, 'type'>> = {
     },
     sequence: {
         label: 'Sequence', family: 'data', description: 'A list of values, one after the other',
+        help: [
+            'Write the values separated by commas, for example 0, 45, 15, 90 for a rotation.',
+            'Glide at 0 jumps from one value to the next, at 1 it never stops.',
+            'Its values can also choose an image in Switch.'
+        ].join('\n'),
         inputs: [], outputs: VALUE,
         controls: [
             { key: 'values', label: 'Values', type: 'list', default: [0, 0.5, 1], hint: 'Numbers separated by commas' },
             UNIT, float('period', 'Step', 1, 0.05, 32), float('glide', 'Glide', 0, 0, 1, { hint: 'How much of each step is used to reach the next value' })
         ]
     },
-    math: { label: 'Math', family: 'data', description: 'Joins any number of values', inputs: [], outputs: VALUE, controls: [options('operation', 'Operation', MATH_OPERATIONS)] },
+    math: {
+        label: 'Math', family: 'data', description: 'Joins any number of values',
+        help: [
+            'Connect the values to "add", or write a constant with "Add a value".',
+            '"add" joins two movements, "multiply" lets one control how strong the other is, "invert" turns 0 to 1 into 1 to 0.',
+            'For a simple × or + you do not need it: they are next to each connected parameter.'
+        ].join('\n'),
+        inputs: [], outputs: VALUE, controls: [options('operation', 'Operation', MATH_OPERATIONS)]
+    },
     smooth: {
         label: 'Smooth', family: 'data', description: 'Follows a value without jumps',
+        help: [
+            'Put it between a nervous value, like the kick of an Audio node, and the parameter.',
+            'Time is how slowly it follows: 0.1 is quick, 1 is very soft.'
+        ].join('\n'),
         inputs: [data('value', 'value')], outputs: VALUE, controls: [float('value', 'Value', 0, 0, 1), float('time', 'Time', 0.2, 0, 5, { hint: 'Seconds' })]
     },
     condition: {
         label: 'If Then Else', family: 'data', description: 'Two values: one if the condition is true, the other if it is not',
+        help: [
+            'Connect a value to "value": over the threshold you get Then, under it Else.',
+            'Then and Else can be driven too. Put a Smooth after it to change without jumps.',
+            'To choose between two images, use Route.'
+        ].join('\n'),
         inputs: [data('value', 'value'), data('threshold', 'threshold'), data('ifTrue', 'then'), data('ifFalse', 'else')], outputs: VALUE,
         controls: [
             float('value', 'If', 0, 0, 1), options('operator', 'Is', OPERATORS), float('threshold', 'Threshold', 0.5, 0, 1),
@@ -174,6 +234,11 @@ export const BUILTIN: Record<string, Omit<Spec, 'type'>> = {
     },
     audio: {
         label: 'Audio', family: 'data', description: 'Levels of a microphone, a device or a file, and its spectrum as an image',
+        help: [
+            'Choose a microphone, a device or a file, then connect a port to a parameter: "bass" to a size, "kick" to a jump.',
+            '"spectrum" is an image: it goes to the nodes of the category "Audio spectrum".',
+            'If the values are nervous, raise Smoothing or put a Smooth after it.'
+        ].join('\n'),
         inputs: [], outputs: [
             ...['level', 'bass', 'mid', 'high', 'kick', 'brightness'].map(id => data(id, id)), image('spectrum', 'spectrum')
         ],
@@ -184,6 +249,11 @@ export const BUILTIN: Record<string, Omit<Spec, 'type'>> = {
     },
     midi: {
         label: 'MIDI', family: 'data', description: 'Notes and controls of a MIDI device',
+        help: [
+            'Press "Learn" and move a control of your device.',
+            'From and To are the values at the two ends of the control.',
+            '"gate" is 1 while a note is pressed.'
+        ].join('\n'),
         inputs: [], outputs: [data('value', 'value'), data('gate', 'gate')],
         controls: [
             options('message', 'Read', ['control', 'note', 'velocity', 'pitch', 'pressure', 'program'], 'control'),
@@ -192,7 +262,13 @@ export const BUILTIN: Record<string, Omit<Spec, 'type'>> = {
             float('min', 'From', 0, -10, 10, { port: false }), float('max', 'To', 1, -10, 10, { port: false })
         ]
     },
-    mouse: { label: 'Mouse', family: 'data', description: 'Position on the preview (0..1) and button', inputs: [], outputs: [data('x', 'x'), data('y', 'y'), data('pressed', 'pressed')], controls: [] }
+    mouse: {
+        label: 'Mouse', family: 'data', description: 'Position on the preview (0..1) and button',
+        help: [
+            'Connect "x" and "y" to the position of a node, and move the mouse over the preview.'
+        ].join('\n'),
+        inputs: [], outputs: [data('x', 'x'), data('y', 'y'), data('pressed', 'pressed')], controls: []
+    }
 };
 
 /** "colorShift" => "Color shift" */
@@ -202,8 +278,8 @@ const toLabel = (name: string) => {
 };
 
 function getControls({ params }: ShaderDefinition): Control[] {
-    return params.map(({ key, type, default: value, min, max, options: list, color }) => {
-        const base = { key, label: toLabel(key), default: value, min, max };
+    return params.map(({ key, type, default: value, min, max, options: list, color, hint }) => {
+        const base = { key, label: toLabel(key), default: value, min, max, hint };
         if (list) return { ...base, type: 'options', options: list, port: true, default: list[Number(value)] };
         if (color) return { ...base, type: 'color', port: true };
         if (Array.isArray(value)) return { ...base, type: 'vector', port: true };
@@ -277,7 +353,7 @@ export class Catalog {
             };
         }
         return {
-            type, code, label: entry?.label ?? 'Custom shader', category: entry?.category, description: entry?.description ?? undefined,
+            type, code, label: entry?.label ?? 'Custom shader', category: entry?.category, description: entry?.description ?? undefined, help: entry?.help ?? undefined,
             outputs: OUT, ...this.parse(code)
         };
     }

@@ -2,6 +2,7 @@
 // @category curves
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Tiles which light up in many colors
 
 uniform float tiles; // 1..20 = 5
 uniform float scale; // 1..20 = 5

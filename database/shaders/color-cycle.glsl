@@ -2,11 +2,13 @@
 // @category color
 // @author Nodemaru
 // @description Turns the brightness into moving colors
+// @help Start from a gray image, like Noise or U-Sine: each gray becomes a color.
+// @help Phase moves the three channels: change it to choose the colors.
 
 uniform sampler2D image;
-uniform float cycles; // 0..10 = 1
+uniform float cycles; // 0..10 = 1; How many times the colors start again from black to white
 uniform float speed;  // -3..3 = 0.2
-uniform vec3 phase;   // 0..1 = 0, 0.33, 0.67
+uniform vec3 phase;   // 0..1 = 0, 0.33, 0.67; Moves red, green and blue
 uniform float amount; // 0..1 = 1
 
 vec4 render(vec2 uv) {

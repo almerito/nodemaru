@@ -2,6 +2,7 @@
 // @category colors
 // @author Nodemaru
 // @description Two colors, straight or circular
+// @help Good as a background in Layers, as a mask, or before Color Cycle.
 
 uniform vec4 from;    // = #1a2a6c
 uniform vec4 to;      // = #fdbb2d

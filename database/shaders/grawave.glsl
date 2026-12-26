@@ -2,6 +2,7 @@
 // @category color
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Replaces the brightness with waves of color: near grays become very different
 
 uniform sampler2D image;
 uniform float amount; // 0..1 = 1

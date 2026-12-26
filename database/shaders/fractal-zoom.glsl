@@ -2,6 +2,7 @@
 // @category scenes
 // @author kishimisu
 // @url https://www.shadertoy.com/user/kishimisu
+// @description Neon lines which repeat inside themselves
 
 uniform float speed;      // 0..2 = 0.4
 uniform float scale;      // 1.1..3 = 1.5

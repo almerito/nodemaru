@@ -79,6 +79,7 @@ class NodeController extends Controller
         $data = $request->validate([
             'label' => 'required|string|max:100',
             'description' => 'nullable|string|max:255',
+            'help' => 'nullable|string|max:2000',
             'category' => ['required', Rule::exists('shader_categories', 'name')->where('is_active', true)],
             'status' => ['required', Rule::in($statuses)],
             'code' => ['required', 'string', 'max:200000', 'regex:/\bvec4\s+render\s*\(/'],
@@ -106,6 +107,7 @@ class NodeController extends Controller
             'slug' => $shader->slug,
             'label' => $shader->label,
             'description' => $shader->description,
+            'help' => $shader->help,
             'category' => $shader->category->name,
             'author' => $shader->author?->only('name', 'url'),
             'is_mine' => $request->user() !== null && (int) $shader->user_id === (int) $request->user()->id,

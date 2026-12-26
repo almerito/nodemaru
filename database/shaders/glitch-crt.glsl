@@ -2,6 +2,7 @@
 // @category stylize
 // @author piyushslayer
 // @url https://www.shadertoy.com/user/piyushslayer
+// @description Old television: lines, split colors and dark corners
 
 uniform sampler2D image;
 uniform float amount;    // 0..1 = 0.5

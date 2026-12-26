@@ -2,6 +2,8 @@
 // @category geometry
 // @author Nodemaru
 // @description Move, scale and rotate
+// @help To zoom with the music connect the bass of an Audio node to Scale, for example × 0.5 + 1.
+// @help For a turn in time, connect to Rotation an LFO "saw" from 0 to 360, in beats.
 
 uniform sampler2D image;
 uniform vec2 position; // -1..1 = 0, 0

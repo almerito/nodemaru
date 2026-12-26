@@ -2,6 +2,7 @@
 // @category stylize
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description The image drawn with characters, from the dot to the full block
 
 uniform sampler2D image;
 uniform float cellSize;       // 4..32 = 8

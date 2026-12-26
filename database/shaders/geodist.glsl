@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Black and orange pattern pulled towards the center, with blue lines
 
 uniform float speed;     // 0..5 = 1
 uniform float intensity; // 0..3 = 1

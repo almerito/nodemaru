@@ -2,6 +2,7 @@
 // @category geometry
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Folds the image in four and turns it inside out
 
 uniform sampler2D image;
 uniform float amount; // 0..5 = 0.5

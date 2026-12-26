@@ -2,9 +2,10 @@
 // @category curves
 // @author Yoni Maltsman
 // @url https://github.com/ymaltsman/Hydra-FCS
+// @description Field of the devil’s curve, which moves
 
-uniform float freq; // 0..3 = 1
-uniform float wrap; // 0..12 = 4
+uniform float freq; // 0..3 = 1; Speed
+uniform float wrap; // 0..12 = 4; Distance before the grays start again
 uniform float k;    // 0..3 = 1
 uniform float a;    // 0..9 = 3
 

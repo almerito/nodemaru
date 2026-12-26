@@ -2,6 +2,7 @@
 // @category color
 // @author Nodemaru
 // @description Gain and offset of red, green and blue, or a single channel
+// @help With a single channel you get a gray image: useful as a mask or as a map.
 
 uniform sampler2D image;
 uniform int show;     // all | red | green | blue | alpha = all

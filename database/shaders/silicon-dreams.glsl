@@ -2,6 +2,7 @@
 // @category scenes
 // @author mrange
 // @url https://www.shadertoy.com/user/mrange
+// @description Violet landscape at dusk, with clouds and towers
 
 uniform float speed;      // 0..3 = 1
 uniform float zoom;       // 0.1..3 = 1

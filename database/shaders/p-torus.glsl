@@ -2,8 +2,9 @@
 // @category curves
 // @author Yoni Maltsman
 // @url https://github.com/ymaltsman/Hydra-FCS
+// @description Formula of a torus painted as moving colors: rows of bricks and bubbles
 
-uniform float freq; // 0..3 = 1
+uniform float freq; // 0..3 = 1; Speed
 uniform float a;    // 0..3 = 1
 uniform float c;    // 0..1.5 = 0.5
 

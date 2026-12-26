@@ -2,6 +2,7 @@
 // @category scenes
 // @author diatribes
 // @url https://www.shadertoy.com/user/diatribes
+// @description Flight in a bright fractal cave
 
 uniform float speed; // 0..5 = 1
 uniform float ratio; // 0.1..3 = 1

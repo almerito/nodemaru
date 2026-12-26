@@ -219,6 +219,24 @@ aside { grid-area: side; display: flex; flex-direction: column; background: var(
 .node-title small { flex: none; }
 .problem:empty { display: none; }
 .problem { padding: 6px 10px; border-radius: 6px; background: #35202a; color: #ffb3c1; }
+/* How to use a node */
+.tips { margin: 0; padding-left: 17px; display: grid; gap: 4px; color: #b9c0ce; }
+.help > summary { padding: 3px 0; color: var(--dim); }
+.help > summary::before { content: "›"; width: 8px; transition: transform .1s; }
+.help[open] > summary::before { transform: rotate(90deg); }
+.help > summary:hover { background: none; color: var(--text); }
+.has-hint { text-decoration: underline dotted #ffffff40; text-underline-offset: 3px; cursor: help; }
+.node-list h3 { margin: 18px 0 4px; padding-left: 8px; border-left: 3px solid var(--family); }
+.node-list h3 small { margin-left: 8px; font-weight: 400; }
+.node-list h4 { margin: 12px 8px 2px; font-size: 12px; color: var(--dim); }
+.node-entry > summary, div.node-entry { display: grid; grid-template-columns: 170px 1fr 10px; gap: 12px; padding: 4px 8px; border-radius: 5px; }
+.node-entry > summary::after { content: "›"; color: var(--dim); }
+.node-entry[open] > summary::after { transform: rotate(90deg); }
+.node-entry span { color: #b9c0ce; }
+.node-entry > :is(ul, dl, small) { display: block; margin: 6px 8px 8px 190px; }
+.node-entry > dl { display: grid; }
+.tabs [role=tabpanel] > p + input { margin-top: 10px; }
+
 .group { display: flex; flex-direction: column; gap: 7px; }
 .group + .group, .buttons + .group { padding-top: 12px; border-top: 1px solid var(--line); }
 .group h3 { font-size: 12px; font-weight: 600; color: var(--dim); }
@@ -328,6 +346,10 @@ dialog td { padding: 5px 20px 5px 0; }
     body { --left: 170px; --right: 300px; }
 }
 @media (max-width: 760px) {
+    .node-entry > summary, div.node-entry { grid-template-columns: 1fr 10px; gap: 0 8px; }
+    .node-entry span { grid-row: 2; }
+    .node-entry > :is(ul, dl, small) { margin-left: 8px; }
+    .node-entry > dl { grid-template-columns: 90px 1fr; }
     body { grid: "top" 46px "side" auto "main" minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; }
     #account-name, #top > img, #patch-state, [data-action=arrange], [data-action=redo] { display: none; }
     #top { gap: 2px; padding: 0 4px; }

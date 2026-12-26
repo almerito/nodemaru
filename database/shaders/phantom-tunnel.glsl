@@ -2,6 +2,7 @@
 // @category scenes
 // @author kasari39
 // @url https://www.shadertoy.com/user/kasari39
+// @description Tunnel of ice with mirrored walls
 
 uniform float speed;      // 0..5 = 1
 uniform float intensity;  // 0.1..3 = 1

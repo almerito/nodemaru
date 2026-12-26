@@ -2,6 +2,9 @@
 // @category audio
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Thin bars around a circle, one for each band of the sound
+// @help Connect to it the last port of an Audio node, "spectrum".
+// @help Without a sound it is almost empty. If the bars are low, raise Gain in the Audio node.
 
 uniform sampler2D spectrum;
 uniform float radius;      // 0.2..1.5 = 0.75

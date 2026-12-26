@@ -7,7 +7,7 @@
             <li>Leave it selected and click an effect: it is added after it, already connected.</li>
             <li>Click <b>Output</b>, in the last section of the list.</li>
         </ol>
-        <p>The preview is always live. Drag a cable to an empty place to choose what comes next. Keep the mouse on a node of the list to see what it does.</p>
+        <p>The preview is always live. Drag a cable to an empty place to choose what comes next. Keep the mouse on a node of the list to see what it does. Select a node and open "How to use", in its properties, for some advice.</p>
         <dl>
             <dt>Sources</dt><dd>They create an image: patterns, shapes, 3D scenes, files, camera, screen.</dd>
             <dt>Effects</dt><dd>They change the image they receive.</dd>
@@ -53,7 +53,7 @@
     <section title="Shaders">
         <p>Every node of the library is a small shader, and you can change it: select it and press <kbd>E</kbd>. The change only belongs to your patch. Add a <b>Custom source</b> or a <b>Custom effect</b> to start a new one.</p>
         <pre>uniform sampler2D image;       // an input: with it the node is an effect
-uniform float amount;          // 0..1 = 0.2
+uniform float amount;          // 0..1 = 0.2; How strong the tint is
 uniform int copies;            // 1..12 = 4
 uniform bool invert;           // = false
 uniform vec2 center;           // 0..1 = 0.5, 0.5
@@ -65,7 +65,7 @@ vec4 render(vec2 uv) {
     return vec4(mix(color.rgb, tint, amount), color.a);
 }</pre>
         <ul>
-            <li>Each <code>uniform</code> is a control. The comment gives its range, its default or its options.</li>
+            <li>Each <code>uniform</code> is a control. The comment gives its range, its default or its options, and after a <code>;</code> what it does.</li>
             <li><code>uv</code> goes from 0 to 1, from the bottom left corner.</li>
             <li>Always available: <code>time</code>, <code>delta</code>, <code>bpm</code>, <code>resolution</code>, <code>aspect</code>.</li>
             <li><code>uniform sampler2D previous;</code> is the last frame of the same node.</li>

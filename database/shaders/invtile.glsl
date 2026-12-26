@@ -2,6 +2,7 @@
 // @category geometry
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Four mirrored copies, stretched as the amount grows
 
 uniform sampler2D image;
 uniform float amount; // 0..10 = 1

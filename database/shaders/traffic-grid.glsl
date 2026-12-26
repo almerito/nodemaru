@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Many colored dots which move on a grid
 
 uniform float speed;   // 0..3 = 1
 uniform float density; // 0.1..3 = 1

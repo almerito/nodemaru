@@ -2,9 +2,10 @@
 // @category curves
 // @author Yoni Maltsman
 // @url https://github.com/ymaltsman/Hydra-FCS
+// @description Four soft petals which grow and wrap
 
-uniform float freq; // 0..3 = 1
-uniform float wrap; // 0..3 = 1
+uniform float freq; // 0..3 = 1; Speed
+uniform float wrap; // 0..3 = 1; Distance before the grays start again
 uniform float amp;  // 0..3 = 1
 
 vec4 render(vec2 st) {

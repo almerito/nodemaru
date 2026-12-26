@@ -2,6 +2,7 @@
 // @category scenes
 // @author Farbs
 // @url https://www.shadertoy.com/user/Farbs
+// @description Flight between sand rocks
 
 uniform float speed;     // 0..5 = 1
 uniform float fov;       // 0.1..3 = 1.25

@@ -6,6 +6,7 @@
  *     uniform float amount;  // 0..1 = 0.3  slider
  *     uniform vec3 tint;     // = #ff8800   color
  *     uniform int mode;      // soft | hard = hard
+ *     uniform float speed;   // 0..5 = 1; Turns per second    after ";" what it does
  *
  *     vec4 render(vec2 uv) { ... }          uv: 0..1 from the bottom left, result: straight alpha
  *
@@ -65,12 +66,14 @@ function parseColor(text: string): number[] | null {
 
 const SIZE: Record<string, number> = { vec2: 2, vec3: 3, vec4: 4 };
 
-/** "0..1 = 0.3", "= #ff8800", "soft | hard = hard", "= 0.5, 0.5" */
-function parseParam(type: ParamType, name: string, note: string, line: number): ParamDef {
+/** "0..1 = 0.3", "= #ff8800", "soft | hard = hard", "= 0.5, 0.5", and after a ";" its explanation */
+function parseParam(type: ParamType, name: string, comment: string, line: number): ParamDef {
+    const [, note, hint] = /^([^;]*);?(.*)$/.exec(comment)!;
     const at = note.lastIndexOf('=');
     const definition = (at < 0 ? note : note.slice(0, at)).trim();
     const text = at < 0 ? '' : note.slice(at + 1).trim();
     const param: ParamDef = { name, key: name, type, default: 0 };
+    if (hint.trim()) param.hint = hint.trim();
 
     const range = /(-?[\d.]+)\s*\.\.\s*(-?[\d.]+)/.exec(definition.replace(/(\d)\.\.(?=[\d-.])/g, '$1 .. '));
     if (range) [param.min, param.max] = [Number(range[1]), Number(range[2])];

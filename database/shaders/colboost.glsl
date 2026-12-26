@@ -2,6 +2,7 @@
 // @category mix
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Same colors with full brightness, also in the dark parts
 
 uniform sampler2D image;
 uniform sampler2D second;

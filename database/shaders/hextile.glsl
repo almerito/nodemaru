@@ -2,6 +2,7 @@
 // @category patterns
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Hexagons in four grays
 
 uniform float tiles; // 1..50 = 10
 

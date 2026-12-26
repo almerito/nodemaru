@@ -2,10 +2,12 @@
 // @category stylize
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description One step of a vertical pixel sort: bright pixels change place with the next ones
+// @help It makes a single step at each frame: alone, it changes the image very little.
 
 uniform sampler2D image;
-uniform float threshold; // 0..1 = 0.2
-uniform int frame;       // 0..100 = 0
+uniform float threshold; // 0..1 = 0.2; Darker pixels stay in their place
+uniform int frame;       // 0..100 = 0; Even and odd numbers move different pixels
 uniform float dirX;      // -1..1 = 0
 uniform float dirY;      // -1..1 = 1
 

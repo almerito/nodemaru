@@ -2,6 +2,7 @@
 // @category stylize
 // @author flockaroo
 // @url https://www.shadertoy.com/user/flockaroo
+// @description Colored pencil drawing on squared paper
 
 uniform sampler2D image;
 uniform float intensity; // 0..3 = 1

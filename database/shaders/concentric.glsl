@@ -2,6 +2,7 @@
 // @category patterns
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Still rings around a point
 
 uniform float scale;   // 1..500 = 100
 uniform float centerX; // 0..1 = 0.5

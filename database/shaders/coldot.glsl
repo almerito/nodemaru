@@ -2,6 +2,8 @@
 // @category mix
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Products of the channels of two images: bright where both are bright
+// @help Connect two images. With Amount at 0 only the first one is left.
 
 uniform sampler2D image;
 uniform sampler2D second;

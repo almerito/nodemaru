@@ -2,6 +2,7 @@
 // @category color
 // @author Nodemaru
 // @description Light parts stay, dark parts become transparent
+// @help Put it over another image with Layers, or before Trails to keep only the brightest parts.
 
 uniform sampler2D image;
 uniform float level;    // 0..1 = 0.5

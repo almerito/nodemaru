@@ -2,10 +2,11 @@
 // @category patterns
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description One vertical line with sharp edges
 
-uniform float edge;    // 0..1 = 0.5
+uniform float edge;    // 0..1 = 0.5; Position
 uniform float width;   // 0..0.5 = 0.05
-uniform float epsilon; // 0.0001..0.01 = 0.001
+uniform float epsilon; // 0.0001..0.01 = 0.001; Softness of the edges
 
 vec4 render(vec2 st) {
     float ea = abs(epsilon);

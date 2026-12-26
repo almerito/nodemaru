@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Rings of fire in the fog
 
 uniform float speed;   // 0..3 = 1
 uniform float glow;    // 0..2 = 1

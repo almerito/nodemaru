@@ -2,6 +2,7 @@
 // @category stylize
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Dark parts grow by one pixel
 
 uniform sampler2D image;
 

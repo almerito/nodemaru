@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Spiral of colored dust which goes to the center
 
 uniform float speed; // 0..3 = 1
 uniform float scale; // 0.5..5 = 2

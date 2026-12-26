@@ -2,6 +2,7 @@
 // @category color
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description The brown of old photographs
 
 uniform sampler2D image;
 uniform float amount; // 0..1 = 1

@@ -2,6 +2,7 @@
 // @category patterns
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Thin bright lines folded like silk
 
 uniform float speed;     // 0..3 = 1
 uniform float depth;     // 0.5..3 = 1

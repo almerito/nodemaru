@@ -116,6 +116,8 @@ export interface ParamDef {
     max?: number;
     options?: string[];
     color?: boolean;
+    /** What it does, for the editor */
+    hint?: string;
 }
 
 /** How a shader reads an image: decides if the previous node can be part of the same program */

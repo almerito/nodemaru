@@ -2,6 +2,7 @@
 // @category color
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description A little more red and less blue: a warmer image
 
 uniform sampler2D image;
 uniform float amount; // 0..1 = 0.2

@@ -2,6 +2,7 @@
 // @category curves
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Soft clouds in near colors
 
 uniform float base;  // 0..1 = 0
 uniform float range; // 0..1 = 0.1

@@ -2,6 +2,7 @@
 // @category stylize
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Broken blocks with a trail of split colors
 
 uniform sampler2D image;
 uniform float glitchAmount; // 0..1 = 0.1

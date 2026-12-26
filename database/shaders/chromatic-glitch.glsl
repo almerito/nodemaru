@@ -2,6 +2,7 @@
 // @category stylize
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Broken blocks with red and blue moved apart
 
 uniform sampler2D image;
 uniform float intensity; // 0..1 = 0.1

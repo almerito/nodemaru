@@ -2,6 +2,7 @@
 // @category geometry
 // @author Nodemaru
 // @description Moves the image without end
+// @help The image comes back from the other side. With an LFO on Offset it follows the beat, with both speeds at 0.
 
 uniform sampler2D image;
 uniform vec2 offset;   // -1..1 = 0, 0

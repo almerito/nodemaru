@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Pink fractal ball which turns in the dark
 
 uniform float speed;      // 0..3 = 1
 uniform float zoom;       // 0.1..2 = 1

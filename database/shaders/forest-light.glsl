@@ -2,6 +2,9 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Rays of sun through the leaves
+// @help Pos X and Pos Y are the place of the sun: connect them to the mouse or to a slow LFO.
+// @help Put it over another image with Layers and the blend mode "screen".
 
 uniform float posX;        // 0..1 = 0.5
 uniform float posY;        // 0..1 = 1

@@ -2,6 +2,7 @@
 // @category stylize
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Areas with the same brightness change color all of a sudden
 
 uniform sampler2D image;
 uniform float intensity; // 0..1 = 0.5

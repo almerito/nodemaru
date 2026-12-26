@@ -2,6 +2,7 @@
 // @category patterns
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Rings, black or white
 
 uniform float frequency; // 1..100 = 10
 uniform float speed;     // 0..2 = 0.1

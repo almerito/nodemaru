@@ -2,10 +2,11 @@
 // @category textures
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Clouds in gray, with fine detail
 
 uniform float scale;   // 1..100 = 10
-uniform float offset;  // 0..1 = 0.1
-uniform float octaves; // 1..10 = 3
+uniform float offset;  // 0..1 = 0.1; Speed
+uniform float octaves; // 1..10 = 3; Finer detail
 
 vec3 noiseGradient(vec3 cell) {
     vec3 p = fract(cell * vec3(0.1031, 0.1030, 0.0973));

@@ -29,7 +29,7 @@ describe('shader', () => {
             uniform sampler2D image;
             uniform sampler2D previous;
             uniform float amount; // -1..2.5 = 0.3
-            uniform vec3 tint; // = #ff8000
+            uniform vec3 tint; // = #ff8000; Color = of the light
             uniform vec2 center; // 0..1 = 0.5
             uniform int mode; // soft | hard = hard
             uniform bool on; // = true
@@ -37,6 +37,7 @@ describe('shader', () => {
             vec4 render(vec2 p) { return texture(image, p); }`);
         expect(images).toEqual([{ name: 'image', key: 'image', sampling: 'same' }]);
         expect(usesPrevious).toBe(true);
+        expect(params.map(p => p.hint)).toEqual([undefined, 'Color = of the light', undefined, undefined, undefined]);
         expect(params.map(p => [p.name, p.default])).toEqual([
             ['amount', 0.3], ['tint', [1, 128 / 255, 0]], ['center', [0.5, 0.5]], ['mode', 1], ['on', true]
         ]);

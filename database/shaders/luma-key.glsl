@@ -2,6 +2,8 @@
 // @category color
 // @author Nodemaru
 // @description Makes the dark (or bright) parts transparent
+// @help Raise Threshold until the background disappears, then Softness for a softer edge.
+// @help Put it over another image with Layers.
 
 uniform sampler2D image;
 uniform float threshold; // 0..1 = 0.4

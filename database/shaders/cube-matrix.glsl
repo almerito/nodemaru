@@ -2,6 +2,7 @@
 // @category scenes
 // @author phreax
 // @url https://www.shadertoy.com/user/phreax
+// @description Three cubes which turn, drawn with small green squares
 
 uniform float speed;       // 0..5 = 1
 uniform float gridDensity; // 10..200 = 50

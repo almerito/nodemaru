@@ -2,6 +2,7 @@
 // @category scenes
 // @author hdrp0720
 // @url https://www.shadertoy.com/user/hdrp0720
+// @description Organic lumps, shiny and orange, which move
 
 uniform float speed; // 0..3 = 1
 

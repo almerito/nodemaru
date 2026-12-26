@@ -2,6 +2,7 @@
 // @category color
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Poster with a few tones of a single hue
 
 uniform sampler2D image;
 uniform float levels; // 1..20 = 3

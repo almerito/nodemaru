@@ -2,6 +2,9 @@
 // @category audio
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description A glowing horizon which rises with the sound, low notes in the middle
+// @help Connect to it the last port of an Audio node, "spectrum".
+// @help Without a sound it is almost empty. If the bars are low, raise Gain in the Audio node.
 
 uniform sampler2D spectrum;
 uniform float lineThickness; // 0.001..0.05 = 0.01

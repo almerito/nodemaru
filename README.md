@@ -33,15 +33,18 @@ From the page with a custom shader, from the administration, or with a file in `
 // @label Tint
 // @category color
 // @description Multiplies by a color
+// @help Connect a value to the tint to follow the music.
 
 uniform sampler2D image;
-uniform vec3 tint; // = #ff8844
+uniform vec3 tint; // = #ff8844; White changes nothing
 
 vec4 render(vec2 uv) {
     vec4 color = texture(image, uv);
     return vec4(color.rgb * tint, color.a);
 }
 ```
+
+`@description` says what the node does in one sentence, `@help` how to use it: one tip for each line, with as many `@help` lines as you need. The text after `;` explains a parameter. They are shown in the properties of the node and in the guide.
 
 Then `php artisan db:seed --class=ShadersSeeder`. Running it again updates the nodes of the library and does not touch the ones of the users. Inputs and controls are read from the uniforms: see "Shaders" in the guide of the page.
 

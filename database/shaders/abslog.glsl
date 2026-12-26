@@ -2,6 +2,7 @@
 // @category geometry
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Folds the image in four and stretches it with a logarithm
 
 uniform sampler2D image;
 uniform float amount; // 0..10 = 1

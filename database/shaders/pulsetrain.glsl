@@ -2,11 +2,12 @@
 // @category patterns
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Vertical lines with sharp edges, at the same distance
 
-uniform float train;   // 1..20 = 3
-uniform float edge;    // 0..1 = 0.5
+uniform float train;   // 1..20 = 3; How many lines
+uniform float edge;    // 0..1 = 0.5; Position
 uniform float width;   // 0..0.5 = 0.05
-uniform float epsilon; // 0.0001..0.01 = 0.001
+uniform float epsilon; // 0.0001..0.01 = 0.001; Softness of the edges
 
 vec4 render(vec2 st) {
     float ea = abs(epsilon);

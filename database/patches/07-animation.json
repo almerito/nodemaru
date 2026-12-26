@@ -800,15 +800,15 @@
             },
             {
               "id": "d",
-              "type": "custom",
+              "type": "dot-wave",
               "position": {
                 "x": 260,
                 "y": 40
               },
               "params": {
-                "delay": 1
+                "delay": 1,
+                "speed": 0
               },
-              "code": "// Every dot does the same thing, a little later than the one before\nuniform float phase; // 0..1 = 0\nuniform float delay; // 0..3 = 1\n\nvec4 render(vec2 uv) {\n    vec2 grid = vec2(16.0, 9.0);\n    vec2 cell = floor(uv * grid) + 0.5;\n    vec2 p = (fract(uv * grid) - 0.5) * vec2(aspect * 9.0 / 16.0, 1.0);\n    float late = length(cell - grid * 0.5) / 9.0;\n    float wave = 0.5 - 0.5 * cos(6.2831853 * (phase - late * delay));\n    float radius = mix(0.07, 0.47, wave * wave);\n    float mask = 1.0 - smoothstep(radius - 0.02, radius + 0.02, length(p));\n    vec3 color = mix(vec3(0.42, 0.36, 0.95), vec3(1.0, 0.42, 0.34), wave);\n    color = mix(color, vec3(1.0, 0.8, 0.36), smoothstep(0.75, 1.0, wave));\n    return vec4(color, mask);\n}\n",
               "label": "Dots",
               "ports": [
                 "delay"
@@ -1121,15 +1121,15 @@
             },
             {
               "id": "t",
-              "type": "custom",
+              "type": "turning-tiles",
               "position": {
                 "x": 260,
                 "y": 40
               },
               "params": {
-                "size": 4
+                "size": 4,
+                "speed": 0
               },
-              "code": "// 0..1: the dark squares turn. 1..2: the light ones. The end is equal to the start\nuniform float turn; // 0..2 = 0\nuniform float size; // 1..12 = 4\nuniform vec3 dark;  // = #e8503a\nuniform vec3 light; // = #ffe9c7\n\nvec4 render(vec2 uv) {\n    vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * size;\n    float isSecond = step(1.0, mod(turn, 2.0));\n    float t = fract(turn);\n    t = t * t * t * (t * (6.0 * t - 15.0) + 10.0);\n    // Nearest square of the color which is turning\n    p.x += isSecond;\n    vec2 q = vec2(p.x + p.y, p.x - p.y) * 0.5;\n    vec2 near = floor(q + 0.5);\n    vec2 d = p - vec2(near.x + near.y, near.x - near.y);\n    float a = t * 1.5707963;\n    d = abs(mat2(cos(a), -sin(a), sin(a), cos(a)) * d);\n    float edge = fwidth(p.y);\n    float inside = 1.0 - smoothstep(0.5 - edge, 0.5 + edge, max(d.x, d.y));\n    return vec4(isSecond < 0.5 ? mix(light, dark, inside) : mix(dark, light, inside), 1.0);\n}\n",
               "label": "Tiles"
             },
             {
@@ -1213,15 +1213,15 @@
             },
             {
               "id": "z",
-              "type": "custom",
+              "type": "endless-rings",
               "position": {
                 "x": 260,
                 "y": 40
               },
               "params": {
-                "sides": 6
+                "sides": 6,
+                "speed": 0
               },
-              "code": "// Each ring takes the place of the next one: after four of them it starts again, and nobody can see it\nuniform float zoom;  // 0..1 = 0\nuniform float twist; // -2..2 = 0.35\nuniform int sides;   // 3..12 = 6\n\nvec3 paint(float ring) {\n    float i = mod(ring, 4.0);\n    if (i < 0.5) return vec3(0.09, 0.08, 0.22);\n    if (i < 1.5) return vec3(0.93, 0.32, 0.36);\n    if (i < 2.5) return vec3(1.0, 0.76, 0.35);\n    return vec3(0.16, 0.6, 0.62);\n}\n\nvec4 render(vec2 uv) {\n    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);\n    float depth = log2(max(length(p), 1e-5)) * 1.6;\n    float a = atan(p.y, p.x) + depth * twist;\n    float sector = 6.2831853 / float(max(sides, 3));\n    float side = cos(mod(a, sector) - sector * 0.5) / cos(sector * 0.5);\n    float ring = depth + log2(side) * 1.6 - zoom * 4.0;\n    float f = fract(ring), edge = max(fwidth(depth), 1e-4) * 1.5;\n    vec3 color = mix(paint(floor(ring) - 1.0), paint(floor(ring)), smoothstep(0.0, edge, f));\n    color *= mix(0.72, 1.0, f);\n    return vec4(color * smoothstep(0.0, 0.05, length(p)), 1.0);\n}\n",
               "label": "Rings"
             },
             {
@@ -1323,15 +1323,15 @@
             },
             {
               "id": "g",
-              "type": "custom",
+              "type": "shape-morph",
               "position": {
                 "x": 260,
                 "y": 0
               },
               "params": {
-                "echoes": 7
+                "echoes": 7,
+                "speed": 0
               },
-              "code": "// Four outlines in polar form: between two of them there is always another one\nuniform float shape;  // 0..3 = 0\nuniform float turn;   // 0..360 = 0\nuniform float echoes; // 1..12 = 7\n\nfloat outline(int i, float a) {\n    if (i == 0) return 0.33;\n    if (i == 1) return 0.29 / max(abs(cos(a)), abs(sin(a)));\n    if (i == 2) return 0.26 + 0.12 * cos(a * 5.0);\n    return 0.3 / cos(mod(a + 1.5707963, 2.0943951) - 1.0471976) * 0.72;\n}\n\nvec4 render(vec2 uv) {\n    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);\n    float a = atan(p.y, p.x) + radians(turn);\n    float s = clamp(shape, 0.0, 3.0);\n    int from = int(min(floor(s), 2.0));\n    float r = mix(outline(from, a), outline(from + 1, a), s - float(from));\n    float k = length(p) / r;\n    float n = floor(echoes);\n    float level = k * n / 1.25;\n    float ring = floor(level);\n    float edge = fwidth(level);\n    float line = smoothstep(0.0, edge, fract(level)) * (1.0 - smoothstep(0.62, 0.62 + edge, fract(level)));\n    float h = ring / n;\n    vec3 color = mix(vec3(1.0, 0.8, 0.4), mix(vec3(1.0, 0.36, 0.42), vec3(0.36, 0.28, 0.85), clamp(h * 2.0 - 1.0, 0.0, 1.0)), clamp(h * 2.0, 0.0, 1.0));\n    return vec4(color, line * step(ring, n - 0.5));\n}\n",
               "label": "Morph"
             },
             {
@@ -1469,7 +1469,7 @@
             },
             {
               "id": "h1",
-              "type": "custom",
+              "type": "hills",
               "position": {
                 "x": 260,
                 "y": 0
@@ -1484,14 +1484,14 @@
                   0.114,
                   0.086,
                   0.212
-                ]
+                ],
+                "speed": 0
               },
-              "code": "// A line of hills. The four copies of this node only have other values\nuniform float camera; // -10..10 = 0\nuniform float height; // 0..1 = 0.4\nuniform float bumps;  // 0..1 = 0.2\nuniform float detail; // 0.5..8 = 2\nuniform float seed;   // 0..50 = 0\nuniform bool trees;   // = false\nuniform vec3 tint;    // = #35305f\n\nfloat hash(float n) { return fract(sin(n * 127.1 + 11.7) * 43758.5453); }\nfloat noise(float x) {\n    float i = floor(x), f = fract(x);\n    return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f));\n}\nfloat ground(float x) {\n    return height + bumps * (noise(x * detail + seed) + 0.4 * noise(x * detail * 2.7 + seed + 9.0) - 0.7);\n}\n\nvec4 render(vec2 uv) {\n    float x = uv.x * aspect + camera;\n    float edge = 1.5 / resolution.y;\n    float inside = 1.0 - smoothstep(-edge, edge, uv.y - ground(x));\n    if (trees) for (int k = -1; k <= 1; k++) {\n        float i = floor(x * 9.0) + float(k);\n        float c = (i + 0.5 + 0.5 * (hash(i + seed) - 0.5)) / 9.0, h = 0.09 + 0.11 * hash(i * 3.1 + seed);\n        float y = (uv.y - ground(c) + 0.015) / h;\n        float w = 0.036 * (1.0 - y) * (0.72 + 0.5 * fract(y * -4.0));\n        if (y < 1.0) inside = max(inside, 1.0 - smoothstep(w - edge, w + edge, abs(x - c)));\n    }\n    return vec4(tint, inside);\n}\n",
               "label": "Trees"
             },
             {
               "id": "h2",
-              "type": "custom",
+              "type": "hills",
               "position": {
                 "x": 260,
                 "y": 140
@@ -1506,14 +1506,14 @@
                   0.275,
                   0.157,
                   0.369
-                ]
+                ],
+                "speed": 0
               },
-              "code": "// A line of hills. The four copies of this node only have other values\nuniform float camera; // -10..10 = 0\nuniform float height; // 0..1 = 0.4\nuniform float bumps;  // 0..1 = 0.2\nuniform float detail; // 0.5..8 = 2\nuniform float seed;   // 0..50 = 0\nuniform bool trees;   // = false\nuniform vec3 tint;    // = #35305f\n\nfloat hash(float n) { return fract(sin(n * 127.1 + 11.7) * 43758.5453); }\nfloat noise(float x) {\n    float i = floor(x), f = fract(x);\n    return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f));\n}\nfloat ground(float x) {\n    return height + bumps * (noise(x * detail + seed) + 0.4 * noise(x * detail * 2.7 + seed + 9.0) - 0.7);\n}\n\nvec4 render(vec2 uv) {\n    float x = uv.x * aspect + camera;\n    float edge = 1.5 / resolution.y;\n    float inside = 1.0 - smoothstep(-edge, edge, uv.y - ground(x));\n    if (trees) for (int k = -1; k <= 1; k++) {\n        float i = floor(x * 9.0) + float(k);\n        float c = (i + 0.5 + 0.5 * (hash(i + seed) - 0.5)) / 9.0, h = 0.09 + 0.11 * hash(i * 3.1 + seed);\n        float y = (uv.y - ground(c) + 0.015) / h;\n        float w = 0.036 * (1.0 - y) * (0.72 + 0.5 * fract(y * -4.0));\n        if (y < 1.0) inside = max(inside, 1.0 - smoothstep(w - edge, w + edge, abs(x - c)));\n    }\n    return vec4(tint, inside);\n}\n",
               "label": "Hills"
             },
             {
               "id": "h3",
-              "type": "custom",
+              "type": "hills",
               "position": {
                 "x": 260,
                 "y": 280
@@ -1528,14 +1528,14 @@
                   0.553,
                   0.247,
                   0.451
-                ]
+                ],
+                "speed": 0
               },
-              "code": "// A line of hills. The four copies of this node only have other values\nuniform float camera; // -10..10 = 0\nuniform float height; // 0..1 = 0.4\nuniform float bumps;  // 0..1 = 0.2\nuniform float detail; // 0.5..8 = 2\nuniform float seed;   // 0..50 = 0\nuniform bool trees;   // = false\nuniform vec3 tint;    // = #35305f\n\nfloat hash(float n) { return fract(sin(n * 127.1 + 11.7) * 43758.5453); }\nfloat noise(float x) {\n    float i = floor(x), f = fract(x);\n    return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f));\n}\nfloat ground(float x) {\n    return height + bumps * (noise(x * detail + seed) + 0.4 * noise(x * detail * 2.7 + seed + 9.0) - 0.7);\n}\n\nvec4 render(vec2 uv) {\n    float x = uv.x * aspect + camera;\n    float edge = 1.5 / resolution.y;\n    float inside = 1.0 - smoothstep(-edge, edge, uv.y - ground(x));\n    if (trees) for (int k = -1; k <= 1; k++) {\n        float i = floor(x * 9.0) + float(k);\n        float c = (i + 0.5 + 0.5 * (hash(i + seed) - 0.5)) / 9.0, h = 0.09 + 0.11 * hash(i * 3.1 + seed);\n        float y = (uv.y - ground(c) + 0.015) / h;\n        float w = 0.036 * (1.0 - y) * (0.72 + 0.5 * fract(y * -4.0));\n        if (y < 1.0) inside = max(inside, 1.0 - smoothstep(w - edge, w + edge, abs(x - c)));\n    }\n    return vec4(tint, inside);\n}\n",
               "label": "Mountains"
             },
             {
               "id": "h4",
-              "type": "custom",
+              "type": "hills",
               "position": {
                 "x": 260,
                 "y": 420
@@ -1550,9 +1550,9 @@
                   0.847,
                   0.4,
                   0.478
-                ]
+                ],
+                "speed": 0
               },
-              "code": "// A line of hills. The four copies of this node only have other values\nuniform float camera; // -10..10 = 0\nuniform float height; // 0..1 = 0.4\nuniform float bumps;  // 0..1 = 0.2\nuniform float detail; // 0.5..8 = 2\nuniform float seed;   // 0..50 = 0\nuniform bool trees;   // = false\nuniform vec3 tint;    // = #35305f\n\nfloat hash(float n) { return fract(sin(n * 127.1 + 11.7) * 43758.5453); }\nfloat noise(float x) {\n    float i = floor(x), f = fract(x);\n    return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f));\n}\nfloat ground(float x) {\n    return height + bumps * (noise(x * detail + seed) + 0.4 * noise(x * detail * 2.7 + seed + 9.0) - 0.7);\n}\n\nvec4 render(vec2 uv) {\n    float x = uv.x * aspect + camera;\n    float edge = 1.5 / resolution.y;\n    float inside = 1.0 - smoothstep(-edge, edge, uv.y - ground(x));\n    if (trees) for (int k = -1; k <= 1; k++) {\n        float i = floor(x * 9.0) + float(k);\n        float c = (i + 0.5 + 0.5 * (hash(i + seed) - 0.5)) / 9.0, h = 0.09 + 0.11 * hash(i * 3.1 + seed);\n        float y = (uv.y - ground(c) + 0.015) / h;\n        float w = 0.036 * (1.0 - y) * (0.72 + 0.5 * fract(y * -4.0));\n        if (y < 1.0) inside = max(inside, 1.0 - smoothstep(w - edge, w + edge, abs(x - c)));\n    }\n    return vec4(tint, inside);\n}\n",
               "label": "Far mountains"
             },
             {
@@ -3063,16 +3063,16 @@
             },
             {
               "id": "z",
-              "type": "custom",
+              "type": "endless-rings",
               "position": {
                 "x": 260,
                 "y": 80
               },
               "params": {
                 "sides": 6,
-                "twist": 0.3
+                "twist": 0.3,
+                "speed": 0
               },
-              "code": "// Each ring takes the place of the next one: after four of them it starts again, and nobody can see it\nuniform float zoom;  // 0..1 = 0\nuniform float twist; // -2..2 = 0.35\nuniform int sides;   // 3..12 = 6\n\nvec3 paint(float ring) {\n    float i = mod(ring, 4.0);\n    if (i < 0.5) return vec3(0.09, 0.08, 0.22);\n    if (i < 1.5) return vec3(0.93, 0.32, 0.36);\n    if (i < 2.5) return vec3(1.0, 0.76, 0.35);\n    return vec3(0.16, 0.6, 0.62);\n}\n\nvec4 render(vec2 uv) {\n    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);\n    float depth = log2(max(length(p), 1e-5)) * 1.6;\n    float a = atan(p.y, p.x) + depth * twist;\n    float sector = 6.2831853 / float(max(sides, 3));\n    float side = cos(mod(a, sector) - sector * 0.5) / cos(sector * 0.5);\n    float ring = depth + log2(side) * 1.6 - zoom * 4.0;\n    float f = fract(ring), edge = max(fwidth(depth), 1e-4) * 1.5;\n    vec3 color = mix(paint(floor(ring) - 1.0), paint(floor(ring)), smoothstep(0.0, edge, f));\n    color *= mix(0.72, 1.0, f);\n    return vec4(color * smoothstep(0.0, 0.05, length(p)), 1.0);\n}\n",
               "label": "Rings"
             },
             {
@@ -3112,15 +3112,15 @@
             },
             {
               "id": "g",
-              "type": "custom",
+              "type": "shape-morph",
               "position": {
                 "x": 520,
                 "y": 380
               },
               "params": {
-                "echoes": 6
+                "echoes": 6,
+                "speed": 0
               },
-              "code": "// Four outlines in polar form: between two of them there is always another one\nuniform float shape;  // 0..3 = 0\nuniform float turn;   // 0..360 = 0\nuniform float echoes; // 1..12 = 7\n\nfloat outline(int i, float a) {\n    if (i == 0) return 0.33;\n    if (i == 1) return 0.29 / max(abs(cos(a)), abs(sin(a)));\n    if (i == 2) return 0.26 + 0.12 * cos(a * 5.0);\n    return 0.3 / cos(mod(a + 1.5707963, 2.0943951) - 1.0471976) * 0.72;\n}\n\nvec4 render(vec2 uv) {\n    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);\n    float a = atan(p.y, p.x) + radians(turn);\n    float s = clamp(shape, 0.0, 3.0);\n    int from = int(min(floor(s), 2.0));\n    float r = mix(outline(from, a), outline(from + 1, a), s - float(from));\n    float k = length(p) / r;\n    float n = floor(echoes);\n    float level = k * n / 1.25;\n    float ring = floor(level);\n    float edge = fwidth(level);\n    float line = smoothstep(0.0, edge, fract(level)) * (1.0 - smoothstep(0.62, 0.62 + edge, fract(level)));\n    float h = ring / n;\n    vec3 color = mix(vec3(1.0, 0.8, 0.4), mix(vec3(1.0, 0.36, 0.42), vec3(0.36, 0.28, 0.85), clamp(h * 2.0 - 1.0, 0.0, 1.0)), clamp(h * 2.0, 0.0, 1.0));\n    return vec4(color, line * step(ring, n - 0.5));\n}\n",
               "label": "Morph"
             },
             {

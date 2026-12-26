@@ -2,6 +2,7 @@
 // @category scenes
 // @author Danguafer
 // @url https://www.shadertoy.com/user/Danguafer
+// @description Star with rays and rings of light which come closer
 
 uniform float speed;      // 0..5 = 1
 uniform float zoom;       // 1..30 = 9

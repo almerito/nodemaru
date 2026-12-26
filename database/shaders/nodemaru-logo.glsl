@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description The Nodemaru logo in ink, over white
 
 uniform float scale;        // 0..3 = 1
 uniform float grainDensity; // 0..36 = 12

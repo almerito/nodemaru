@@ -2,8 +2,9 @@
 // @category curves
 // @author Yoni Maltsman
 // @url https://github.com/ymaltsman/Hydra-FCS
+// @description Field of the folium of Descartes, a leaf which moves
 
-uniform float freq; // 0..3 = 1
+uniform float freq; // 0..3 = 1; Speed
 uniform float a;    // 0..9 = 3
 
 vec4 render(vec2 st) {

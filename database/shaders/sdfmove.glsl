@@ -2,6 +2,7 @@
 // @category patterns
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Soft dark points which slide on five rows
 
 uniform float speed1; // -2..2 = 0.73
 uniform float speed2; // -2..2 = 1

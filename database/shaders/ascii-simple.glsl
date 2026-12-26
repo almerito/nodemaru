@@ -2,6 +2,7 @@
 // @category stylize
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description The image drawn with a few signs, with its colors
 
 uniform sampler2D image;
 uniform float cellSize; // 4..32 = 10

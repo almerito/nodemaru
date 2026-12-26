@@ -2,6 +2,7 @@
 // @category stylize
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Black and white with the grain of a photocopy
 
 uniform sampler2D image;
 

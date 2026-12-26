@@ -2,6 +2,7 @@
 // @category scenes
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it
+// @description Rings which turn one inside the other, with a violet light
 
 uniform float speed;      // 0..3 = 1
 uniform float zoom;       // 0.1..2 = 1

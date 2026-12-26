@@ -2,6 +2,7 @@
 // @category geometry
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Folds the image along curved lines which cross the center
 
 uniform sampler2D image;
 uniform float amount; // 0..10 = 1

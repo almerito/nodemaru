@@ -2,6 +2,7 @@
 // @category color
 // @author Thomas Jourdan
 // @url https://gitlab.com/metagrowing/
+// @description Turns the hue, and multiplies saturation and brightness
 
 uniform sampler2D image;
 uniform float hue;        // 0..1 = 0

@@ -2,9 +2,10 @@
 // @category curves
 // @author Yoni Maltsman
 // @url https://github.com/ymaltsman/Hydra-FCS
+// @description Curved blades which turn around the center
 
-uniform float freq1; // 0..3 = 1
-uniform float freq2; // 0..3 = 1
+uniform float freq1; // 0..3 = 1; Speed of the first movement
+uniform float freq2; // 0..3 = 1; Speed of the second movement
 uniform float a;     // 0..6 = 2
 
 vec4 render(vec2 st) {

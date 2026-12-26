@@ -2,8 +2,9 @@
 // @category curves
 // @author Yoni Maltsman
 // @url https://github.com/ymaltsman/Hydra-FCS
+// @description Formula of a Steiner surface painted as moving colors: rows of leaves
 
-uniform float freq; // 0..3 = 1
+uniform float freq; // 0..3 = 1; Speed
 uniform float aa;   // 0..3 = 1
 
 vec4 render(vec2 st) {

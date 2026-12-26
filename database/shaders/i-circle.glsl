@@ -2,8 +2,9 @@
 // @category curves
 // @author Yoni Maltsman
 // @url https://github.com/ymaltsman/Hydra-FCS
+// @description Ovals which grow from the center and fill the frame
 
-uniform float freq; // 0..3 = 1
+uniform float freq; // 0..3 = 1; Speed
 
 vec4 render(vec2 st) {
     st = st*2.0 - 1.0;
