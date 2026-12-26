@@ -25,7 +25,7 @@ vec4 render(vec2 st) {
         bayer = 2.0 / 4.0;
       }
       else if (y == 1) {
-        bayer = 1.0 / 14.0;
+        bayer = 1.0 / 4.0;
       }
     }
     bayer += 1.0 / 8.0;
