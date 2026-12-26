@@ -1,4 +1,4 @@
-// @label Glitch
+// @label Glitch Colors
 // @category stylize
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it

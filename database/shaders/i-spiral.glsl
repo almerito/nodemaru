@@ -1,4 +1,4 @@
-// @label Spiral
+// @label Logarithmic Spiral
 // @category curves
 // @author Yoni Maltsman
 // @url https://github.com/ymaltsman/Hydra-FCS

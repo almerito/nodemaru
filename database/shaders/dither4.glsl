@@ -27,7 +27,7 @@ vec4 render(vec2 st) {
     }
     else if (x == 1) {
       if (y == 0) {
-        bayer = 12.0 + 1.0 / 32.0;
+        bayer = 12.0 / 16.0 + 1.0 / 32.0;
       }
       else if (y == 1) {
         bayer = 4.0 / 16.0 + 1.0 / 32.0;
@@ -41,7 +41,7 @@ vec4 render(vec2 st) {
     }
     else if (x == 2) {
       if (y == 0) {
-        bayer = 3.0;
+        bayer = 3.0 / 16.0 + 1.0 / 32.0;
       }
       else if (y == 1) {
         bayer = 11.0 / 16.0 + 1.0 / 32.0;

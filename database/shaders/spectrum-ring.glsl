@@ -1,4 +1,4 @@
-// @label Spectrum Circle
+// @label Spectrum Ring
 // @category audio
 // @author Maximilian Ascari
 // @url https://midi.maximilianascari.it

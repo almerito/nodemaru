@@ -42,7 +42,7 @@ vec4 render(vec2 st) {
     }
     else if (x == 2) {
       if (y == 0) {
-        bayer = 3.0;
+        bayer = 3.0 / 16.0;
       }
       else if (y == 1) {
         bayer = 11.0 / 16.0;
@@ -68,5 +68,5 @@ vec4 render(vec2 st) {
         bayer = 5.0 / 16.0;
       }
     }
-    return (lum + 1.0 / 32.0) > bayer ? vec4(1, 1, 1, color.a) : vec4(0, 0, 0, color.a);
+    return lum > bayer + 1.0 / 32.0 ? vec4(1, 1, 1, color.a) : vec4(0, 0, 0, color.a);
 }

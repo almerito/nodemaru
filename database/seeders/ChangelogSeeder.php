@@ -51,6 +51,9 @@ class ChangelogSeeder extends Seeder
     <li>Audio: level, bass, mid, high, kick and brightness replace the previous descriptors. The spectrum is an image.</li>
     <li>Work in progress is kept in the browser after each change.</li>
     <li>The zoom of Trails has the same speed at any frame rate.</li>
+    <li>Dither (Bayer), Dither 2 and Dither 4 have the right shades: some points were always black or white, or too bright.</li>
+    <li>Color Boost only needs one image, and is among the nodes for the color.</li>
+    <li>Nodes with the same name have a new one: Glitch Colors, Spectrum Ring, Logarithmic Spiral. Your patches keep working.</li>
 </ul>
 HTML,
             '2.3.0' => <<<'HTML'
