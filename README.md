@@ -71,4 +71,4 @@ php artisan test
 
 GNU Affero General Public License v3.0. Many nodes come from the work of other authors, listed in "Credits and licence" and in the first lines of each shader.
 
-Exception: some nodes have a licence of their own, stated in their description and in the first lines of their code. For those nodes that licence applies instead of the AGPL, and it may forbid commercial use. At the moment: `bismuth-crystal` (CC BY-NC-SA 4.0).
+Exception: some nodes have a licence of their own, stated in their description and in the first lines of their code. For those nodes that licence applies instead of the AGPL, and it may forbid commercial use. At the moment: `bismuth-crystal`, `copper-cruise`, `hyperbolic-jewels`, `neon-funnel` (CC BY-NC-SA 4.0).

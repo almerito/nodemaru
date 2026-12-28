@@ -44,6 +44,7 @@ class ChangelogSeeder extends Seeder
     <li>Five new nodes, born in that patch: <strong>Dot Wave, Turning Tiles, Endless Rings, Shape Morph and Hills</strong>.</li>
     <li>Every node says what it does. <strong>How to use</strong>, in its properties, tells what to connect and which values to try, and the guide has a list of all the nodes. You can write these texts for your own nodes too.</li>
     <li>Eleven new nodes for the sound: <strong>Waterfall, Peaks, Tunnel, Terrain, Ridges, City, LED, Blob, Dots, Mandala and Oscilloscope</strong>. The Audio node has two more ports for them, the last four seconds of the sound and its wave. See them in the demo patch <strong>Spectrum</strong>.</li>
+    <li>Three new scenes from Shadertoy, with many controls: <strong>Copper Cruise</strong> by diatribes, <strong>Neon Funnel</strong> and <strong>Hyperbolic Jewels</strong> by metaglsl.</li>
     <li>Forgot your password? The sign in window sends you a link to choose a new one.</li>
     <li>The left and the right column can be closed, to leave more space to the canvas.</li>
 </ul>
